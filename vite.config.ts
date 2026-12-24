@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: web ? '/web/' : './',
     publicDir: web ? false : 'public',
-    plugins: [preact(), classicScript, ...(web ? [webPage] : [])],
+    plugins: [preact(), web ? webPage : classicScript],
     resolve: web ? { alias: { '@noriginmedia/norigin-spatial-navigation': '/src/web/no-spatial.ts' } } : undefined,
     define: { __APP_VERSION__: JSON.stringify(pkg.version), __WEB__: JSON.stringify(web) },
     build: {
@@ -45,7 +45,8 @@ export default defineConfig(({ mode }) => {
       outDir: web ? 'dist-web' : 'dist',
       assetsDir: web ? 'static' : 'assets',
       modulePreload: false,
-      rolldownOptions: { output: { format: 'iife' } },
+      // One file for the TVs; browsers load the live TV player only when it is needed.
+      rolldownOptions: { output: { format: web ? 'es' : 'iife' } },
     },
     // Everything outside /web/ is Elementum.
     server: web ? { proxy: { '^/(?!web(/|$))': loadEnv(mode, '.', 'ELEMENTUM_').ELEMENTUM_URL || 'http://127.0.0.1:65220' } } : undefined,

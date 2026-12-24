@@ -518,6 +518,11 @@
   max-width: none;
 }
 
+.web .player-state {
+  height: auto;
+  min-height: 40px;
+}
+
 .web .player-bar {
   height: 24px;
   cursor: pointer;
@@ -657,5 +662,71 @@
   .web .player-info,
   .web .tp {
     width: 100%;
+  }
+}
+
+/* TV channels */
+.web .channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr));
+  gap: 8px;
+  margin: 0 24px;
+}
+
+.web .list-item.channel {
+  min-width: 0;
+  margin: 0;
+}
+
+.web .player-btn .icon {
+  width: 48px;
+  height: 48px;
+}
+
+.web .guide {
+  height: 100%;
+}
+
+.web .guide-channel,
+.web .guide-cell {
+  cursor: pointer;
+}
+
+.web .guide-channel {
+  width: 300px;
+  height: 64px;
+  align-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.web .guide-channel .channel-number {
+  width: 70px;
+}
+
+.web .guide-times .guide-channel {
+  height: 36px;
+}
+
+.web .guide-cell {
+  font-family: inherit;
+}
+
+.web button.guide-channel:hover,
+.web .guide-cell:hover {
+  background: #45454f;
+}
+
+@media (max-width: 700px) {
+  .web .guide-channel {
+    width: 200px;
+  }
+
+  .web .guide-channel .channel-number {
+    display: none;
   }
 }

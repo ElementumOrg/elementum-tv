@@ -9,9 +9,9 @@ const scripts = import.meta.glob<string>('../dist-web/static/*.js', { query: '?r
 const tv = import.meta.glob<string>('../dist/assets/*.js', { query: '?raw', import: 'default', eager: true });
 
 test('dist-web is what Elementum serves at /web/, without the TV parts', () => {
-  expect(html).toMatch(/<script defer src="\/web\/static\/[^"]+\.js"><\/script>/);
+  expect(html).toMatch(/<script type="module" crossorigin src="\/web\/static\/[^"]+\.js"><\/script>/);
   expect(html).toContain('width=device-width');
-  expect(html).not.toMatch(/WEBAPIS|type="module"/);
+  expect(html).not.toMatch(/WEBAPIS/);
   const js = Object.keys(scripts).map((k) => scripts[k]).join('');
   expect(js).toContain('/webui');
   expect(js).not.toContain('registerKey');
@@ -19,7 +19,7 @@ test('dist-web is what Elementum serves at /web/, without the TV parts', () => {
 
 test('the TV build has none of the browser parts', () => {
   const js = Object.keys(tv).map((k) => tv[k]).join('');
-  expect(js).not.toMatch(/\/webui|\/kodis|showModal|IntersectionObserver/);
+  expect(js).not.toMatch(/\/webui|\/kodis|showModal|IntersectionObserver|mpegts|MediaSource/);
 });
 
 test('browser Back: closes a screen, changes the tab, or passes a screen that is gone', () => {

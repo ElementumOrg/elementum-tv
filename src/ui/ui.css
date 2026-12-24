@@ -1408,3 +1408,179 @@
   font-weight: normal;
   opacity: 0.7;
 }
+
+/* TV channels */
+.list-item.channel {
+  display: flex;
+  align-items: center;
+  font-size: 30px;
+}
+
+.channel-number {
+  width: 90px;
+  flex: none;
+  color: #a0a0aa;
+}
+
+.channel-icon {
+  width: 100px;
+  height: 56px;
+  flex: none;
+  margin-right: 24px;
+}
+
+.channel-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.channel-logo {
+  width: 200px;
+  height: 120px;
+  margin-right: 32px;
+  object-fit: contain;
+}
+
+.channel-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.channel-group {
+  max-width: 30%;
+  margin-left: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 24px;
+  color: #a0a0aa;
+}
+
+.channel-now,
+.channel-next {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 24px;
+}
+
+.channel-next {
+  color: #a0a0aa;
+}
+
+.channel-bar {
+  display: block;
+  max-width: 400px;
+  height: 4px;
+  margin: 4px 0;
+  background: #3a3a44;
+}
+
+.channel-bar i {
+  display: block;
+  height: 4px;
+  background: #3d8bfd;
+}
+
+/* TV guide */
+.guide {
+  height: 1080px;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-head {
+  flex: none;
+  padding-top: 40px;
+}
+
+.guide-head h1 {
+  margin: 0 0 12px 24px;
+  font-size: 56px;
+}
+
+.guide-head .player-hints {
+  margin: 0 0 12px 24px;
+}
+
+.screen.guide-rows {
+  position: relative;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  padding-top: 8px;
+}
+
+.guide-row {
+  display: flex;
+  align-items: center;
+  margin: 0 24px 8px 24px;
+  padding: 0;
+  font-size: 26px;
+}
+
+.guide-channel {
+  width: 380px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 0 12px;
+  display: flex;
+}
+
+.guide-line {
+  position: relative;
+  flex: 1;
+  height: 64px;
+}
+
+.guide-times .guide-line {
+  height: 36px;
+  color: #a0a0aa;
+}
+
+.guide-times .guide-line span {
+  position: absolute;
+}
+
+.guide-none {
+  line-height: 64px;
+  padding-left: 12px;
+  color: #6e6e78;
+}
+
+.guide-cell {
+  position: absolute;
+  top: 0;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 0;
+  border-left: 3px solid #101014;
+  border-radius: 6px;
+  background: #2a2a34;
+  color: #f0f0f0;
+  font-size: 26px;
+  line-height: 64px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.guide-cell span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.guide-cell.on {
+  background: #2f4a75;
+}
+
+.list-item.focused .guide-cell.cur {
+  background: #f0f0f0;
+  color: #101014;
+}

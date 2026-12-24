@@ -17,6 +17,7 @@ import { initLanguage, language, onLanguageChange, t } from './i18n';
 import { ApiError, errorText, get } from './api/client';
 import { markBooted, openSetup, setupIsOpen, WaitingDialog } from './connection';
 import { loadServer } from './settings';
+import { Iptv } from './screens/Iptv';
 import { Settings } from './screens/Settings';
 import { Home } from './screens/Home';
 import { Library, MediaTab, Tracker } from './screens/Browse';
@@ -63,6 +64,7 @@ const screens: Record<Tab, () => ComponentChild> = {
   movies: () => <MediaTab key="movies" media="movies" />,
   shows: () => <MediaTab key="shows" media="shows" />,
   library: () => <Library />,
+  iptv: () => <Iptv />,
   torrents: () => <Torrents />,
   tracker_movies: () => <Tracker key="movies" media="movies" />,
   tracker_shows: () => <Tracker key="shows" media="shows" />,

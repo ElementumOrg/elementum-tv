@@ -469,6 +469,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/iptv/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** IPTV playlists and TV guides */
+        get: operations["listIptvSources"];
+        put?: never;
+        /**
+         * Add an M3U playlist or an XMLTV guide
+         * @description From `address`, an http(s) address or the full path of a file on Elementum's computer, which is read again every
+         *     6 hours (a guide every 12, a file when it changes), or from `content`, the text itself. Nothing is stored when it
+         *     can't be read. A guide can be gzipped; programmes are kept for the channels of the playlists and 3 days ahead.
+         */
+        post: operations["addIptvSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iptv/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a playlist or guide */
+        delete: operations["removeIptvSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iptv/sources/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read a playlist or guide again now
+         * @description When it fails, `error` tells why and the content stays as it was.
+         */
+        post: operations["refreshIptvSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iptv/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups of the channels, in the order of the playlist */
+        get: operations["listIptvGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iptv/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** IPTV channels */
+        get: operations["listIptvChannels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/iptv/stream/{token}/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Media bytes of a channel
+         * @description Use the `stream_url` of a channel as is. An HLS list has its addresses replaced by links of the same kind.
+         *     Authorized only by the link, not by Basic auth; links work until Elementum restarts, then they get 403.
+         */
+        get: operations["getIptvStream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/playback": {
         parameters: {
             query?: never;
@@ -1205,6 +1320,89 @@ export interface components {
             name: string;
             /** @example 12 */
             count: number;
+        };
+        IptvSource: {
+            id: string;
+            type: components["schemas"]["IptvSourceType"];
+            /** @example My TV */
+            name: string;
+            /** @description Host of the address or name of the file, without the login an address can hold; empty for an uploaded one. */
+            host: string;
+            /** @description False for an uploaded one. */
+            updates: boolean;
+            /** Format: date-time */
+            updated_at: string;
+            /** @description Why the last update failed; empty when it did not. */
+            error: string;
+            /**
+             * @description Channels of the playlist, or the ones the guide has programmes for.
+             * @example 250
+             */
+            channels: number;
+        };
+        /** @enum {string} */
+        IptvSourceType: "playlist" | "guide";
+        IptvSourceNew: {
+            type: components["schemas"]["IptvSourceType"];
+            name?: string;
+            /** @example https://example.com/playlist.m3u */
+            address?: string;
+            content?: string;
+        };
+        IptvGroup: {
+            /**
+             * @description Empty for the channels without a group.
+             * @example News
+             */
+            name: string;
+            /** @example 12 */
+            count: number;
+        };
+        IptvChannel: {
+            /**
+             * @description The playlist's `tvg-chno`, else the number after the channel before.
+             * @example 7
+             */
+            number: number;
+            /** @example News 24 */
+            name: string;
+            /** @description Address of an image; can be empty. */
+            logo: string;
+            groups: string[];
+            programmes: components["schemas"]["IptvProgramme"][];
+            /**
+             * @description A `getIptvStream` link, without the host.
+             * @example /api/iptv/stream/abc/live.m3u8
+             */
+            stream_url: string;
+        };
+        IptvProgramme: {
+            /**
+             * Format: int64
+             * @description Unix seconds.
+             * @example 1798131600
+             */
+            start: number;
+            /**
+             * Format: int64
+             * @example 1798135200
+             */
+            stop: number;
+            /** @example Evening news */
+            title: string;
+            /** @description Can be empty. */
+            text: string;
+        };
+        IptvChannelPage: {
+            items: components["schemas"]["IptvChannel"][];
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            limit: number;
+            /** @example 10 */
+            total_pages: number;
+            /** @example 200 */
+            total_results: number;
         };
         LibraryFilters: {
             genres: components["schemas"]["LibraryFilterOption"][];
@@ -2920,6 +3118,189 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["TrackerUnavailable"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listIptvSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IptvSource"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    addIptvSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IptvSourceNew"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IptvSource"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    removeIptvSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    refreshIptvSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IptvSource"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listIptvGroups: {
+        parameters: {
+            query?: {
+                /** @description Id of one playlist; all of them when left out. */
+                playlist?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IptvGroup"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listIptvChannels: {
+        parameters: {
+            query?: {
+                /** @description Id of one playlist; all of them when left out. */
+                playlist?: string;
+                /** @description One group; empty for the channels without one. */
+                group?: string;
+                sort?: "number" | "name";
+                /** @description Programmes from this time on, unix seconds; now when left out. */
+                from?: number;
+                /** @description Programmes of so many hours; always at least the current one and the next. */
+                hours?: number;
+                page?: components["parameters"]["PageParam"];
+                /** @description Page size. Defaults to Elementum's `results_per_page` setting. */
+                limit?: components["parameters"]["LimitParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IptvChannelPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getIptvStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            403: components["responses"]["Forbidden"];
             default: components["responses"]["Error"];
         };
     };

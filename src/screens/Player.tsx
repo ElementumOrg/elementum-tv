@@ -8,7 +8,7 @@ import { dispatcher } from '../uiClient';
 import { Dialog } from '../ui/Dialog';
 import { TrackPanel } from '../player/TrackPanel';
 import { nextTrack, trackLabel } from '../player/tracks';
-import { create, isAvplay, type Player, type Track } from '../player';
+import { create, showVideoPlane, type Player, type Track } from '../player';
 import { createHider, createReporter, createSeeker, formatTime, startAt } from '../player/util';
 
 export interface PlayerSession {
@@ -78,15 +78,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
 
   useEffect(() => {
     const player: Player = create(host.current!);
-    const avplay = isAvplay();
-    const restoreBg: Array<[HTMLElement, string]> = [];
-    if (avplay) {
-      // The video plane is behind the page, so the page must be see-through.
-      for (const el of [document.documentElement, document.body, host.current!.parentElement!]) {
-        restoreBg.push([el, el.style.background]);
-        el.style.background = 'transparent';
-      }
-    }
+    const restoreBg = showVideoPlane(host.current!);
     let wasPlaying = true;
     let gone = false;
     let began = false;
@@ -233,7 +225,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
       off();
       seeker.cancel();
       document.removeEventListener('visibilitychange', onHidden);
-      restoreBg.forEach(([el, b]) => (el.style.background = b));
+      restoreBg();
     };
   }, []);
 

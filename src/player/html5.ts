@@ -1,4 +1,5 @@
 import type { Player, Track, TrackKind } from '.';
+import type { Live } from '../web/live';
 
 interface TrackList {
   length: number;
@@ -13,11 +14,12 @@ const fakeSel = { audio: 0, text: 0 };
 const fakeList = (kind: TrackKind): Track[] =>
   (kind === 'audio' ? ['English 5.1', 'Russian 2.0', 'German'] : ['English', 'Russian']).map((label, index) => ({ index, label, current: index === fakeSel[kind] }));
 
-export function createHtml5(host: HTMLElement): Player {
+export function createHtml5(host: HTMLElement, isLive?: boolean): Player {
   const v = document.createElement('video');
   v.className = 'player-video';
   host.appendChild(v);
   let closed = false;
+  let live: Live | null = null; // the TVs play live streams themselves
   let want = true; // the user's intent; a track switch must not leave the video paused
   const once = (ev: string, fn: () => void) => {
     // Chromium 53 (webOS 4) has no `{ once: true }`: it would read it as useCapture and never remove the listener
@@ -27,6 +29,13 @@ export function createHtml5(host: HTMLElement): Player {
   const hide = () => document.hidden && p.pause(); // like AVPlay's suspend on Tizen; no auto-resume
   const p: Player = {
     open(url, startS) {
+      if (__WEB__ && isLive) {
+        void import('../web/live').then((m) => m.attach(v, url, () => closed, (e) => p.onError(e))).then(
+          (l) => (closed ? l.close() : ((live = l), want && void v.play().catch(noop))),
+          (e) => p.onError(String(e)),
+        );
+        return;
+      }
       v.src = url;
       if (startS > 0) once('loadedmetadata', () => (v.currentTime = startS));
       if (want) void v.play();
@@ -41,6 +50,7 @@ export function createHtml5(host: HTMLElement): Player {
     duration: () => (isFinite(v.duration) ? v.duration : 0),
     tracks(kind: TrackKind): Track[] {
       if (fake) return fakeList(kind);
+      if (live && kind === 'audio') return live.audio();
       const list = (kind === 'audio' ? (v as any).audioTracks : v.textTracks) as TrackList | undefined; // audioTracks is not in lib.dom
       const out: Track[] = [];
       for (let i = 0; list && i < list.length; i++) {
@@ -59,6 +69,7 @@ export function createHtml5(host: HTMLElement): Player {
         fakeSel[kind] = index;
         return;
       }
+      if (live && kind === 'audio') return live.setAudio(index);
       const list = (kind === 'audio' ? (v as any).audioTracks : v.textTracks) as TrackList | undefined;
       for (let i = 0; list && i < list.length; i++) {
         if (kind === 'audio') list[i].enabled = i === index;
@@ -69,6 +80,7 @@ export function createHtml5(host: HTMLElement): Player {
       closed = true;
       document.removeEventListener('visibilitychange', hide);
       p.onState = p.onBuffering = p.onError = p.onEnded = noop;
+      if (live) live.close();
       v.pause();
       v.removeAttribute('src');
       v.load();

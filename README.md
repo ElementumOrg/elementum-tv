@@ -45,6 +45,8 @@ On LG, install `Elementum-<version>.ipk` from the same release (see [INSTALL.md]
 - Context menu (long-press OK, ⋮ or right click in a browser): add to or remove from the library, watchlist and
   collection, mark watched or unwatched.
 - Trakt and other tracker lists (movies and shows), shown under the tracker's name.
+- TV channels from IPTV playlists (M3U by address, path or upload): groups, sorting by number or name, quick switching,
+  and a TV guide (XMLTV) with now, next and the days ahead.
 - Torrents screen: progress, speed, peers, ratios and totals, sorting, pause, resume and remove (one, selected or
   all), and the choice of files.
 - Elementum's own settings, as Kodi shows them.
@@ -125,8 +127,8 @@ under `/webui` on its own address, has no server setup and uses the browser's fo
 Elementum's binary: `make bundle` in [elementum](https://github.com/elgatito/elementum) builds it from this checkout, and
 release builds from `main` on GitHub.
 
-Elementum refuses `/api/settings` to web pages that are not TV apps, so with `npm run dev` the "Elementum settings"
-screen needs a TV user agent or `npm run dev:web`.
+Elementum refuses `/api/settings` and `/api/iptv` to web pages that are not TV apps, so with `npm run dev` those
+screens need a TV user agent or `npm run dev:web`.
 
 ### Project structure
 

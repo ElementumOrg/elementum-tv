@@ -29,8 +29,16 @@ export interface Player {
 }
 
 /** `host` receives the video surface (and the subtitle overlay on AVPlay). */
-export function create(host: HTMLElement): Player {
-  return window.webapis && window.webapis.avplay ? createAvplay(host) : createHtml5(host);
+export function create(host: HTMLElement, live?: boolean): Player {
+  return window.webapis && window.webapis.avplay ? createAvplay(host) : createHtml5(host, live);
 }
 
 export const isAvplay = () => !!(window.webapis && window.webapis.avplay);
+
+/** AVPlay's video plane is behind the page, so the page must be see-through. Returns what undoes it. */
+export function showVideoPlane(host: HTMLElement): () => void {
+  if (!isAvplay()) return () => {};
+  const was = [document.documentElement, document.body, host.parentElement!].map((el) => [el, el.style.background] as const);
+  was.forEach(([el]) => (el.style.background = 'transparent'));
+  return () => was.forEach(([el, b]) => (el.style.background = b));
+}

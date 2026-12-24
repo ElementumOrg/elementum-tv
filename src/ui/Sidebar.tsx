@@ -7,7 +7,7 @@ import { Icon } from './Icon';
 import { debounce } from './debounce';
 import { trackerName } from '../tracker';
 
-export const TABS = ['home', 'movies', 'shows', 'library', 'torrents', 'tracker_movies', 'tracker_shows', 'search', 'settings'] as const;
+export const TABS = ['home', 'movies', 'shows', 'library', 'iptv', 'torrents', 'tracker_movies', 'tracker_shows', 'search', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
 
 /** Focus must rest this long on an entry before its screen loads. */

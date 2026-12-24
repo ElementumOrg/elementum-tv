@@ -4,11 +4,13 @@ import { stack } from './stack';
 export type Action =
   | 'up' | 'down' | 'left' | 'right' | 'enter' | 'back'
   | 'playpause' | 'play' | 'pause' | 'stop' | 'ff' | 'rw'
+  | 'channel_next' | 'channel_prev'
   | 'red' | 'green' | 'yellow' | 'blue';
 
 // Tizen only delivers these keys to the app after registerKey (arrows, Enter and Back are always delivered).
 const TIZEN_KEYS = [
   'MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind',
+  'ChannelUp', 'ChannelDown',
   'ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue',
 ];
 
@@ -17,6 +19,7 @@ const ACTIONS: { [keyCode: number]: Action } = {
   10009: 'back', 8: 'back', 27: 'back', // TV Back; Backspace/Escape in a browser
   461: 'back', // webOS Back (with disableBackHistoryAPI)
   10252: 'playpause', 415: 'play', 19: 'pause', 413: 'stop', 417: 'ff', 412: 'rw',
+  427: 'channel_next', 428: 'channel_prev', 33: 'channel_next', 34: 'channel_prev', // Tizen; webOS
   403: 'red', 404: 'green', 405: 'yellow', 406: 'blue',
 };
 
@@ -78,8 +81,10 @@ export const onClickNotEnter = (fn: () => void) => () => {
   if (!enter.held && Date.now() - enter.last > FRESH_GAP_MS) fn();
 };
 
-/** Keys of the player and the image viewer in a browser; everything else is the browser's. Escape in a dialog is the dialog's. */
-const WEB_KEYS: { [key: string]: Action } = { Escape: 'back', ' ': 'playpause', ArrowLeft: 'left', ArrowRight: 'right' };
+/** Keys of the players and the image viewer in a browser; everything else is the browser's. Escape in a dialog is the dialog's. */
+const WEB_KEYS: { [key: string]: Action } = { Escape: 'back', ' ': 'playpause', ArrowLeft: 'left', ArrowRight: 'right',
+  // as in the list on the screen: up is the one before
+  ArrowUp: 'channel_prev', PageUp: 'channel_prev', ArrowDown: 'channel_next', PageDown: 'channel_next' };
 
 export function initKeys() {
   if (__WEB__) {
