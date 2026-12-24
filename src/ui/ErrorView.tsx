@@ -12,7 +12,7 @@ export function ErrorView({ message, onRetry, children }: { message: string; onR
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} class="error-view">
         <p>{message}</p>
-        <Button label={t('common.retry')} onPress={onRetry} />
+        <Button icon="retry" label={t('common.retry')} onPress={onRetry} />
         {children}
       </div>
     </FocusContext.Provider>

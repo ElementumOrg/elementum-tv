@@ -3,7 +3,7 @@ import { errorText, get, post, type Request } from '../api/client';
 import type { components } from '../api/schema';
 import { t } from '../i18n';
 import { setTracker } from '../tracker';
-import { Dialog } from './Dialog';
+import { Dialog, type Action } from './Dialog';
 import { watchLogin } from './link-poll';
 import { Spinner } from './Spinner';
 
@@ -48,8 +48,8 @@ export function DeviceLogin({ title, start, check, onClose, onLinked }: {
     return () => (req.abort(), stop());
   }, [attempt]);
 
-  const retry = { label: t('common.try_again'), onPress: () => setAttempt((n) => n + 1) };
-  const cancel = { label: t('common.cancel'), onPress: onClose };
+  const retry: Action = { label: t('common.try_again'), icon: 'retry', onPress: () => setAttempt((n) => n + 1) };
+  const cancel: Action = { label: t('common.cancel'), icon: 'close', onPress: onClose };
   return (
     <Dialog title={title} onClose={onClose} actions={st.s === 'expired' || st.s === 'error' ? [cancel, retry] : [cancel]}>
       {st.s === 'loading' && <Spinner />}

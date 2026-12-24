@@ -69,8 +69,8 @@ export function Setup({ onClose, exitOnBack }: SetupProps) {
       <TextField label={t('setup.user')} value={server.user} onInput={field('user')} />
       <TextField label={t('setup.password')} type="password" value={server.password} onInput={field('password')} />
       <div class="setup-actions">
-        <Button label={t('setup.test')} onPress={test} />
-        <Button label={t('setup.save')} onPress={saveAndClose} />
+        <Button icon="link" label={t('setup.test')} onPress={test} />
+        <Button icon="check" label={t('setup.save')} onPress={saveAndClose} />
       </div>
       <p class="status">{status && ('error' in status ? errorText(status.error) : t(status.key, status.vars))}</p>
       {exitOpen && <ExitDialog onClose={() => setExitOpen(false)} />}

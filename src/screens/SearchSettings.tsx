@@ -7,7 +7,7 @@ import { ApiError, errorText, get, post, put } from '../api/client';
 import { apiLang, t } from '../i18n';
 import { useClaimFocus, useOnTop } from '../nav/focus';
 import { stack } from '../nav/stack';
-import { Dialog } from '../ui/Dialog';
+import { Dialog, type Action } from '../ui/Dialog';
 import { ErrorView } from '../ui/ErrorView';
 import { showToast } from '../ui/ItemMenu';
 import { DeviceLogin, mapRequest } from '../ui/LinkTracker';
@@ -131,7 +131,7 @@ function EditValue({ o, onClose, onSave }: { o: Option; onClose: () => void; onS
   };
   return (
     <Dialog title={o.group} onClose={onClose}
-      actions={[{ label: t('common.save'), onPress: () => submit(text) }, { label: t('common.cancel'), onPress: onClose }]}>
+      actions={[{ label: t('common.save'), icon: 'check', onPress: () => submit(text) }, { label: t('common.cancel'), icon: 'close', onPress: onClose }]}>
       <TextField label={o.label} value={text} onInput={setText} onSubmit={submit}
         type={secret ? 'password' : typeof o.default === 'number' ? 'number' : 'text'} />
     </Dialog>
@@ -152,10 +152,10 @@ function GistPicker({ file, onClose, onPicked, onLogin }: { file: string; onClos
   }, []);
   const pick = (g: Gist) =>
     put('/providers/options/{id}', { path: { id: 'cookie_sync_gist_id' }, body: { value: g.id } }).then(onPicked, failed);
-  const cancel = { label: t('common.cancel'), onPress: onClose };
+  const cancel: Action = { label: t('common.cancel'), icon: 'close', onPress: onClose };
   return (
     <Dialog title={t('providers.select_gist')} cls="menu" onClose={onClose}
-      actions={(gists || []).map((g): { label: string; onPress: () => void } => ({
+      actions={(gists || []).map((g): Action => ({
         label: `${g.selected ? '✓ ' : ''}${g.description || g.id} · ${t('providers.gist_counts', { cookies: g.cookies, sites: g.sites })}`,
         onPress: () => void pick(g),
       })).concat([cancel])}>
@@ -230,8 +230,8 @@ function ProviderLogin({ p, onClose, onSaved }: { p: Provider; onClose: () => vo
   return (
     <Dialog title={p.name} onClose={onClose} actions={[
       { label: enabled ? '✓ ' + t('providers.enabled') : t('providers.disabled'), onPress: () => setEnabled((v) => !v) },
-      { label: t('common.save'), onPress: save },
-      { label: t('common.cancel'), onPress: onClose },
+      { label: t('common.save'), icon: 'check', onPress: save },
+      { label: t('common.cancel'), icon: 'close', onPress: onClose },
     ]}>
       <TextField label={t('providers.username')} value={username} onInput={setUsername} />
       <TextField label={t('providers.password') + set} value={password} onInput={setPassword} type="password" />

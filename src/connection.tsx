@@ -66,8 +66,8 @@ export function WaitingDialog() {
       title={t('waiting.title', { server: __WEB__ ? location.host : `${s.ip}:${s.port}` })}
       onClose={() => !__WEB__ && setConfirmExit(true)}
       actions={__WEB__ ? [] : [
-        { label: t('waiting.change_server'), onPress: () => void openSetup() },
-        { label: t('waiting.exit'), onPress: exitApp },
+        { label: t('waiting.change_server'), icon: 'link', onPress: () => void openSetup() },
+        { label: t('waiting.exit'), icon: 'close', onPress: exitApp },
       ]}
     >
       <Spinner />

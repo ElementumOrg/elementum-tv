@@ -1,4 +1,4 @@
-// Search: a text field and a movie/show toggle over a PagedGrid. Each new query remounts the grid, which aborts
+// Search: a text field and movie/show tabs over a PagedGrid. Each new query remounts the grid, which aborts
 // the previous request (the pager aborts on dispose).
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { FocusContext, getCurrentFocusKey, setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation';
@@ -9,7 +9,7 @@ import { onKey } from '../nav/keys';
 import { addRecent, loadRecent, saveRecent } from '../settings';
 import { Button } from '../ui/Button';
 import { debounce } from '../ui/debounce';
-import { LIMIT, PagedGrid } from '../ui/Paged';
+import { LIMIT, PagedGrid, useViewButton } from '../ui/Paged';
 import { TextField } from '../ui/TextField';
 import { TorrentSearch } from '../web/TorrentSearch';
 import { openDetails } from './Details';
@@ -20,12 +20,14 @@ const FIELD = 'search-field';
 type SearchType = 'movie' | 'show' | 'torrent';
 let searchType: SearchType = 'movie';
 // Torrents by any text (browser only): it asks every provider, so it starts with Enter, not while typing.
-const nextType = (x: SearchType): SearchType => (x === 'movie' ? 'show' : x === 'show' && __WEB__ ? 'torrent' : 'movie');
+const TYPES: [SearchType, 'movies' | 'shows' | 'torrents'][] = [['movie', 'movies'], ['show', 'shows']];
+if (__WEB__) TYPES.push(['torrent', 'torrents']);
 
 export function Search() {
   const [value, setValue] = useState('');
   const [q, setQ] = useState(''); // the query being shown; '' = none
   const [type, setType] = useState(searchType);
+  const viewButton = useViewButton();
   const [recent, setRecent] = useState(loadRecent);
   const layer = useContext(LayerContext);
   const { ref, focusKey, hasFocusedChild } = useFocusable({ trackChildren: true });
@@ -68,13 +70,19 @@ export function Search() {
           <div class="search-bar">
             <TextField focusKey={FIELD} label={t('search.field')} value={value} onSubmit={run}
               onInput={(v) => (setValue(v), setQ(''), type !== 'torrent' && typing.call(v))} />
-            <Button label={t(type === 'movie' ? 'nav.movies' : type === 'show' ? 'nav.shows' : 'nav.torrents')}
-              onPress={() => {
-                setType((searchType = nextType(type)));
-                typing.cancel();
-                commit(searchType === 'torrent' ? '' : value);
-              }} />
-            {__WEB__ && <Button label={t('nav.search')} onPress={() => run(value)} />}
+            {__WEB__ && <Button icon="search" label={t('nav.search')} onPress={() => run(value)} />}
+          </div>
+          <div class="toolbar">
+            {TYPES.map(([x, name]) => (
+              <Button key={x} icon={name} label={t('nav.' + name)} active={x === type}
+                onPress={() => {
+                  if (x === type) return;
+                  setType((searchType = x));
+                  typing.cancel();
+                  commit(x === 'torrent' ? '' : value);
+                }} />
+            ))}
+            {type !== 'torrent' && viewButton}
           </div>
           {value.trim() ? (
             __WEB__ && q && type === 'torrent' ? <TorrentSearch key={q} q={q} /> : q ? (
@@ -87,8 +95,8 @@ export function Search() {
             <div>
               <h2 class="chips-title">{t('search.recent')}</h2>
               <div class="chips">
-                {recent.map((r) => <Button key={r} label={r} onPress={() => run(r)} />)}
-                <Button label={t('search.clear')} onPress={() => (setRecent([]), saveRecent([]))} />
+                {recent.map((r) => <Button key={r} icon="clock" label={r} onPress={() => run(r)} />)}
+                <Button icon="remove" label={t('search.clear')} onPress={() => (setRecent([]), saveRecent([]))} />
               </div>
             </div>
           ) : (

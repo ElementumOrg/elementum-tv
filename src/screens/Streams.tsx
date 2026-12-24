@@ -127,10 +127,10 @@ function StreamList({ target, list }: { target: StreamTarget; list: Stream[] }) 
       </div>
       {__WEB__ && open && (
         <Dialog title={open.name} cls="menu" onClose={close} actions={[
-          { label: t('streams.play_here'), onPress: () => (close(), start(open)) },
-          { label: t('torrents.play_kodi'), onPress: () => (close(), setInKodi(open)) },
-          { label: t('streams.download'), onPress: () => (close(), void addTorrent(open.uri)) },
-          { label: t('common.cancel'), onPress: close },
+          { label: t('streams.play_here'), icon: 'play', onPress: () => (close(), start(open)) },
+          { label: t('torrents.play_kodi'), icon: 'shows', onPress: () => (close(), setInKodi(open)) },
+          { label: t('streams.download'), icon: 'torrents', onPress: () => (close(), void addTorrent(open.uri)) },
+          { label: t('common.cancel'), icon: 'close', onPress: close },
         ]} />
       )}
       {__WEB__ && inKodi && <PlayInKodi onClose={() => setInKodi(null)} play={(kodi) => route(`/play?${kodiQuery(target, inKodi.uri)}&external=1&kodi=${kodi}`)} />}
@@ -229,14 +229,14 @@ function Buffering({ first, body, target }: { first: Session; body: PlaybackBody
           key="error"
           title={target.title}
           onClose={cancel}
-          actions={[{ label: t('common.back'), onPress: cancel }]}
+          actions={[{ label: t('common.back'), icon: 'back', onPress: cancel }]}
         >
           <p class="stream-error">{error != null ? errorText(error) : t('buffering.failed')}</p>
         </Dialog>
       ) : picking ? (
         <Dialog clear key="pick" title={t('buffering.choose_file')} onClose={cancel} actions={session.files!.map((f) => ({ label: `${f.name} (${formatSize(f.size_bytes)})`, onPress: () => choose(f.index) }))} />
       ) : (
-        <Dialog clear key="buf" title={t('buffering.title')} onClose={cancel} actions={[{ label: t('common.cancel'), onPress: cancel }]}>
+        <Dialog clear key="buf" title={t('buffering.title')} onClose={cancel} actions={[{ label: t('common.cancel'), icon: 'close', onPress: cancel }]}>
           <div class="buffer-panel">
             {target.poster && <img src={target.poster} alt="" />}
             <div class="buffer-info">

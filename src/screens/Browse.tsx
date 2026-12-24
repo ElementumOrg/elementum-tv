@@ -1,4 +1,4 @@
-// Movies, TV Shows, Library and the tracker's Movies/Shows: a toolbar of switchers over a PagedGrid.
+// Movies, TV Shows, Library and the tracker's Movies/Shows: a row of tabs over a PagedGrid.
 import { useState } from 'preact/hooks';
 import { get } from '../api/client';
 import type { components } from '../api/schema';
@@ -6,7 +6,8 @@ import { apiLang, t } from '../i18n';
 import { Button } from '../ui/Button';
 import { trackerName } from '../tracker';
 import { Dialog } from '../ui/Dialog';
-import { LIMIT, PagedGrid, Picker, tick } from '../ui/Paged';
+import type { IconName } from '../ui/Icon';
+import { LIMIT, PagedGrid, Picker, useViewButton } from '../ui/Paged';
 import type { FetchPage } from '../ui/pager';
 import type { MediaItem } from '../ui/Paged';
 
@@ -16,22 +17,21 @@ type Media = 'movies' | 'shows';
 type Fetch = FetchPage<MediaItem>;
 const q = (page: number) => ({ page, limit: LIMIT, lang: apiLang() });
 const mediaLabel = (m: Media) => t(`nav.${m}`);
-const other = (m: Media): Media => (m === 'movies' ? 'shows' : 'movies');
+const MEDIA: Media[] = ['movies', 'shows'];
 
 interface Choice {
   label: string;
-  /** Picker choices that need a second step (genres, user lists) carry their own label. */
   action: () => void;
 }
 
 /** A button that opens a dialog of choices. */
-export function Chooser({ label, title, choices }: { label: string; title: string; choices: Choice[] }) {
+export function Chooser({ label, icon, choices }: { label: string; icon: IconName; choices: Choice[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button label={label} onPress={() => setOpen(true)} />
+      <Button scroll icon={icon} label={label} onPress={() => setOpen(true)} />
       {open && (
-        <Dialog title={title} onClose={() => setOpen(false)}
+        <Dialog title={label} onClose={() => setOpen(false)}
           actions={choices.map((c) => ({ label: c.label, onPress: () => (setOpen(false), c.action()) }))} />
       )}
     </>
@@ -46,29 +46,29 @@ interface ListChoice {
 }
 // Remembered per tab for the session (main.tsx keys MediaTab by media, so each tab remounts and reads its own).
 const chosen: Record<Media, ListChoice> = { movies: { list: 'popular' }, shows: { list: 'popular' } };
-const LISTS: Record<Media, string[]> = {
-  movies: ['popular', 'trending', 'top_rated', 'now_playing', 'upcoming'],
-  shows: ['popular', 'trending', 'top_rated', 'on_the_air'],
+const LISTS: Record<Media, [string, IconName][]> = {
+  movies: [['popular', 'popular'], ['trending', 'trending'], ['top_rated', 'star'], ['now_playing', 'ticket'], ['upcoming', 'calendar']],
+  shows: [['popular', 'popular'], ['trending', 'trending'], ['top_rated', 'star'], ['on_the_air', 'broadcast']],
 };
 
 export function MediaTab({ media }: { media: Media }) {
   const [cur, setCur] = useState(chosen[media]);
   const [genres, setGenres] = useState(false);
   const pick = (c: ListChoice) => setCur((chosen[media] = c));
-  const name = cur.genre ? cur.genre.name : t(`list.${cur.list}`);
+  const viewButton = useViewButton();
   const fetchPage: Fetch = (page) => {
     const query = { ...q(page), genre: cur.genre && cur.genre.id };
     return media === 'movies'
       ? get('/movies/lists/{list}', { path: { list: cur.list as MovieList }, query })
       : get('/shows/lists/{list}', { path: { list: cur.list as ShowList }, query });
   };
-  const choices = LISTS[media].map((l) => ({ label: tick(t(`list.${l}`), cur.list === l), action: () => pick({ list: l }) }));
-  choices.push({ label: tick(t('list.genres'), cur.list === 'by_genre'), action: () => setGenres(true) });
   return (
     <div class="screen">
       <h1>{mediaLabel(media)}</h1>
       <div class="toolbar">
-        <Chooser label={name} title={t('browse.list')} choices={choices} />
+        {LISTS[media].map(([l, icon]) => <Button key={l} icon={icon} label={t(`list.${l}`)} active={cur.list === l} onPress={() => pick({ list: l })} />)}
+        <Button icon="tag" label={cur.genre ? cur.genre.name : t('list.genres')} active={!!cur.genre} onPress={() => setGenres(true)} />
+        {viewButton}
       </div>
       <PagedGrid key={cur.list + (cur.genre ? cur.genre.id : '')} fetchPage={fetchPage} />
       {genres && (
@@ -86,12 +86,14 @@ let libraryMedia: Media = 'movies';
 
 export function Library() {
   const [media, setMedia] = useState(libraryMedia);
+  const viewButton = useViewButton();
   const fetchPage: Fetch = (page) => get(media === 'movies' ? '/library/movies' : '/library/shows', { query: q(page) });
   return (
     <div class="screen">
       <h1>{t('nav.library')}</h1>
       <div class="toolbar">
-        <Button label={mediaLabel(media)} onPress={() => setMedia((libraryMedia = other(media)))} />
+        {MEDIA.map((m) => <Button key={m} icon={m} label={mediaLabel(m)} active={m === media} onPress={() => setMedia((libraryMedia = m))} />)}
+        {viewButton}
       </div>
       <PagedGrid key={media} fetchPage={fetchPage} empty={t('library.empty')} />
     </div>
@@ -100,10 +102,8 @@ export function Library() {
 
 // ---- Tracker ----
 
-const CHARTS = ['trending', 'popular', 'anticipated', 'watched', 'played'] as const;
-type Source = { kind: 'watchlist' | 'collection' } | { kind: 'chart'; chart: (typeof CHARTS)[number] } | { kind: 'list'; id: string; name: string };
-const sourceName = (s: Source) =>
-  s.kind === 'list' ? s.name : s.kind === 'chart' ? t('tracker.chart', { name: t(`chart.${s.chart}`) }) : t(`tracker.${s.kind}`);
+const CHARTS = [['trending', 'trending'], ['popular', 'popular'], ['anticipated', 'clock'], ['watched', 'eye'], ['played', 'play']] as const;
+type Source = { kind: 'watchlist' | 'collection' } | { kind: 'chart'; chart: (typeof CHARTS)[number][0] } | { kind: 'list'; id: string; name: string };
 const sourceKey = (s: Source) => (s.kind === 'chart' ? s.chart : s.kind === 'list' ? s.id : s.kind);
 const gridKey = (s: Source) => s.kind + ':' + sourceKey(s);
 let trackerSource: Source = { kind: 'watchlist' };
@@ -111,6 +111,7 @@ let trackerSource: Source = { kind: 'watchlist' };
 export function Tracker({ media }: { media: Media }) {
   const [src, setSrc] = useState(trackerSource);
   const [lists, setLists] = useState(false);
+  const viewButton = useViewButton();
   const pick = (s: Source) => setSrc((trackerSource = s));
   const fetchPage: Fetch = (page) => {
     const query = q(page);
@@ -118,20 +119,19 @@ export function Tracker({ media }: { media: Media }) {
     if (src.kind === 'chart') return get('/trakt/{media}/lists/{list}', { path: { media, list: src.chart }, query });
     return get(src.kind === 'watchlist' ? '/tracker/{media}/watchlist' : '/tracker/{media}/collection', { path: { media }, query });
   };
-  const choices: Choice[] = [];
-  for (const kind of ['watchlist', 'collection'] as const) {
-    choices.push({ label: tick(sourceName({ kind }), src.kind === kind), action: () => pick({ kind }) });
-  }
-  choices.push({ label: tick(t('tracker.my_lists'), src.kind === 'list'), action: () => setLists(true) });
-  for (const chart of CHARTS) {
-    const s: Source = { kind: 'chart', chart };
-    choices.push({ label: tick(sourceName(s), src.kind === 'chart' && src.chart === chart), action: () => pick(s) });
-  }
   return (
     <div class="screen">
       <h1>{t(`tracker.${media}`, { name: trackerName() })}</h1>
       <div class="toolbar">
-        <Chooser label={sourceName(src)} title={t('browse.list')} choices={choices} />
+        {(['watchlist', 'collection'] as const).map((kind) => (
+          <Button key={kind} icon={kind === 'watchlist' ? 'bookmark' : kind} label={t(`tracker.${kind}`)} active={src.kind === kind} onPress={() => pick({ kind })} />
+        ))}
+        <Button icon="list" label={src.kind === 'list' ? src.name : t('tracker.my_lists')} active={src.kind === 'list'} onPress={() => setLists(true)} />
+        {CHARTS.map(([chart, icon]) => (
+          <Button key={chart} icon={icon} label={trackerName() === 'Trakt' ? t(`chart.${chart}`) : t('tracker.chart', { name: t(`chart.${chart}`) })}
+            active={src.kind === 'chart' && src.chart === chart} onPress={() => pick({ kind: 'chart', chart })} />
+        ))}
+        {viewButton}
       </div>
       <PagedGrid key={gridKey(src) + media} fetchPage={fetchPage} />
       {lists && (

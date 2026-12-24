@@ -20,9 +20,16 @@ export type MediaItem = components['schemas']['MediaItem'];
 // shortcut: the list view is for browsers only, the TV grid places its cells by hand; give it a list row when a TV needs one.
 const listView = () => load('view') === 'list';
 
-/** Switches the lists between posters and rows with text; remembered in this browser. */
-function ViewButton({ onChange }: { onChange: () => void }) {
-  return <Button label={t(listView() ? 'view.posters' : 'view.list')} onPress={() => (save('view', listView() ? '' : 'list'), onChange())} />;
+/** The toolbar's switch between posters and rows with text, remembered in this browser; it redraws the calling screen with its grid. */
+export function useViewButton() {
+  const [, redraw] = useState(0);
+  if (!__WEB__) return null;
+  const list = listView();
+  return (
+    <div class="view-switch">
+      <Button icon={list ? 'grid' : 'list'} label={t(list ? 'view.posters' : 'view.list')} onPress={() => (save('view', list ? '' : 'list'), redraw((n) => n + 1))} />
+    </div>
+  );
 }
 
 /** Page size for every list. */
@@ -43,7 +50,7 @@ function PagedError({ error, onRetry }: { error: unknown; onRetry: () => void })
   const unlinked = error instanceof ApiError && error.code === 'tracker_not_authorized';
   return (
     <ErrorView message={errorMessage(error)} onRetry={onRetry}>
-      {unlinked && <Button label={t('tracker.link_account')} onPress={() => setLink(true)} />}
+      {unlinked && <Button icon="link" label={t('tracker.link_account')} onPress={() => setLink(true)} />}
       {link && <LinkTracker onClose={() => setLink(false)} onLinked={onRetry} />}
     </ErrorView>
   );
@@ -52,11 +59,9 @@ function PagedError({ error, onRetry }: { error: unknown; onRetry: () => void })
 /** A grid screen body. Give it a new `key` when its list changes. */
 export function PagedGrid({ fetchPage, empty, onSelect = openDetails }: { fetchPage: FetchPage<MediaItem>; empty?: string; onSelect?: (item: MediaItem) => void }) {
   const p = usePaged(fetchPage);
-  const [, redraw] = useState(0);
   if (__WEB__ && p.items.length) {
     return (
       <div class={'view-' + (listView() ? 'list' : 'posters')}>
-        <ViewButton onChange={() => redraw((n) => n + 1)} />
         <Grid items={p.items} onSelect={onSelect} onEndReached={p.more} />
         {p.error && <PagedError error={p.error} onRetry={p.more} />}
         {p.loading && <Spinner />}
@@ -99,7 +104,7 @@ export function Picker<O extends { name: string }>({ title, load, onPick, onClos
     return req.abort;
   }, []);
   if (!options && !error) return null;
-  const ok = [{ label: t('common.ok'), onPress: onClose }];
+  const ok = [{ label: t('common.ok'), icon: 'check' as const, onPress: onClose }];
   if (error) return <Dialog title={error instanceof ApiError && error.code === 'tracker_not_authorized' ? t('tracker.link', { name: trackerName() }) : errorMessage(error)} onClose={onClose} actions={ok} />;
   if (!options!.length) return <Dialog title={t('browse.empty')} onClose={onClose} actions={ok} />;
   return (
@@ -108,5 +113,5 @@ export function Picker<O extends { name: string }>({ title, load, onPick, onClos
   );
 }
 
-/** A switcher button; the active one is ticked, like the language list in Settings. */
+/** A choice in a dialog; the active one is ticked. */
 export const tick = (label: string, active: boolean) => (active ? '✓ ' : '') + label;

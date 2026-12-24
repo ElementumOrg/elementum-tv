@@ -39,34 +39,34 @@ export function Settings() {
       {!__WEB__ && <div class="settings-row">
         <span>{t('settings.server')}</span>
         <b>{`${s.ip}:${s.port}`}</b>
-        <Button label={t('settings.change_server')} onPress={() => void openSetup().then(() => setReload((n) => n + 1))} />
+        <Button icon="link" label={t('settings.change_server')} onPress={() => void openSetup().then(() => setReload((n) => n + 1))} />
       </div>}
       {__WEB__ && <KodiRow />}
       <div class="settings-row">
         <span>{t('settings.language')}</span>
         <b>{LANGUAGES[language()] + (choice ? '' : ` (${t('settings.language_auto')})`)}</b>
-        <Button label={t('settings.change_language')} onPress={() => setLangOpen(true)} />
+        <Button icon="language" label={t('settings.change_language')} onPress={() => setLangOpen(true)} />
       </div>
       {!version.error && version.v !== '…' && (
         <div class="settings-row">
           <span>{t('tracker.generic')}</span>
           <b>{version.tracker ? `${version.tracker.name}: ${t(version.tracker.authorized ? 'tracker.linked' : 'tracker.unlinked')}` : t('tracker.none')}</b>
-          {version.tracker && <Button label={t(version.tracker.authorized ? 'tracker.link_again' : 'tracker.link_account')} onPress={() => setLinkOpen(true)} />}
+          {version.tracker && <Button icon="link" label={t(version.tracker.authorized ? 'tracker.link_again' : 'tracker.link_account')} onPress={() => setLinkOpen(true)} />}
         </div>
       )}
       <div class="settings-row">
         <span>Elementum</span>
         <b />
-        <Button label={t('settings.elementum')} onPress={openElementumSettings} />
+        <Button icon="settings" label={t('settings.elementum')} onPress={openElementumSettings} />
       </div>
       <div class="settings-row">
         <span>{t('providers.builtin')}</span>
         <b />
-        <Button label={t('providers.settings')} onPress={openSearchSettings} />
+        <Button icon="search" label={t('providers.settings')} onPress={openSearchSettings} />
       </div>
       {!__WEB__ && <div class="settings-row">
         <span>{t('settings.key_test')}</span>
-        <Button label={t('settings.key_test')} onPress={openKeyTest} />
+        <Button icon="info" label={t('settings.key_test')} onPress={openKeyTest} />
       </div>}
       <h2>{t('settings.about')}</h2>
       <p>{t('settings.app_version', { version: __APP_VERSION__ })}</p>

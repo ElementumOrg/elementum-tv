@@ -81,10 +81,10 @@ export function AddTorrent({ onClose }: { onClose: () => void }) {
   const add = (all: boolean) => ready() && (onClose(), void addTorrent(uri.trim(), file(), all));
   return (
     <Dialog title={t('torrents.add')} onClose={onClose} actions={[
-      { label: t('torrents.add'), onPress: () => add(false) },
-      { label: t('torrents.add_all'), onPress: () => add(true) },
-      { label: t('torrents.play_kodi'), onPress: () => ready() && setPlay(true) },
-      { label: t('common.cancel'), onPress: onClose },
+      { label: t('torrents.add'), icon: 'add', onPress: () => add(false) },
+      { label: t('torrents.add_all'), icon: 'add', onPress: () => add(true) },
+      { label: t('torrents.play_kodi'), icon: 'shows', onPress: () => ready() && setPlay(true) },
+      { label: t('common.cancel'), icon: 'close', onPress: onClose },
     ]}>
       <TextField label={t('torrents.url')} value={uri} onInput={setUri} onSubmit={() => add(false)} />
       <label class="field"><span>.torrent</span><input ref={input} type="file" accept=".torrent" /></label>

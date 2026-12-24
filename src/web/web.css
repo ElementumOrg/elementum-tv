@@ -75,7 +75,7 @@
 }
 
 .web .sidebar-item:hover,
-.web .btn:hover {
+.web .btn:hover:not(.active) {
   background: #3a3a46;
 }
 
@@ -154,7 +154,12 @@
   content: none;
 }
 
-.web .poster.watched img.loaded {
+/* The browser paints an image as it arrives, over the title. */
+.web .poster img {
+  opacity: 1;
+}
+
+.web .poster.watched img {
   opacity: 0.5;
 }
 
@@ -230,11 +235,6 @@
   position: relative;
 }
 
-.web .view-list > .btn,
-.web .view-posters > .btn {
-  margin: 0 0 16px 24px;
-}
-
 /* List view: small posters with the text beside */
 .web .view-list .grid {
   display: block;
@@ -285,7 +285,10 @@
 }
 
 /* Toolbars and forms */
-.web .toolbar,
+.web .view-switch {
+  margin-left: auto;
+}
+
 .web .settings-row,
 .web .search-bar {
   flex-wrap: wrap;
@@ -371,7 +374,6 @@
 .web .dialog.menu .btn {
   width: 100%;
   margin: 8px 0;
-  text-align: center;
 }
 
 .web .ui-text-box {
@@ -552,7 +554,7 @@
     clip-path: inset(50%);
   }
 
-  .web .sidebar-icon {
+  .web .sidebar .icon {
     margin: 0;
   }
 

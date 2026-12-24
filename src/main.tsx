@@ -135,7 +135,7 @@ function Boot() {
   if (!error) return <Spinner />;
   return (
     <ErrorView message={errorText(error)} onRetry={connect}>
-      {!__WEB__ && <Button label={t('waiting.change_server')} onPress={() => void openSetup().then(connect)} />}
+      {!__WEB__ && <Button icon="link" label={t('waiting.change_server')} onPress={() => void openSetup().then(connect)} />}
     </ErrorView>
   );
 }

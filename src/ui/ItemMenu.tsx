@@ -6,10 +6,21 @@ import { t } from '../i18n';
 import { enter, onKey } from '../nav/keys';
 import { dispatcher } from '../uiClient';
 import { Dialog } from './Dialog';
+import { Icon, type IconName } from './Icon';
 import { trackerLinked, trackerName } from '../tracker';
 import { bumpOps, getOverride, restoreOverride, setOverride, type ItemState, type Ref } from './item-state';
 
 type Op = 'library_add' | 'library_remove' | 'watchlist_add' | 'watchlist_remove' | 'collection_add' | 'collection_remove' | 'watched' | 'unwatched';
+const OP_ICONS: Record<Op, IconName> = {
+  library_add: 'library',
+  library_remove: 'remove',
+  watchlist_add: 'bookmark',
+  watchlist_remove: 'remove',
+  collection_add: 'collection',
+  collection_remove: 'remove',
+  watched: 'eye',
+  unwatched: 'eye_off',
+};
 type Flag = 'in_library' | 'in_watchlist' | 'in_collection';
 interface Req {
   ref: Ref;
@@ -114,7 +125,7 @@ function Menu(props: { req: Req; onClose: () => void }) {
   const { req, onClose } = props;
   return (
     <Dialog title={t('menu.title')} cls="menu" onClose={onClose}
-      actions={menuOps(req.ref, req.state, trackerLinked()).map((op) => ({ label: t('menu.' + op), onPress: () => (onClose(), void runOp(req.ref, op)) }))} />
+      actions={menuOps(req.ref, req.state, trackerLinked()).map((op) => ({ label: t('menu.' + op), icon: OP_ICONS[op], onPress: () => (onClose(), void runOp(req.ref, op)) }))} />
   );
 }
 
@@ -148,7 +159,7 @@ function TvMenu({ req, onClose }: { req: Req; onClose: () => void }) {
       <div class="dialog menu">
         <h2>{t('menu.title')}</h2>
         {ops.map((op, i) => (
-          <div key={op} class={i === cur ? 'btn focused' : 'btn'}>{t('menu.' + op)}</div>
+          <div key={op} class={i === cur ? 'btn focused' : 'btn'}><Icon name={OP_ICONS[op]} />{t('menu.' + op)}</div>
         ))}
       </div>
     </div>

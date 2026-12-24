@@ -306,7 +306,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
         <TrackPanel audio={tracks.audio} text={tracks.text} onPick={(k, i) => api.current.setTrack(k, i)} onClose={closeMenu} col={panelCol} />
       )}
       {menu === 'error' && (
-        <Dialog title={t('player.error')} onClose={() => api.current.exit()} actions={[{ label: t('common.back'), onPress: () => api.current.exit() }]}>
+        <Dialog title={t('player.error')} onClose={() => api.current.exit()} actions={[{ label: t('common.back'), icon: 'back', onPress: () => api.current.exit() }]}>
           <p>{t('player.error_text')}</p>
         </Dialog>
       )}

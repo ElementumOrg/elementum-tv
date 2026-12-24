@@ -1,3 +1,4 @@
+import type { Action } from '../ui/Dialog';
 import type { components } from '../api/schema';
 import { t } from '../i18n';
 import { formatTime } from '../player/util';
@@ -77,11 +78,11 @@ export function applyOverlay(list: Torrent[], o: Overlay): Torrent[] {
 }
 
 /** The two choices of the remove dialog; each reports the `delete_files` value to send. */
-export function removeActions(choose: (deleteFiles: boolean) => void, cancel: () => void) {
+export function removeActions(choose: (deleteFiles: boolean) => void, cancel: () => void): Action[] {
   return [
-    { label: t('torrents.remove_keep'), onPress: () => choose(false) }, // first: the safe choice gets the focus
-    { label: t('torrents.remove_files'), onPress: () => choose(true) },
-    { label: t('common.cancel'), onPress: cancel },
+    { label: t('torrents.remove_keep'), icon: 'remove', onPress: () => choose(false) }, // first: the safe choice gets the focus
+    { label: t('torrents.remove_files'), icon: 'remove', onPress: () => choose(true) },
+    { label: t('common.cancel'), icon: 'close', onPress: cancel },
   ];
 }
 

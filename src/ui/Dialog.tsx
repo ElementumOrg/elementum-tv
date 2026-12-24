@@ -5,11 +5,19 @@ import { onKey } from '../nav/keys';
 import { exitApp, LayerContext, layerKey, stack } from '../nav/stack';
 import { t } from '../i18n';
 import { Button } from './Button';
+import type { IconName } from './Icon';
 import { dispatcher } from '../uiClient';
+
+export interface Action {
+  label: string;
+  icon?: IconName;
+  onPress: () => void;
+  focusKey?: string;
+}
 
 interface DialogProps {
   title: string;
-  actions: { label: string; onPress: () => void; focusKey?: string }[];
+  actions: Action[];
   /** Back closes the dialog through this. */
   onClose: () => void;
   /** Shown between the title and the actions. */
@@ -75,7 +83,7 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
         <div class="dialog-box">
           <h2>{title}</h2>
           {children}
-          {actions.length > 0 && <div class="dialog-actions">{actions.map((a, i) => <Button key={i} label={a.label} onPress={a.onPress} />)}</div>}
+          {actions.length > 0 && <div class="dialog-actions">{actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} onPress={a.onPress} />)}</div>}
         </div>
       </dialog>
     );
@@ -87,7 +95,7 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
         <div ref={ref} class={cls ? 'dialog ' + cls : 'dialog'}>
           <h2>{title}</h2>
           {children}
-          {actions.map((a, i) => <Button key={i} label={a.label} focusKey={a.focusKey} scroll onPress={a.onPress} />)}
+          {actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} focusKey={a.focusKey} scroll onPress={a.onPress} />)}
         </div>
       </div>
     </FocusContext.Provider>
@@ -101,8 +109,8 @@ export function ExitDialog({ onClose }: { onClose: () => void }) {
       title={t('exit.title')}
       onClose={onClose}
       actions={[
-        { label: t('common.no'), onPress: onClose },
-        { label: t('common.yes'), onPress: () => (exitApp(), onClose()) }, // exit does nothing in a browser
+        { label: t('common.no'), icon: 'close', onPress: onClose },
+        { label: t('common.yes'), icon: 'check', onPress: () => (exitApp(), onClose()) }, // exit does nothing in a browser
       ]}
     />
   );

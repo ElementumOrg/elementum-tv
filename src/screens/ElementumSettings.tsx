@@ -8,7 +8,7 @@ import { useClaimFocus } from '../nav/focus';
 import { onKey } from '../nav/keys';
 import { LayerContext, stack } from '../nav/stack';
 import { Button } from '../ui/Button';
-import { Dialog } from '../ui/Dialog';
+import { Dialog, type Action } from '../ui/Dialog';
 import { ErrorView } from '../ui/ErrorView';
 import { showToast } from '../ui/ItemMenu';
 import { ListItem } from '../ui/ListItem';
@@ -108,8 +108,8 @@ function Body({ categories, setCategories, reload }: { categories: Category[]; s
         <h1>{t('settings.elementum') + (cat < 0 ? '' : ' · ' + categories[cat].label)}</h1>
         {(dirty || (__WEB__ && cat >= 0)) && (
           <div class="toolbar sticky">
-            {__WEB__ && cat >= 0 && <Button label={t('common.back')} onPress={() => go(-1)} />}
-            {dirty && <Button label={busy === 'save' ? '…' : t('common.save')} scroll onPress={() => busy || void save()} />}
+            {__WEB__ && cat >= 0 && <Button icon="back" label={t('common.back')} onPress={() => go(-1)} />}
+            {dirty && <Button icon="check" label={busy === 'save' ? '…' : t('common.save')} scroll onPress={() => busy || void save()} />}
           </div>
         )}
         {cat < 0
@@ -141,8 +141,8 @@ function Body({ categories, setCategories, reload }: { categories: Category[]; s
       {edit && !edit.options && <EditText s={edit} value={values[edit.id!]} onClose={() => setEdit(null)} onSave={(v) => (setEdit(null), set(edit, v))} />}
       {leaving && (
         <Dialog title={t('settings.discard')} onClose={() => setLeaving(false)} actions={[
-          { label: t('common.no'), onPress: () => setLeaving(false) },
-          { label: t('common.yes'), onPress: () => ((unsaved = {}), void stack.pop()) },
+          { label: t('common.no'), icon: 'close', onPress: () => setLeaving(false) },
+          { label: t('common.yes'), icon: 'check', onPress: () => ((unsaved = {}), void stack.pop()) },
         ]} />
       )}
     </FocusContext.Provider>
@@ -159,10 +159,10 @@ function EditText({ s, value, onClose, onSave }: { s: Setting; value: string; on
     onSave(parsed);
   };
   const r = s.type === 'slider' && s.range ? s.range.split(',') : null;
-  const actions = [{ label: t('common.ok'), onPress: () => submit(text) }];
-  if (s.secret && s.has_value) actions.push({ label: t('search.clear'), onPress: () => onSave('') });
+  const actions: Action[] = [{ label: t('common.ok'), icon: 'check', onPress: () => submit(text) }];
+  if (s.secret && s.has_value) actions.push({ label: t('search.clear'), icon: 'remove', onPress: () => onSave('') });
   return (
-    <Dialog title={s.label} onClose={onClose} actions={actions.concat({ label: t('common.cancel'), onPress: onClose })}>
+    <Dialog title={s.label} onClose={onClose} actions={actions.concat({ label: t('common.cancel'), icon: 'close', onPress: onClose })}>
       <TextField label={r ? `${r[0]} – ${r[2]}` : ''} value={text} onInput={setText} onSubmit={submit}
         type={s.secret ? 'password' : s.type === 'number' || s.type === 'slider' ? 'number' : 'text'} />
     </Dialog>

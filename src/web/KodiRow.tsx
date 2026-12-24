@@ -15,7 +15,7 @@ export function KodiRow() {
     <div class="settings-row">
       <span>Kodi</span>
       <b>{current ? kodiName(current) : t('kodi.none')}</b>
-      {list.length > 1 && <Button label={t('kodi.choose')} onPress={() => setOpen(true)} />}
+      {list.length > 1 && <Button icon="shows" label={t('kodi.choose')} onPress={() => setOpen(true)} />}
       {open && <Dialog title="Kodi" cls="menu" onClose={() => setOpen(false)}
         actions={list.map((k) => ({ label: (k === current ? '✓ ' : '') + kodiName(k), onPress: () => pick(k) }))} />}
     </div>

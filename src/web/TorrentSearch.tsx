@@ -55,9 +55,9 @@ export function TorrentSearch({ q }: { q: string }) {
       ))}
       {open && (
         <Dialog title={open.title} cls="menu" onClose={close} actions={[
-          { label: t('streams.download'), onPress: () => (close(), void addTorrent(open.uri)) },
-          { label: t('torrents.play_kodi'), onPress: () => (close(), setPlay(open)) },
-          { label: t('common.cancel'), onPress: close },
+          { label: t('streams.download'), icon: 'torrents', onPress: () => (close(), void addTorrent(open.uri)) },
+          { label: t('torrents.play_kodi'), icon: 'shows', onPress: () => (close(), setPlay(open)) },
+          { label: t('common.cancel'), icon: 'close', onPress: close },
         ]} />
       )}
       {play && <PlayInKodi onClose={() => setPlay(null)} play={(kodi) => route(`/play?${play.query}&external=1&kodi=${kodi}`)} />}

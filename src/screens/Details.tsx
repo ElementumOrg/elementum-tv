@@ -146,11 +146,12 @@ function Body({ item, data, lang }: { item: Item; data: Data; lang: string }) {
           <div class="details-actions">
             {item.type === 'movie' && (
               <Button
+                icon="search"
                 label={t('details.find_streams')}
                 onPress={() => openStreams({ type: 'movie', tmdb_id: item.tmdb_id, title: data.title, year: data.year, overview: data.overview, poster: data.poster || undefined, backdrops: imageList([data.backdrop].concat(backdrops)) })}
               />
             )}
-            <Button label={t('details.options')} onPress={() => openItemMenu(ref, state)} />
+            <Button icon="more" label={t('details.options')} onPress={() => openItemMenu(ref, state)} />
           </div>
         </div>
       {seasons.length > 0 && (

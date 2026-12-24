@@ -5,7 +5,7 @@ import { t } from '../i18n';
 import { onKey } from '../nav/keys';
 import { dispatcher, type UIEvent } from '../uiClient';
 import { Button } from './Button';
-import { Dialog } from './Dialog';
+import { Dialog, type Action } from './Dialog';
 import { TextField } from './TextField';
 
 /** Long text: Up/Down scroll it while it can, then focus moves on. */
@@ -49,17 +49,17 @@ function Question({ ev, at, error }: { ev: UIEvent; at: number; error: string })
     return () => clearTimeout(h);
   }, []);
   const answer = (v?: boolean | number[] | string) => void dispatcher.answer(ev, v);
-  const cancel = { label: t('common.cancel'), onPress: () => answer() };
-  let actions: { label: string; focusKey?: string; onPress: () => void }[];
+  const cancel: Action = { label: t('common.cancel'), icon: 'close', onPress: () => answer() };
+  let actions: Action[];
   let body: preact.ComponentChildren = ev.message ? <p class="ui-msg">{ev.message}</p> : null;
   if (ev.kind === 'confirm') {
-    actions = [{ label: t('common.yes'), onPress: () => answer(true) }, { label: t('common.no'), onPress: () => answer(false) }];
+    actions = [{ label: t('common.yes'), icon: 'check', onPress: () => answer(true) }, { label: t('common.no'), icon: 'close', onPress: () => answer(false) }];
   } else if (ev.kind === 'select') {
     const opts = ev.options || [];
     if (ev.multi) {
       const toggle = (i: number) => setPicked(picked.indexOf(i) < 0 ? picked.concat(i) : picked.filter((x) => x !== i));
       actions = opts.map((o, i) => ({ label: (picked.indexOf(i) < 0 ? '☐ ' : '☑ ') + o, onPress: () => toggle(i) }));
-      actions.push({ label: t('common.ok'), onPress: () => picked.length ? answer(picked.slice().sort((a, b) => a - b)) : answer() }, cancel);
+      actions.push({ label: t('common.ok'), icon: 'check', onPress: () => picked.length ? answer(picked.slice().sort((a, b) => a - b)) : answer() }, cancel);
     } else {
       actions = opts.map((o, i) => ({ label: o, focusKey: 'ui-opt-' + i, onPress: () => answer([i]) }));
       actions.push(cancel);
@@ -75,10 +75,10 @@ function Question({ ev, at, error }: { ev: UIEvent; at: number; error: string })
         <TextField label={ev.message} value={text} onInput={setText} type={ev.hidden ? 'password' : 'text'} onSubmit={answer} />
       </>
     );
-    actions = [{ label: t('common.ok'), onPress: () => answer(text) }, cancel];
+    actions = [{ label: t('common.ok'), icon: 'check', onPress: () => answer(text) }, cancel];
   } else {
     body = <TextBody text={ev.message} />;
-    actions = [{ label: t('common.ok'), onPress: () => answer(true) }];
+    actions = [{ label: t('common.ok'), icon: 'check', onPress: () => answer(true) }];
   }
   return (
     <Dialog title={ev.title || t('ui.title')} onClose={() => (ev.kind === 'text' ? answer(true) : answer())} actions={actions} cls={ev.kind === 'select' ? 'menu' : undefined} ui>
@@ -111,7 +111,7 @@ export function UiHost() {
               <div class="ui-bar"><i style={`width:${Math.max(0, Math.min(100, p.percent))}%`} /></div>
               <span>{p.percent}%</span>
               {__WEB__
-                ? <Button label={t('common.cancel')} onPress={() => void dispatcher.cancelProgress(p.id)} />
+                ? <Button icon="close" label={t('common.cancel')} onPress={() => void dispatcher.cancelProgress(p.id)} />
                 : n === 0 && <span class="ui-hint">{t('ui.cancel_hint')}</span>}
             </div>
           ))}

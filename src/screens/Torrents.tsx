@@ -107,19 +107,19 @@ export function Torrents() {
       <p class="note">{totalsLine(shown!)}</p>
       {picked ? (
         <div class="toolbar sticky">
-          <Button scroll label={t('torrents.selected', { n: chosen.length })} onPress={() => setPicked(chosen.length < shown!.length ? hashes! : [])} />
-          <Button scroll label={t('torrents.resume')} onPress={() => forChosen((x) => setPaused(x, false))} />
-          <Button scroll label={t('torrents.pause')} onPress={() => forChosen((x) => setPaused(x, true))} />
-          <Button scroll label={t('torrents.remove')} onPress={() => chosen.length && setRemoving(chosen.map((x) => x.info_hash))} />
-          <Button scroll label={t('common.cancel')} onPress={() => setPicked(null)} />
+          <Button scroll icon="select" label={t('torrents.selected', { n: chosen.length })} onPress={() => setPicked(chosen.length < shown!.length ? hashes! : [])} />
+          <Button scroll icon="play" label={t('torrents.resume')} onPress={() => forChosen((x) => setPaused(x, false))} />
+          <Button scroll icon="pause" label={t('torrents.pause')} onPress={() => forChosen((x) => setPaused(x, true))} />
+          <Button scroll icon="remove" label={t('torrents.remove')} onPress={() => chosen.length && setRemoving(chosen.map((x) => x.info_hash))} />
+          <Button scroll icon="close" label={t('common.cancel')} onPress={() => setPicked(null)} />
         </div>
       ) : (
         <div class="toolbar sticky">
-          {__WEB__ && <Button label={t('torrents.add')} onPress={() => setAdding(true)} />}
-          <Button scroll label={t('torrents.resume_all')} onPress={() => all(false)} />
-          <Button scroll label={t('torrents.pause_all')} onPress={() => all(true)} />
-          <Button scroll label={t('torrents.select')} onPress={() => setPicked([])} />
-          <Chooser label={t('torrents.sort')} title={t('torrents.sort')}
+          {__WEB__ && <Button icon="add" label={t('torrents.add')} onPress={() => setAdding(true)} />}
+          <Button scroll icon="play" label={t('torrents.resume_all')} onPress={() => all(false)} />
+          <Button scroll icon="pause" label={t('torrents.pause_all')} onPress={() => all(true)} />
+          <Button scroll icon="select" label={t('torrents.select')} onPress={() => setPicked([])} />
+          <Chooser label={t('torrents.sort')} icon="sort"
             choices={SORTS.map((s) => ({ label: tick(t('torrents.sort.' + s), s === sort), action: () => setSort((chosenSort = s)) }))} />
         </div>
       )}
@@ -139,12 +139,12 @@ export function Torrents() {
     </div>
       {cur && (
         <Dialog title={cur.name} onClose={close} actions={[
-          { label: t(cur.paused ? 'torrents.resume' : 'torrents.pause'), onPress: () => (close(), void setPaused(cur, !cur.paused)) },
-          ...(__WEB__ ? [{ label: t('torrents.play_kodi'), onPress: () => (close(), setInKodi(cur.info_hash)) }] : []),
-          { label: t('torrents.files'), onPress: () => (close(), openFiles(cur.info_hash, cur.name)) },
-          { label: t('torrents.remove'), onPress: () => (close(), setRemoving([cur.info_hash])) },
-          ...(cur.tmdb_id ? [{ label: t('torrents.open_details'), onPress: () => (close(), openDetails({ type: cur.media_type === 'episode' ? 'show' : 'movie', tmdb_id: cur.tmdb_id!, title: cur.name })) }] : []),
-          { label: t('common.cancel'), onPress: close },
+          { label: t(cur.paused ? 'torrents.resume' : 'torrents.pause'), icon: cur.paused ? 'play' : 'pause', onPress: () => (close(), void setPaused(cur, !cur.paused)) },
+          ...(__WEB__ ? [{ label: t('torrents.play_kodi'), icon: 'shows' as const, onPress: () => (close(), setInKodi(cur.info_hash)) }] : []),
+          { label: t('torrents.files'), icon: 'files', onPress: () => (close(), openFiles(cur.info_hash, cur.name)) },
+          { label: t('torrents.remove'), icon: 'remove', onPress: () => (close(), setRemoving([cur.info_hash])) },
+          ...(cur.tmdb_id ? [{ label: t('torrents.open_details'), icon: 'info' as const, onPress: () => (close(), openDetails({ type: cur.media_type === 'episode' ? 'show' : 'movie', tmdb_id: cur.tmdb_id!, title: cur.name })) }] : []),
+          { label: t('common.cancel'), icon: 'close', onPress: close },
         ]}>
           <table class="facts"><tbody>{facts(cur).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table>
         </Dialog>

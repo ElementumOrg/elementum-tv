@@ -74,7 +74,7 @@ export const Poster = memo(function Poster({ item, focusKey, index, left, top, o
         <div class="poster-image">
           <span class="poster-title">{item.title}{item.caption && <small>{item.caption}</small>}</span>
           <Badges state={state} total={item.ref && item.ref.total} />
-          {item.poster && <img src={item.poster} alt="" loading="lazy" class={loaded ? 'loaded' : ''} onLoad={() => setLoaded(true)} />}
+          {item.poster && <img src={item.poster} alt="" loading="lazy" />}
         </div>
         <div class="poster-text">
           <b>{item.title}</b>
