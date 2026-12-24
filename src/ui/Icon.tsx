@@ -16,6 +16,7 @@ export const ICONS = {
   calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
   broadcast: 'M12 11v10M12 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2M8 14a5.5 5.5 0 0 1 0-8M16 6a5.5 5.5 0 0 1 0 8M5 17a10 10 0 0 1 0-14M19 3a10 10 0 0 1 0 14',
   tag: 'M3 3h9l9 9-9 9-9-9zM7.5 7.5h.01',
+  flag: 'M5 21V4h13l-3 4.5 3 4.5H5',
   bookmark: 'M6 3h12v18l-6-5-6 5z',
   collection: 'M3 9h18v12H3zM5 6h14M7 3h10',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l4 2',

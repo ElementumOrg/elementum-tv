@@ -5,6 +5,7 @@ import { onKey } from '../nav/keys';
 import { exitApp, LayerContext, layerKey, stack } from '../nav/stack';
 import { t } from '../i18n';
 import { Button } from './Button';
+import { CloseButton } from './CloseButton';
 import type { IconName } from './Icon';
 import { dispatcher } from '../uiClient';
 
@@ -85,6 +86,7 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
           {children}
           {actions.length > 0 && <div class="dialog-actions">{actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} onPress={a.onPress} />)}</div>}
         </div>
+        {actions.length > 0 && <CloseButton onPress={onClose} />}
       </dialog>
     );
   }

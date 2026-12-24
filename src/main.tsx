@@ -39,7 +39,7 @@ setToastSink(showToast);
  * (A browser keeps the scroll position only of what is laid out, so there `visibility` hides them.)
  * `lang` is unused here: a new value makes memo re-render the whole layer after a language switch.
  */
-const Layer = memo(function Layer({ entry, visible }: { entry: Entry; visible: boolean; lang: string }) {
+const Layer = memo(function Layer({ entry, visible, pushed }: { entry: Entry; visible: boolean; pushed: boolean; lang: string }) {
   const { ref, focusKey, focusSelf } = useFocusable({
     focusKey: layerKey(entry.id),
     isFocusBoundary: true,
@@ -50,6 +50,7 @@ const Layer = memo(function Layer({ entry, visible }: { entry: Entry; visible: b
     <LayerContext.Provider value={entry.id}>
       <FocusContext.Provider value={focusKey}>
         <div ref={ref} class="layer" style={visible ? '' : __WEB__ ? 'visibility:hidden' : 'display:none'}>
+          {__WEB__ && pushed && <div class="back-bar"><Button icon="back" label={t('common.back')} onPress={() => history.back()} /></div>}
           {entry.view()}
         </div>
       </FocusContext.Provider>
@@ -150,7 +151,7 @@ function App() {
   }, []);
   const tab = useTab();
   const entries = stack.entries;
-  const layers = entries.map((e, i) => <Layer key={e.id} entry={e} visible={i === entries.length - 1} lang={language()} />);
+  const layers = entries.map((e, i) => <Layer key={e.id} entry={e} visible={i === entries.length - 1} pushed={i > 0} lang={language()} />);
   return (
     <>
       {__WEB__ ? <><Sidebar current={tab} onSelect={openTab} /><main class="layers">{layers}</main></> : layers}

@@ -1,13 +1,14 @@
 // Movies, TV Shows, Library and the tracker's Movies/Shows: a row of tabs over a PagedGrid.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { get } from '../api/client';
 import type { components } from '../api/schema';
 import { apiLang, t } from '../i18n';
 import { Button } from '../ui/Button';
-import { trackerName } from '../tracker';
+import { trackerLinked, trackerName } from '../tracker';
 import { Dialog } from '../ui/Dialog';
 import type { IconName } from '../ui/Icon';
-import { LIMIT, PagedGrid, Picker, useViewButton } from '../ui/Paged';
+import { LIMIT, PagedGrid, Picker, tick, useViewButton } from '../ui/Paged';
+import { Spinner } from '../ui/Spinner';
 import type { FetchPage } from '../ui/pager';
 import type { MediaItem } from '../ui/Paged';
 
@@ -24,15 +25,27 @@ interface Choice {
   action: () => void;
 }
 
+interface ChooserProps {
+  label: string;
+  /** The dialog's; the label when left out. */
+  title?: string;
+  icon: IconName;
+  /** null: still loading. */
+  choices: Choice[] | null;
+  active?: boolean;
+}
+
 /** A button that opens a dialog of choices. */
-export function Chooser({ label, icon, choices }: { label: string; icon: IconName; choices: Choice[] }) {
+export function Chooser({ label, title, icon, choices, active }: ChooserProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button scroll icon={icon} label={label} onPress={() => setOpen(true)} />
+      <Button scroll icon={icon} label={label} active={active} onPress={() => setOpen(true)} />
       {open && (
-        <Dialog title={label} onClose={() => setOpen(false)}
-          actions={choices.map((c) => ({ label: c.label, onPress: () => (setOpen(false), c.action()) }))} />
+        <Dialog title={title || label} onClose={() => setOpen(false)}
+          actions={choices ? choices.map((c) => ({ label: c.label, onPress: () => (setOpen(false), c.action()) })) : [{ label: t('common.cancel'), icon: 'close', onPress: () => setOpen(false) }]}>
+          {!choices && <Spinner />}
+        </Dialog>
       )}
     </>
   );
@@ -82,20 +95,68 @@ export function MediaTab({ media }: { media: Media }) {
 
 // ---- Library ----
 
+type LibraryFilters = components['schemas']['LibraryFilters'];
+interface Shown {
+  state?: components['schemas']['LibraryState'];
+  genre?: string;
+  country?: string;
+  language?: string;
+  sort: string;
+}
+const SORTS = ['added_desc', 'added_asc', 'watched_desc', 'watched_asc', 'title_asc', 'year_desc', 'year_asc', 'rating_desc'];
+const sortName = (s: string) => t(s === 'rating_desc' ? 'list.top_rated' : 'library.' + s);
+const LIBRARY_FILTERS = [['genre', 'genres', 'tag', 'list.genres'], ['country', 'countries', 'flag', 'library.country'], ['language', 'languages', 'language', 'settings.language']] as const;
+const STATES = ['watched', 'unwatched', 'started'] as const;
+
 let libraryMedia: Media = 'movies';
+// For the session. shortcut: a genre is chosen by its name, so after a language switch it finds nothing until it is chosen again.
+const libraryShown: Record<Media, Shown> = { movies: { sort: SORTS[0] }, shows: { sort: SORTS[0] } };
 
 export function Library() {
   const [media, setMedia] = useState(libraryMedia);
+  const [, redraw] = useState(0);
+  const [filters, setFilters] = useState<{ [key: string]: LibraryFilters | 'failed' }>({});
   const viewButton = useViewButton();
-  const fetchPage: Fetch = (page) => get(media === 'movies' ? '/library/movies' : '/library/shows', { query: q(page) });
+  const lang = apiLang();
+  const options = filters[media + lang];
+  useEffect(() => {
+    if (options) return;
+    const req = get('/library/{media}/filters', { path: { media }, query: { lang }, quiet: true }); // the first time it can take a minute
+    const set = (x: LibraryFilters | 'failed') => setFilters((f) => ({ ...f, [media + lang]: x }));
+    req.then(set, (e) => e.code !== 'aborted' && set('failed'));
+    return req.abort;
+  }, [media, lang]);
+
+  const cur = libraryShown[media];
+  const show = (patch: Partial<Shown>) => ((libraryShown[media] = { ...cur, ...patch }), redraw((n) => n + 1));
+  const [sort, order] = cur.sort.split('_') as [components['schemas']['LibrarySort'], components['schemas']['LibraryOrder']];
+  const fetchPage: Fetch = (page) => {
+    const query = { ...q(page), state: cur.state, genre: cur.genre, country: cur.country, language: cur.language, sort, order };
+    return get(media === 'movies' ? '/library/movies' : '/library/shows', { query });
+  };
+  const filtered = !!(cur.state || cur.genre || cur.country || cur.language);
+  const all = (key: 'state' | 'genre' | 'country' | 'language') => ({ label: tick(t('library.all'), !cur[key]), action: () => show({ [key]: undefined }) });
   return (
     <div class="screen">
       <h1>{t('nav.library')}</h1>
       <div class="toolbar">
         {MEDIA.map((m) => <Button key={m} icon={m} label={mediaLabel(m)} active={m === media} onPress={() => setMedia((libraryMedia = m))} />)}
+        <Chooser icon="sort" label={sortName(cur.sort)} title={t('torrents.sort')}
+          choices={SORTS.filter((s) => trackerLinked() || s.indexOf('watched')).map((s) => ({ label: tick(sortName(s), s === cur.sort), action: () => show({ sort: s }) }))} />
+        <Chooser icon="eye" label={t('library.' + (cur.state || 'status'))} title={t('library.status')} active={!!cur.state}
+          choices={[all('state')].concat(STATES.map((s) => ({ label: tick(t('library.' + s), s === cur.state), action: () => show({ state: s }) })))} />
+        {options !== 'failed' && LIBRARY_FILTERS.map(([key, list, icon, title]) => {
+          const values = options && options[list];
+          const chosen = values && values.filter((o) => o.value === cur[key])[0];
+          return (
+            <Chooser key={key} icon={icon} title={t(title)} label={chosen ? chosen.name : cur[key] || t(title)} active={!!cur[key]}
+              choices={values ? [all(key)].concat(values.map((o) => ({ label: tick(`${o.name} (${o.count})`, o.value === cur[key]), action: () => show({ [key]: o.value }) }))) : null} />
+          );
+        })}
+        {filtered && <Button icon="close" label={t('library.reset')} onPress={() => show({ state: undefined, genre: undefined, country: undefined, language: undefined })} />}
         {viewButton}
       </div>
-      <PagedGrid key={media} fetchPage={fetchPage} empty={t('library.empty')} />
+      <PagedGrid key={media + JSON.stringify(cur)} fetchPage={fetchPage} empty={filtered ? undefined : t('library.empty')} />
     </div>
   );
 }

@@ -106,10 +106,9 @@ function Body({ categories, setCategories, reload }: { categories: Category[]; s
     <FocusContext.Provider value={box.focusKey}>
       <div ref={box.ref} class="screen search-settings">
         <h1>{t('settings.elementum') + (cat < 0 ? '' : ' · ' + categories[cat].label)}</h1>
-        {(dirty || (__WEB__ && cat >= 0)) && (
+        {dirty && (
           <div class="toolbar sticky">
-            {__WEB__ && cat >= 0 && <Button icon="back" label={t('common.back')} onPress={() => go(-1)} />}
-            {dirty && <Button icon="check" label={busy === 'save' ? '…' : t('common.save')} scroll onPress={() => busy || void save()} />}
+            <Button icon="check" label={busy === 'save' ? '…' : t('common.save')} scroll onPress={() => busy || void save()} />
           </div>
         )}
         {cat < 0

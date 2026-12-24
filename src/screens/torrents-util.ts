@@ -22,6 +22,10 @@ export const stateLabel = (x: Torrent): string => {
 export const statsLine = (x: Torrent): string =>
   [x.size_bytes ? formatBytes(x.size_bytes) : '?', '↓ ' + formatBytes(x.download_rate) + '/s', '↑ ' + formatBytes(x.upload_rate) + '/s', x.seeds + '/' + x.peers].join(' · ');
 
+/** "Sintel (2010)", or "Ted Lasso · S1E2" for an episode. */
+export const assignedTitle = (x: Torrent, d: { title: string; year?: number | null }): string =>
+  x.media_type === 'episode' ? `${d.title} · S${x.season}${x.episode ? 'E' + x.episode : ''}` : d.title + (d.year ? ` (${d.year})` : '');
+
 export const SORTS = ['added', 'name', 'size', 'progress', 'state', 'download', 'upload', 'ratio'] as const;
 export type Sort = (typeof SORTS)[number];
 

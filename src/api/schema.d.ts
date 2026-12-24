@@ -235,6 +235,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/library/{media}/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Genres, countries and languages of the library
+         * @description What the library lists can be filtered by, the most frequent first. The first call for a language reads the
+         *     details of the whole library from TMDB, which takes about a minute for thousands of items; filtering and
+         *     sorting by title, year or rating wait for the same.
+         */
+        get: operations["listLibraryFilters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/library/{media}/{tmdb_id}": {
         parameters: {
             query?: never;
@@ -1164,6 +1186,31 @@ export interface components {
              */
             progress?: number | null;
         };
+        /** @enum {string} */
+        LibraryState: "watched" | "unwatched" | "started";
+        /**
+         * @description `watched` is the linked tracker's last watched date.
+         * @enum {string}
+         */
+        LibrarySort: "added" | "watched" | "title" | "year" | "rating";
+        /** @enum {string} */
+        LibraryOrder: "asc" | "desc";
+        LibraryFilterOption: {
+            /**
+             * @description What to pass to the list.
+             * @example US
+             */
+            value: string;
+            /** @example United States of America */
+            name: string;
+            /** @example 12 */
+            count: number;
+        };
+        LibraryFilters: {
+            genres: components["schemas"]["LibraryFilterOption"][];
+            countries: components["schemas"]["LibraryFilterOption"][];
+            languages: components["schemas"]["LibraryFilterOption"][];
+        };
         MediaItemPage: {
             items: components["schemas"]["MediaItem"][];
             /** @example 1 */
@@ -2001,6 +2048,18 @@ export interface components {
         SessionIdParam: string;
         /** @description 40 hex characters, case-insensitive. */
         InfoHashParam: string;
+        /** @description Only watched, only not watched, or only started items (a show: some episodes watched on the linked tracker). */
+        LibraryStateParam: components["schemas"]["LibraryState"];
+        /** @description A genre name from the library filters of the same `lang`. */
+        LibraryGenreParam: string;
+        /** @description ISO 3166-1 code of a production (movies) or origin (shows) country. */
+        LibraryCountryParam: string;
+        /** @description ISO 639-1 code of the original language. */
+        LibraryLanguageParam: string;
+        /** @description Items without the value (never watched, no files) come last. Without it: the storage order. */
+        LibrarySortParam: components["schemas"]["LibrarySort"];
+        /** @description Default: `asc` for titles, else `desc`. */
+        LibraryOrderParam: components["schemas"]["LibraryOrder"];
         MediaParam: components["schemas"]["MediaKind"];
         WatchedKindParam: components["schemas"]["WatchedKind"];
         /** @description TMDB genre id. Required for `by_genre`, ignored by other lists. */
@@ -2351,6 +2410,18 @@ export interface operations {
                  *     language, English, and no language.
                  */
                 lang?: components["parameters"]["LangParam"];
+                /** @description Only watched, only not watched, or only started items (a show: some episodes watched on the linked tracker). */
+                state?: components["parameters"]["LibraryStateParam"];
+                /** @description A genre name from the library filters of the same `lang`. */
+                genre?: components["parameters"]["LibraryGenreParam"];
+                /** @description ISO 3166-1 code of a production (movies) or origin (shows) country. */
+                country?: components["parameters"]["LibraryCountryParam"];
+                /** @description ISO 639-1 code of the original language. */
+                language?: components["parameters"]["LibraryLanguageParam"];
+                /** @description Items without the value (never watched, no files) come last. Without it: the storage order. */
+                sort?: components["parameters"]["LibrarySortParam"];
+                /** @description Default: `asc` for titles, else `desc`. */
+                order?: components["parameters"]["LibraryOrderParam"];
             };
             header?: never;
             path?: never;
@@ -2375,6 +2446,18 @@ export interface operations {
                  *     language, English, and no language.
                  */
                 lang?: components["parameters"]["LangParam"];
+                /** @description Only watched, only not watched, or only started items (a show: some episodes watched on the linked tracker). */
+                state?: components["parameters"]["LibraryStateParam"];
+                /** @description A genre name from the library filters of the same `lang`. */
+                genre?: components["parameters"]["LibraryGenreParam"];
+                /** @description ISO 3166-1 code of a production (movies) or origin (shows) country. */
+                country?: components["parameters"]["LibraryCountryParam"];
+                /** @description ISO 639-1 code of the original language. */
+                language?: components["parameters"]["LibraryLanguageParam"];
+                /** @description Items without the value (never watched, no files) come last. Without it: the storage order. */
+                sort?: components["parameters"]["LibrarySortParam"];
+                /** @description Default: `asc` for titles, else `desc`. */
+                order?: components["parameters"]["LibraryOrderParam"];
             };
             header?: never;
             path?: never;
@@ -2383,6 +2466,38 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["MediaItemPage"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listLibraryFilters: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryFilters"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             default: components["responses"]["Error"];
         };

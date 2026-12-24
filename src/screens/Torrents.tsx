@@ -13,9 +13,11 @@ import { AddTorrent, PlayInKodi, route } from '../web/daemon';
 import { Button } from '../ui/Button';
 import { Chooser } from './Browse';
 import { openDetails } from './Details';
+import { itemOf, useAssigned } from './assigned';
+import { metaLine } from './meta';
 import { openFiles } from './TorrentFiles';
 import {
-  applyOverlay, createPoller, facts, neighbour, pruneOverlay, removeActions, SORTS, sortTorrents, stateLabel, statsLine, totalsLine,
+  applyOverlay, assignedTitle, createPoller, facts, neighbour, pruneOverlay, removeActions, SORTS, sortTorrents, stateLabel, statsLine, totalsLine,
   type Overlay, type Sort, type Torrent,
 } from './torrents-util';
 
@@ -49,6 +51,9 @@ export function Torrents() {
   const shown = list && sortTorrents(applyOverlay(list, overlay), sort);
   const byHash = (hashes: string[]) => (shown || []).filter((x) => hashes.indexOf(x.info_hash) >= 0);
   const cur = sel && byHash([sel])[0];
+  const assigned = useAssigned(shown || []);
+  const curInfo = cur ? assigned(cur) : undefined;
+  const openAssigned = (x: Torrent) => openDetails({ ...itemOf(x)!, title: (assigned(x) || { title: x.name }).title });
   const close = () => setSel(null);
   // A removed row takes the focus with it: land on its neighbour (next, else previous), or on the sidebar when none is left.
   const hashes = shown ? shown.map((x) => x.info_hash) : null;
@@ -124,17 +129,26 @@ export function Torrents() {
         </div>
       )}
       {shown!.length === 0 && <p class="empty">{t('torrents.empty')}</p>}
-      {shown!.map((x) => (
-        <ListItem key={x.info_hash} focusKey={rowKey(x.info_hash)} cls="torrent" onPress={() => (picked ? pick(x.info_hash) : setSel(x.info_hash))}>
-          <div class="torrent-name">{(picked ? (picked.indexOf(x.info_hash) < 0 ? '☐ ' : '☑ ') : '') + x.name}</div>
-          <div class="torrent-state">
-            {x.has_player && <span class="torrent-playing">{t('torrents.playing')}</span>}
-            {stateLabel(x)}
-          </div>
-          <div class="torrent-bar"><div style={`width:${Math.round(Math.min(1, x.progress) * 100)}%`} /></div>
-          <div class="torrent-stats">{statsLine(x)}</div>
-        </ListItem>
-      ))}
+      {shown!.map((x) => {
+        const info = assigned(x);
+        return (
+          <ListItem key={x.info_hash} focusKey={rowKey(x.info_hash)} cls="torrent" onPress={() => (picked ? pick(x.info_hash) : setSel(x.info_hash))}>
+            {info && info.poster && <img class="torrent-poster" src={info.poster} alt="" />}
+            <div class="torrent-main">
+              {info && (__WEB__ && !picked
+                ? <button type="button" class="torrent-item" onClick={() => openAssigned(x)}>{assignedTitle(x, info)}</button>
+                : <div class="torrent-item">{assignedTitle(x, info)}</div>)}
+              <div class="torrent-name">{(picked ? (picked.indexOf(x.info_hash) < 0 ? '☐ ' : '☑ ') : '') + x.name}</div>
+              <div class="torrent-state">
+                {x.has_player && <span class="torrent-playing">{t('torrents.playing')}</span>}
+                {stateLabel(x)}
+              </div>
+              <div class="torrent-bar"><div style={`width:${Math.round(Math.min(1, x.progress) * 100)}%`} /></div>
+              <div class="torrent-stats">{statsLine(x)}</div>
+            </div>
+          </ListItem>
+        );
+      })}
       <div class="screen-end" />
     </div>
       {cur && (
@@ -143,9 +157,19 @@ export function Torrents() {
           ...(__WEB__ ? [{ label: t('torrents.play_kodi'), icon: 'shows' as const, onPress: () => (close(), setInKodi(cur.info_hash)) }] : []),
           { label: t('torrents.files'), icon: 'files', onPress: () => (close(), openFiles(cur.info_hash, cur.name)) },
           { label: t('torrents.remove'), icon: 'remove', onPress: () => (close(), setRemoving([cur.info_hash])) },
-          ...(cur.tmdb_id ? [{ label: t('torrents.open_details'), icon: 'info' as const, onPress: () => (close(), openDetails({ type: cur.media_type === 'episode' ? 'show' : 'movie', tmdb_id: cur.tmdb_id!, title: cur.name })) }] : []),
-          { label: t('common.cancel'), icon: 'close', onPress: close },
+          ...(cur.tmdb_id ? [{ label: t('torrents.open_details'), icon: 'info' as const, onPress: () => (close(), openAssigned(cur)) }] : []),
+          { label: t('common.close'), icon: 'close', onPress: close },
         ]}>
+          {curInfo && (
+            <div class="torrent-about">
+              {curInfo.poster && <img class="torrent-poster" src={curInfo.poster} alt="" />}
+              <div>
+                <b>{assignedTitle(cur, curInfo)}</b>
+                <p>{metaLine(curInfo)}</p>
+                <p class="torrent-overview">{curInfo.overview}</p>
+              </div>
+            </div>
+          )}
           <table class="facts"><tbody>{facts(cur).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table>
         </Dialog>
       )}

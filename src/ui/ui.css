@@ -1108,6 +1108,55 @@
   position: relative;
 }
 
+.torrent {
+  display: flex;
+}
+
+.torrent-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.torrent-poster {
+  flex: none;
+  width: 104px;
+  height: 156px;
+  margin-right: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #2a2a33;
+}
+
+.torrent-item {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.torrent-item + .torrent-name {
+  font-size: 26px;
+  opacity: 0.75;
+}
+
+/* The movie or show in a torrent's dialog */
+.torrent-about {
+  display: flex;
+  max-width: 1100px;
+  margin: 0 auto 32px auto;
+  text-align: left;
+}
+
+.torrent-about p {
+  margin: 8px 0 0 0;
+  opacity: 0.8;
+}
+
+.torrent-overview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
 .torrent-name {
   font-size: 32px;
   white-space: nowrap;

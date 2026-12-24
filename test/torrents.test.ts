@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { enter, onFreshEnter, trackEnter } from '../src/nav/keys';
-import { neighbour, applyOverlay, pruneOverlay, createPoller, facts, formatBytes, removeActions, sortTorrents, stateLabel, statsLine, totalsLine, type Torrent } from '../src/screens/torrents-util';
+import { neighbour, applyOverlay, assignedTitle, pruneOverlay, createPoller, facts, formatBytes, removeActions, sortTorrents, stateLabel, statsLine, totalsLine, type Torrent } from '../src/screens/torrents-util';
 
 const tor = (p: Partial<Torrent> = {}): Torrent => ({
   info_hash: 'a', name: 'Sintel', size_bytes: 129302391, progress: 0.5, download_rate: 3.5 * 1024 * 1024, upload_rate: 100 * 1024,
@@ -21,6 +21,13 @@ test('row text: state label and stats line', () => {
   expect(stateLabel(tor({ paused: true, state: 'downloading' }))).toBe('Paused');
   expect(statsLine(tor())).toBe('123 MB · ↓ 3.5 MB/s · ↑ 100 KB/s · 12/80');
   expect(statsLine(tor({ size_bytes: 0 }))).toMatch(/^\? · /);
+});
+
+test('the item a torrent was added for', () => {
+  expect(assignedTitle(tor({ media_type: 'movie' }), { title: 'Sintel', year: 2010 })).toBe('Sintel (2010)');
+  expect(assignedTitle(tor({ media_type: 'movie' }), { title: 'Sintel', year: null })).toBe('Sintel');
+  expect(assignedTitle(tor({ media_type: 'episode', season: 1, episode: 2 }), { title: 'Ted Lasso' })).toBe('Ted Lasso · S1E2');
+  expect(assignedTitle(tor({ media_type: 'episode', season: 0 }), { title: 'Ted Lasso' })).toBe('Ted Lasso · S0');
 });
 
 test('overlay changes or hides a torrent until dropped', () => {

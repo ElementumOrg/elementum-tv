@@ -12,6 +12,7 @@ import { Button } from '../ui/Button';
 import { openItemMenu } from '../ui/ItemMenu';
 import { firstUnwatched, useItemState, useRefreshAfterChanges, type Ref } from '../ui/item-state';
 import { ErrorView } from '../ui/ErrorView';
+import { CloseButton } from '../ui/CloseButton';
 import { ListItem } from '../ui/ListItem';
 import { Row } from '../ui/Row';
 import { Spinner } from '../ui/Spinner';
@@ -28,7 +29,7 @@ export function openDetails(item: Item) {
   stack.push(() => <Details item={item} />);
 }
 
-function load(item: Item, lang: string) {
+export function loadDetails(item: Pick<Item, 'type' | 'tmdb_id'>, lang: string) {
   const path = { tmdb_id: item.tmdb_id };
   const query = { lang };
   return item.type === 'movie'
@@ -70,6 +71,7 @@ function Viewer({ urls, start, onClose }: { urls: string[]; start: number; onClo
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} class="viewer">
         <img src={urls[i]} alt="" onClick={onClose} />
+        {__WEB__ && <CloseButton onPress={onClose} />}
         {__WEB__ && i > 0 && <button type="button" class="viewer-prev" aria-label="←" onClick={() => setI(i - 1)}>‹</button>}
         {__WEB__ && i < urls.length - 1 && <button type="button" class="viewer-next" aria-label="→" onClick={() => setI(i + 1)}>›</button>}
         <span>{t('details.image_of', { i: i + 1, n: urls.length })}</span>
@@ -85,7 +87,7 @@ function Details({ item }: { item: Item }) {
   const lang = apiLang();
   useEffect(() => {
     setError(null);
-    const req = load(item, lang);
+    const req = loadDetails(item, lang);
     req.then(setData, (e) => e.code !== 'aborted' && setError(e));
     return req.abort;
   }, [lang, reload]);

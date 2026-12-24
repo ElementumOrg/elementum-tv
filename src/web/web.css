@@ -336,6 +336,55 @@
   overflow-wrap: anywhere;
 }
 
+/* Back over every page opened from a list */
+.web .layer {
+  display: flex;
+  flex-direction: column;
+}
+
+.web .layer > * {
+  min-height: 0;
+}
+
+.web .back-bar {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  padding: 20px 24px 0 24px;
+}
+
+.web .layer:has(.player) .back-bar {
+  display: none;
+}
+
+.web .close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  width: 60px;
+  height: 60px;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgba(16, 16, 22, 0.85);
+}
+
+.web .close:hover {
+  background: #3d8bfd;
+}
+
+.web .torrent-item {
+  position: relative;
+  z-index: 4;
+  padding: 0;
+  text-align: left;
+  background: none;
+}
+
+.web button.torrent-item:hover {
+  text-decoration: underline;
+}
+
 /* Dialogs: native, so the browser keeps the focus inside */
 .web .dialog {
   position: fixed;
@@ -344,6 +393,7 @@
   max-width: min(1200px, 94%);
   max-height: 90%;
   margin: auto;
+  overflow: hidden;
   padding: 0;
   border: 0;
   color: inherit;
@@ -353,13 +403,20 @@
   background: rgba(0, 0, 0, 0.7);
 }
 
+.web .dialog[open] {
+  display: flex;
+}
+
+/* This scrolls, so the close button stays in its corner. */
 .web .dialog-box {
+  overflow-y: auto;
   min-width: 600px;
   padding: 40px;
   box-sizing: border-box;
 }
 
 .web .dialog h2 {
+  padding: 0 48px;
   overflow-wrap: anywhere;
 }
 
