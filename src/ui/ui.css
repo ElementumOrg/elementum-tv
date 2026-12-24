@@ -187,7 +187,8 @@
 }
 
 .error-view p {
-  margin: 0 0 40px 0;
+  max-width: 1400px;
+  margin: 0 auto 40px auto;
 }
 
 /* Dialog */
@@ -870,6 +871,30 @@
   color: #fff;
 }
 
+/* The channel shows through. */
+.tp-channels {
+  left: 0;
+  right: auto;
+  bottom: 0;
+  background: rgba(16, 16, 22, 0.7);
+}
+
+.tp-channels .channel-number {
+  display: inline-block;
+  min-width: 60px;
+  margin-right: 18px;
+}
+
+.tp-channels .tp-sel .channel-number {
+  color: inherit;
+}
+
+.tp-show {
+  margin-left: 18px;
+  font-size: 22px;
+  opacity: 0.7;
+}
+
 .player-toast {
   z-index: 4;
   position: absolute;
@@ -1101,6 +1126,21 @@
 
 .list-item.watched.focused .info {
   opacity: 0.9;
+}
+
+/* What's new: positioned, so the list rows scroll it (ListItem) */
+.whatsnew {
+  position: relative;
+}
+
+.whatsnew h2 {
+  margin-left: 48px;
+}
+
+.whatsnew h2 small {
+  margin-left: 18px;
+  font-weight: normal;
+  opacity: 0.6;
 }
 
 /* Torrents: positioned, so the list rows scroll it (ListItem) */

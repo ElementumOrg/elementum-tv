@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/changelog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What changed in the latest releases of Elementum, newest first; in English */
+        get: operations["getChangelog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/movies/lists/{list}": {
         parameters: {
             query?: never;
@@ -1168,6 +1185,13 @@ export interface components {
             text?: string;
             cancel?: boolean;
         };
+        ChangelogRelease: {
+            /** @example 0.1.123 */
+            version: string;
+            /** @example 2026-12-24 */
+            date: string;
+            changes: string[];
+        };
         SystemInfo: {
             /** @example 0.1.120 */
             version: string;
@@ -2290,6 +2314,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SystemInfo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getChangelog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogRelease"][];
                 };
             };
             401: components["responses"]["Unauthorized"];

@@ -23,6 +23,10 @@ export const placeOf = (page: number, i: number) => (page - 1) * PAGE + i;
 /** The channel `by` steps on in a list of `total`, which goes round. */
 export const step = (index: number, by: number, total: number) => (total ? (((index + by) % total) + total) % total : 0);
 
+/** The places of up to `rows` channels with `cur` in the middle; a list that fits is shown from its start. */
+export const around = (cur: number, total: number, rows: number) =>
+  Array.from({ length: Math.min(rows, total) }, (_, i) => (total <= rows ? i : step(cur, i - Math.floor(rows / 2), total)));
+
 const KEEP_MS = 3600000;
 
 /** Channels by their place in the list; what was read is kept for an hour, so that names show at once when switching. */

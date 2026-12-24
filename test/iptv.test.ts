@@ -1,8 +1,14 @@
 import { expect, test } from 'vitest';
-import { createChannels, moveCursor, slot, step, windowFor, type Channel } from '../src/screens/iptv-util';
+import { around, createChannels, moveCursor, slot, step, windowFor, type Channel } from '../src/screens/iptv-util';
 
 test('switching goes round the list', () => {
   expect([step(0, -1, 5), step(4, 1, 5), step(2, 1, 5), step(0, 1, 1), step(0, 1, 0)]).toEqual([4, 0, 3, 0, 0]);
+});
+
+test('the list over the player keeps the channel in the middle and goes round', () => {
+  expect(around(1, 100, 5)).toEqual([99, 0, 1, 2, 3]);
+  expect(around(3, 4, 5)).toEqual([0, 1, 2, 3]);
+  expect(around(0, 0, 5)).toEqual([]);
 });
 
 test('channels are found by their place, and each page is read once', async () => {

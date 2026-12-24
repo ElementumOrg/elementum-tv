@@ -84,7 +84,7 @@ export const onClickNotEnter = (fn: () => void) => () => {
 /** Keys of the players and the image viewer in a browser; everything else is the browser's. Escape in a dialog is the dialog's. */
 const WEB_KEYS: { [key: string]: Action } = { Escape: 'back', ' ': 'playpause', ArrowLeft: 'left', ArrowRight: 'right',
   // as in the list on the screen: up is the one before
-  ArrowUp: 'channel_prev', PageUp: 'channel_prev', ArrowDown: 'channel_next', PageDown: 'channel_next' };
+  Enter: 'enter', ArrowUp: 'channel_prev', PageUp: 'channel_prev', ArrowDown: 'channel_next', PageDown: 'channel_next' };
 
 export function initKeys() {
   if (__WEB__) {
@@ -92,7 +92,7 @@ export function initKeys() {
       const action = WEB_KEYS[e.key];
       const el = e.target as Element;
       if (!action || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-      if (e.key === ' ' && el.tagName === 'BUTTON') return; // presses it
+      if ((e.key === ' ' || e.key === 'Enter') && /^(BUTTON|A|SUMMARY)$/.test(el.tagName)) return; // presses it
       if (dispatch(action, e, stack.isTop) || (action === 'back' && stack.pop())) e.preventDefault();
     });
     return;

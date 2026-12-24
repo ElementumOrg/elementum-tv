@@ -1,5 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { errorText, get, type Request } from '../api/client';
+import { MIN_ELEMENTUM } from '../api/min-version';
+import { tooOld } from '../api/version';
 import { onKey } from '../nav/keys';
 import { LayerContext } from '../nav/stack';
 import { cleanServer, loadServer, saveServer, type Server } from '../settings';
@@ -48,7 +50,7 @@ export function Setup({ onClose, exitOnBack }: SetupProps) {
     const req = get('/system/info', { server: s, quiet: true });
     testing.current = req;
     req.then(
-      (info) => setStatus({ key: 'setup.ok', vars: { version: info.version } }),
+      (info) => setStatus(tooOld(info.version) ? { key: 'error.old_elementum', vars: { version: info.version, min: MIN_ELEMENTUM } } : { key: 'setup.ok', vars: { version: info.version } }),
       (e) => req === testing.current && e.code !== 'aborted' && setStatus({ error: e }),
     );
   };

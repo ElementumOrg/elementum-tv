@@ -14,7 +14,8 @@ import { Button } from './ui/Button';
 import { ErrorView } from './ui/ErrorView';
 import { Spinner } from './ui/Spinner';
 import { initLanguage, language, onLanguageChange, t } from './i18n';
-import { ApiError, errorText, get } from './api/client';
+import { ApiError, errorText, get, tooOldText } from './api/client';
+import { tooOld } from './api/version';
 import { markBooted, openSetup, setupIsOpen, WaitingDialog } from './connection';
 import { loadServer } from './settings';
 import { Iptv } from './screens/Iptv';
@@ -111,17 +112,26 @@ function Root() {
  */
 function Boot() {
   const [error, setError] = useState<unknown>(null);
+  const [old, setOld] = useState(''); // Elementum's version, when it is too old
+  const start = () => {
+    markBooted();
+    startUi();
+    stack.replace(() => <Root />);
+    if (__WEB__) initHistory();
+  };
   const connect = async () => {
     setError(null);
+    setOld('');
     for (;;) {
       if (!__WEB__ && !loadServer().ip) {
         await openSetup();
         continue;
       }
       try {
-        setTracker((await get('/system/info')).tracker);
+        const info = await get('/system/info');
+        setTracker(info.tracker);
         // The server came up while Setup is open: let the user finish there, then connect with what was saved.
-        if (!setupIsOpen()) break;
+        if (!setupIsOpen()) return tooOld(info.version) ? setOld(info.version) : start();
         await openSetup();
       } catch (e) {
         // The client already opened Setup on 401; openSetup returns that one.
@@ -129,15 +139,14 @@ function Boot() {
         else return setError(e);
       }
     }
-    markBooted();
-    startUi();
-    stack.replace(() => <Root />);
-    if (__WEB__) initHistory();
   };
   useEffect(() => void connect(), []);
-  if (!error) return <Spinner />;
+  if (!error && !old) return <Spinner />;
+  // Before 0.1.120 there was no /api at all.
+  const message = old || (error instanceof ApiError && error.status === 404) ? tooOldText(old || '< 0.1.120') : errorText(error);
   return (
-    <ErrorView message={errorText(error)} onRetry={connect}>
+    <ErrorView message={message} onRetry={connect}>
+      {old && <Button icon="forward" label={t('common.continue')} onPress={start} />}
       {!__WEB__ && <Button icon="link" label={t('waiting.change_server')} onPress={() => void openSetup().then(connect)} />}
     </ErrorView>
   );

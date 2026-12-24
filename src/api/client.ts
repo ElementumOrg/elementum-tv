@@ -1,5 +1,6 @@
 // Thin typed client for Elementum's /api. XHR, not fetch: Chrome 56 has no AbortController.
 import type { paths } from './schema';
+import { MIN_ELEMENTUM } from './min-version';
 import { loadServer, TAB_ID, type Server } from '../settings';
 import { t } from '../i18n';
 
@@ -162,6 +163,8 @@ function send<T>(xhr: XMLHttpRequest, method: string, path: string, url: string,
 }
 
 /** User-facing text for any error from this client; server text is limited to `error.message`. */
+export const tooOldText = (version: string) => t('error.old_elementum', { version, min: MIN_ELEMENTUM });
+
 export function errorText(e: unknown): string {
   if (!(e instanceof ApiError)) return t('error.unknown');
   if (e.kind === 'network') return t('error.network');

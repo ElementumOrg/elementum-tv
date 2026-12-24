@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
-import { errorText, get } from '../api/client';
+import { errorText, tooOldText, get } from '../api/client';
+import { tooOld } from '../api/version';
 import { openSetup } from '../connection';
 import { setTracker } from '../tracker';
 import { loadServer } from '../settings';
@@ -11,6 +12,7 @@ import { KodiRow } from '../web/KodiRow';
 import { openElementumSettings } from './ElementumSettings';
 import { openKeyTest } from './KeyTest';
 import { openSearchSettings } from './SearchSettings';
+import { openWhatsNew } from './WhatsNew';
 
 export function Settings() {
   // The error itself, not its text, so a language switch re-translates it.
@@ -69,8 +71,14 @@ export function Settings() {
         <Button icon="info" label={t('settings.key_test')} onPress={openKeyTest} />
       </div>}
       <h2>{t('settings.about')}</h2>
+      <div class="settings-row">
+        <span>{t('whatsnew.title')}</span>
+        <b />
+        <Button icon="info" label={t('whatsnew.title')} onPress={openWhatsNew} />
+      </div>
       <p>{t('settings.app_version', { version: __APP_VERSION__ })}</p>
       <p>{t('settings.elementum_version', { version: version.error ? errorText(version.error) : version.v! })}</p>
+      {version.v && tooOld(version.v) && <p>{tooOldText(version.v)}</p>}
       {linkOpen && <LinkTracker onClose={() => (setLinkOpen(false), setReload((n) => n + 1))} />}
       {langOpen && (
         <Dialog

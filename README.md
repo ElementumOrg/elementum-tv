@@ -46,7 +46,7 @@ On LG, install `Elementum-<version>.ipk` from the same release (see [INSTALL.md]
   collection, mark watched or unwatched.
 - Trakt and other tracker lists (movies and shows), shown under the tracker's name.
 - TV channels from IPTV playlists (M3U by address, path or upload): groups, sorting by number or name, quick switching,
-  and a TV guide (XMLTV) with now, next and the days ahead.
+  a list of channels over the playing one (hold OK), and a TV guide (XMLTV) with now, next and the days ahead.
 - Torrents screen: progress, speed, peers, ratios and totals, sorting, pause, resume and remove (one, selected or
   all), and the choice of files.
 - Elementum's own settings, as Kodi shows them.
@@ -115,7 +115,9 @@ from that commit, for example:
 ELEMENTUM_REPO=/path/to/elementum ELEMENTUM_REF='<committed-spec-ref>' npm run api:sync
 ```
 
-Commit `api/openapi.yaml`, `src/api/schema.d.ts` and `api/SPEC_REF` together after syncing; do not edit them by hand.
+Commit `api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/min-version.ts` and `api/SPEC_REF` together after
+syncing; do not edit them by hand. `min-version.ts` is the oldest Elementum with this API: the app warns when it connects to an older one.
+Releases require the latest Elementum release instead, see below.
 The unversioned API migration is pinned to daemon commit `f667ef3`.
 
 **Against a dev daemon:** build and run Elementum from the `api` branch, open the dev server URL in Chrome and
@@ -143,7 +145,7 @@ src/i18n/      one JSON per language; en.json is the source
 src/web/       what only the Web UI has: history, styles, Kodi, adding torrents
 web/           Web UI favicon
 public/        config.xml, icon
-scripts/       api:sync, sync-languages
+scripts/       api:sync, sync-languages, release-min-version
 test/          vitest tests
 docs/          notes, install helpers, screenshots, translations
 ```
@@ -153,6 +155,9 @@ docs/          notes, install helpers, screenshots, translations
 `.github/workflows/build.yml` runs typecheck and tests, then packages `dist/` into `Elementum-<version>.wgt`
 with the Tizen Studio CLI. Every run uploads the `wgt` and `dist` artifacts. Pushing a tag `v<version>`
 (it must equal `package.json`'s version) also creates a GitHub Release with the `.wgt` attached.
+
+A release requires the latest released Elementum (`scripts/release-min-version.sh`, run for tags only). When the app
+uses an API that is not in a release yet, the build fails: release Elementum first, then re-run the workflow.
 
 Optional repository secrets `TIZEN_AUTHOR_P12_BASE64` (`base64 -w0 author.p12`) and `TIZEN_AUTHOR_PASSWORD` give
 release builds a stable Tizen author certificate. They are used on pushes only; pull requests and runs without

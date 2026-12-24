@@ -1,4 +1,5 @@
-// Copies the API spec from the Elementum repo, regenerates the TS types and records the commit in api/SPEC_REF.
+// Copies the API spec from the Elementum repo, regenerates the TS types and records the commit in api/SPEC_REF
+// and the oldest Elementum with this API in src/api/min-version.ts.
 // Env: ELEMENTUM_REPO (default ../elementum), ELEMENTUM_REF (default master).
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +14,8 @@ if (!/^[\w./-]+$/.test(ref) || ref.startsWith('-')) throw new Error(`invalid ELE
 
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { maxBuffer: 64 << 20 });
 const sha = git('rev-parse', '--verify', `${ref}^{commit}`).toString().trim();
+const changed = git('log', '-1', '--format=%H', sha, '--', 'api/json/openapi.yaml').toString().trim();
+const min = git('describe', '--tags', changed).toString().trim().replace(/^v|-g[0-9a-f]+$/g, '');
 const spec = git('show', `${sha}:api/json/openapi.yaml`);
 
 // Generate from a temp copy first, so a failed generation leaves the committed spec and types in sync.
@@ -30,4 +33,5 @@ try {
 }
 writeFileSync(resolve(root, 'api/openapi.yaml'), spec);
 writeFileSync(resolve(root, 'api/SPEC_REF'), `${sha}\n`);
+writeFileSync(resolve(root, 'src/api/min-version.ts'), `// Written by npm run api:sync.\nexport const MIN_ELEMENTUM = '${min}';\n`);
 console.log(`api/openapi.yaml <- ${repo} @ ${ref} (${sha})`);

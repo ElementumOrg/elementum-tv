@@ -6,7 +6,14 @@
 - Settings → Elementum settings: all of Elementum's own settings, on the TV too.
 - Torrents: totals, sorting, pause and resume all, actions on several torrents, ratios and seed time, and the choice of files.
 - The context menu adds to and removes from the watchlist and the collection.
-- Needs an Elementum newer than 0.1.122.
+- TV channels from IPTV playlists (M3U), with groups, sorting, and switching to the next and previous channel.
+- TV guide (XMLTV) for the channels: what is on, what is next and the days ahead. It opens from the player too, in a browser.
+- Hold OK while a channel plays to choose another one from a list over the picture.
+- A channel is opened once, and closed on pause in a browser, as IPTV providers limit parallel streams.
+- The library can be filtered by genre, country, language and watched status, and sorted.
+- Torrents show the movie or episode they were added for.
+- Settings → What's new: the changes of the app and of Elementum.
+- Needs an Elementum newer than 0.1.122, and says so when it finds an older one.
 
 ## 0.3.0 - 2026-11-18
 
