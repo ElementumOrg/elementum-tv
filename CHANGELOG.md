@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-24
 
 - The app is now also Elementum's Web UI, built into its binary in place of the old one.
 - Settings → Elementum settings: all of Elementum's own settings, on the TV too.
@@ -13,7 +13,7 @@
 - The library can be filtered by genre, country, language and watched status, and sorted.
 - Torrents show the movie or episode they were added for.
 - Settings → What's new: the changes of the app and of Elementum.
-- Needs an Elementum newer than 0.1.122, and says so when it finds an older one.
+- Needs Elementum 0.1.123 or newer, and says so when it finds an older one.
 
 ## 0.3.0 - 2026-11-18
 

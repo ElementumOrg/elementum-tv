@@ -10,8 +10,7 @@ Jump to [Samsung (Tizen)](#samsung-tizen) or [LG (webOS)](#lg-webos).
 Requirements:
 
 - A Samsung TV with Tizen 4.0 or newer (2018+ models), in Developer Mode (below).
-- Elementum 0.1.120 or newer (until it is released: built from Elementum's `master` branch), serving the
-  `/api` JSON API on a machine in the same network (default port 65220). Update the daemon and TV app together.
+- Elementum 0.1.123 or newer, serving the `/api` JSON API on a machine in the same network (default port 65220). Update the daemon and TV app together.
 - Kodi is optional: without it Elementum uses its built-in search, which you set up from the TV in
   Settings → Built-in search settings.
   Tracker authorization (Trakt, Simkl, MDBList, ...) uses JSON device login and works without Kodi.
