@@ -197,6 +197,7 @@
   "tracker.linked": "Povezan",
   "tracker.unlinked": "Ni povezan",
   "tracker.none": "V Elementumu ni izbran noben",
+  "tracker.change": "Zamenjaj sledilnik",
   "tracker.link_account": "Poveži račun",
   "tracker.link_again": "Ponovno poveži",
   "tracker.link_instructions": "Odprite {url} na telefonu ali računalniku in vnesite kodo:",

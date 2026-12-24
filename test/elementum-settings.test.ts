@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { change, evaluate, parse, shownValue, valuesOf, type Setting } from '../src/screens/elementum-settings-util';
+import { change, evaluate, parse, sections, shownValue, valuesOf, type Setting } from '../src/screens/elementum-settings-util';
 
 const s = (p: Partial<Setting>): Setting => ({ id: 'x', type: 'text', label: 'X', value: '', ...p });
 
@@ -20,6 +20,15 @@ test('unsaved changes sit on top and go away when set back', () => {
   expect(valuesOf([{ label: '', settings: [a] }], c)).toEqual({ x: '2' });
   expect(change(c, a, '1')).toEqual({});
   expect(change({}, s({ secret: true, has_value: true }), '')).toEqual({ x: '' }); // clearing a secret is a change
+});
+
+test('sections: headings with their visible settings, gaps only between rows', () => {
+  const sep = s({ type: 'sep' });
+  const got = sections([s({ id: 'a' }), s({ type: 'lsep', label: 'One' }), sep, s({ id: 'b' }), sep, s({ id: 'no', visible: 'false' }), sep, s({ id: 'c' }), s({ id: 'd' }), s({ type: 'lsep', label: 'Empty' }), s({ visible: 'eq(a,1)' })], { a: '2' });
+  expect(got.map((x) => [x.label, x.rows.map((r) => [r.s.id, r.i, r.gap])])).toEqual([
+    ['', [['a', 0, false]]],
+    ['One', [['b', 3, false], ['c', 7, true], ['d', 8, false]]],
+  ]);
 });
 
 test('values as shown, and what an edit may be', () => {

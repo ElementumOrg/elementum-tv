@@ -197,6 +197,7 @@
   "tracker.linked": "Συνδεδεμένο",
   "tracker.unlinked": "Μη συνδεδεμένο",
   "tracker.none": "Δεν έχει επιλεγεί κανένα στο Elementum",
+  "tracker.change": "Αλλαγή tracker",
   "tracker.link_account": "Σύνδεση λογαριασμού",
   "tracker.link_again": "Νέα σύνδεση",
   "tracker.link_instructions": "Ανοίξτε το {url} στο κινητό ή τον υπολογιστή σας και πληκτρολογήστε τον κωδικό:",

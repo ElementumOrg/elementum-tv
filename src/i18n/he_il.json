@@ -197,6 +197,7 @@
   "tracker.linked": "מקושר",
   "tracker.unlinked": "לא מקושר",
   "tracker.none": "לא נבחר אף אחד ב-Elementum",
+  "tracker.change": "החלף עוקב",
   "tracker.link_account": "קישור חשבון",
   "tracker.link_again": "קישור מחדש",
   "tracker.link_instructions": "פתח את {url} בטלפון או במחשב והזן את הקוד:",

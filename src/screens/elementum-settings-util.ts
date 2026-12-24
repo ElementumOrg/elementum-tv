@@ -29,6 +29,25 @@ export function valuesOf(categories: Category[], changes: Values): Values {
   return { ...out, ...changes };
 }
 
+export interface Section {
+  label: string;
+  /** `i` is the setting's place in its category; `gap`: apart from the one before. */
+  rows: { s: Setting; i: number; gap: boolean }[];
+}
+
+/** A category's visible settings under their headings; a heading with nothing under it is left out. */
+export function sections(settings: Setting[], values: Values): Section[] {
+  const out: Section[] = [{ label: '', rows: [] }];
+  let gap = false;
+  settings.forEach((s, i) => {
+    if (!evaluate(s.visible, values)) return;
+    if (s.type === 'lsep') out.push({ label: s.label, rows: [] });
+    else if (s.type !== 'sep') out[out.length - 1].rows.push({ s, i, gap: gap && out[out.length - 1].rows.length > 0 });
+    gap = s.type === 'sep';
+  });
+  return out.filter((x) => x.rows.length);
+}
+
 /** `changes` with `id` set, or without it when that is what the server has (a secret's value is never known). */
 export function change(changes: Values, s: Setting, value: string): Values {
   const out = { ...changes, [s.id!]: value };

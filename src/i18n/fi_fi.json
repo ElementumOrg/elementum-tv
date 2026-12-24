@@ -197,6 +197,7 @@
   "tracker.linked": "Yhdistetty",
   "tracker.unlinked": "Ei yhdistetty",
   "tracker.none": "Elementumissa ei ole valittu mitään",
+  "tracker.change": "Vaihda seurantapalvelu",
   "tracker.link_account": "Yhdistä tili",
   "tracker.link_again": "Yhdistä uudelleen",
   "tracker.link_instructions": "Avaa {url} puhelimella tai tietokoneella ja syötä koodi:",

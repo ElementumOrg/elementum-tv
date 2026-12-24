@@ -10,12 +10,13 @@ import { LayerContext, stack } from '../nav/stack';
 import { Button } from '../ui/Button';
 import { Dialog, type Action } from '../ui/Dialog';
 import { ErrorView } from '../ui/ErrorView';
+import { Icon } from '../ui/Icon';
 import { showToast } from '../ui/ItemMenu';
 import { ListItem } from '../ui/ListItem';
 import { Spinner } from '../ui/Spinner';
 import { TextField } from '../ui/TextField';
 import { clientId } from '../uiClient';
-import { change, evaluate, parse, shownValue, valuesOf, type Category, type Setting, type Values } from './elementum-settings-util';
+import { change, evaluate, parse, sections, shownValue, valuesOf, type Category, type Setting, type Values } from './elementum-settings-util';
 
 export const openElementumSettings = () => stack.push(() => <ElementumSettings />);
 
@@ -112,23 +113,32 @@ function Body({ categories, setCategories, reload }: { categories: Category[]; s
           </div>
         )}
         {cat < 0
-          ? categories.map((c, i) => <ListItem key={i} focusKey={row(i)} cls="setting" onPress={() => go(i)}><span class="setting-label">{c.label}</span></ListItem>)
-          : categories[cat].settings.map((s, i) => {
-              if (!evaluate(s.visible, values)) return null;
-              const key = `${cat}-${i}`;
-              if (s.type === 'lsep') return <h2 key={key}>{s.label}</h2>;
-              if (s.type === 'sep') return null;
-              const value = s.id ? values[s.id] : '';
-              const note = s.type !== 'action' && s.enable === 'false';
-              const enabled = !note && evaluate(s.enable, values);
-              const shown = note || s.type === 'action' ? value : shownValue(s, value, s.id! in changes, t('providers.is_set'));
-              return (
-                <ListItem key={key} cls={'setting' + (enabled || note ? '' : ' off') + (s.subsetting ? ' sub' : '')} onPress={enabled ? () => press(s) : undefined}>
-                  <span class="setting-label">{s.label}</span>
-                  <span class="setting-value">{busy === s.id ? '…' : shown}</span>
-                </ListItem>
-              );
-            })}
+          ? categories.map((c, i) => (
+              <ListItem key={i} focusKey={row(i)} cls="category" onPress={() => go(i)}>
+                <b>{c.label}</b>
+                <span>{sections(c.settings, values).map((x) => x.label).filter((l, n, all) => l && l !== c.label && all.indexOf(l) === n).join(' · ')}</span>
+              </ListItem>
+            ))
+          : sections(categories[cat].settings, values).map((x) => (
+              <div key={`${cat}-${x.rows[0].i}`} class="setting-section">
+                {x.label && <h2>{x.label}</h2>}
+                <div class="setting-rows">
+                  {x.rows.map(({ s, i, gap }) => {
+                    const value = s.id ? values[s.id] : '';
+                    const note = s.type !== 'action' && s.enable === 'false';
+                    const enabled = !note && evaluate(s.enable, values);
+                    const shown = note || s.type === 'action' ? value : shownValue(s, value, s.id! in changes, t('providers.is_set'));
+                    return (
+                      <ListItem key={i} cls={'setting' + (enabled || note ? '' : ' off') + (s.subsetting ? ' sub' : '') + (gap ? ' gap' : '')} onPress={enabled ? () => press(s) : undefined}>
+                        <span class="setting-label">{s.label}</span>
+                        {s.type === 'bool' && !note ? <span class={'switch' + (value === 'true' ? ' on' : '')} role="img" aria-label={shown} /> : <span class="setting-value">{busy === s.id ? '…' : shown}</span>}
+                        {s.type === 'action' && <Icon name="forward" />}
+                      </ListItem>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
         <div class="screen-end" />
       </div>
       {edit && edit.options && (

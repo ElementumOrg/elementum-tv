@@ -197,6 +197,7 @@
   "tracker.linked": "Verknüpft",
   "tracker.unlinked": "Nicht verknüpft",
   "tracker.none": "In Elementum ist keiner ausgewählt",
+  "tracker.change": "Tracker ändern",
   "tracker.link_account": "Konto verknüpfen",
   "tracker.link_again": "Erneut verknüpfen",
   "tracker.link_instructions": "Öffne {url} auf deinem Handy oder Computer und gib den Code ein:",

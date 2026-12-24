@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'preact/hooks';
-import { errorText, tooOldText, get } from '../api/client';
+import { errorText, tooOldText, get, put } from '../api/client';
 import { tooOld } from '../api/version';
 import { openSetup } from '../connection';
 import { setTracker } from '../tracker';
 import { loadServer } from '../settings';
-import { LANGUAGES, language, languageChoice, setLanguage, t } from '../i18n';
+import { apiLang, LANGUAGES, language, languageChoice, setLanguage, t } from '../i18n';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
+import { showToast } from '../ui/ItemMenu';
 import { LinkTracker } from '../ui/LinkTracker';
+import { tick } from '../ui/Paged';
 import { KodiRow } from '../web/KodiRow';
 import { openElementumSettings } from './ElementumSettings';
+import type { Setting } from './elementum-settings-util';
 import { openKeyTest } from './KeyTest';
 import { openSearchSettings } from './SearchSettings';
 import { openWhatsNew } from './WhatsNew';
@@ -20,6 +23,7 @@ export function Settings() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [reload, setReload] = useState(0);
+  const [trackers, setTrackers] = useState<Setting | null>(null); // the choice, when open
 
   useEffect(() => {
     const req = get('/system/info');
@@ -32,6 +36,14 @@ export function Settings() {
   const pick = (id: string) => {
     setLangOpen(false);
     setLanguage(id);
+  };
+  const chooseTracker = () => void get('/settings', { query: { lang: apiLang() } }).then(({ categories }) => {
+    for (const c of categories) for (const x of c.settings) if (x.id === 'tracker_provider') setTrackers(x);
+  }).catch((e) => showToast(errorText(e)));
+  const pickTracker = (i: number) => {
+    setTrackers(null);
+    put('/settings', { query: { lang: apiLang() }, body: { values: { tracker_provider: String(i) } }, timeout: 60000 })
+      .then(() => setReload((n) => n + 1), (e) => showToast(errorText(e)));
   };
   const mark = (id: string) => (id === choice ? '✓ ' : '');
 
@@ -54,6 +66,7 @@ export function Settings() {
           <span>{t('tracker.generic')}</span>
           <b>{version.tracker ? `${version.tracker.name}: ${t(version.tracker.authorized ? 'tracker.linked' : 'tracker.unlinked')}` : t('tracker.none')}</b>
           {version.tracker && <Button icon="link" label={t(version.tracker.authorized ? 'tracker.link_again' : 'tracker.link_account')} onPress={() => setLinkOpen(true)} />}
+          <Button icon="settings" label={t('tracker.change')} onPress={chooseTracker} />
         </div>
       )}
       <div class="settings-row">
@@ -80,6 +93,10 @@ export function Settings() {
       <p>{t('settings.elementum_version', { version: version.error ? errorText(version.error) : version.v! })}</p>
       {version.v && tooOld(version.v) && <p>{tooOldText(version.v)}</p>}
       {linkOpen && <LinkTracker onClose={() => (setLinkOpen(false), setReload((n) => n + 1))} />}
+      {trackers && (
+        <Dialog title={t('tracker.generic')} cls="menu" onClose={() => setTrackers(null)}
+          actions={(trackers.options || []).map((o, i) => ({ label: tick(o, String(i) === trackers.value), onPress: () => pickTracker(i) }))} />
+      )}
       {langOpen && (
         <Dialog
           title={t('settings.language')}

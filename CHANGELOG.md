@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- TV: the list of channels scrolls with the remote again.
+- TV: buttons in the channel player, reached with ◀▶: previous, pause, stop, next, list, audio and subtitles, guide.
+- The list of channels over the picture shows the programme on its own line, so a long channel name no longer hides it.
+- Settings: choose the tracker (Trakt, Simkl, MDBList, Scrob) next to linking its account.
+- Elementum settings are easier to read: what each category holds, a panel for every section, switches for on and off.
+
 ## 0.4.0 - 2026-12-24
 
 - The app is now also Elementum's Web UI, built into its binary in place of the old one.

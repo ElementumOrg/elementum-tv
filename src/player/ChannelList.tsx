@@ -6,7 +6,7 @@ import { LayerContext } from '../nav/stack';
 import { around, showsAt, step, useNow, type Channel } from '../screens/iptv-util';
 import { reveal } from '../ui/reveal';
 
-const ROWS = 13; // what fits a TV
+const ROWS = 13; // what fits a TV; fewer with programmes, then it scrolls
 
 interface Props {
   /** The playing channel's place in the list. */
@@ -41,10 +41,13 @@ export function ChannelList({ index, total, channelAt, onPick, onClose }: Props)
   useEffect(() => {
     let gone = false;
     rows.forEach((i) => known[i] || channelAt(i).then((c) => gone || setKnown((k) => ({ ...k, [i]: c })), () => {}));
-    const el = box.current!.querySelector('.tp-sel');
-    if (el) reveal(el as HTMLElement);
     return () => void (gone = true);
   }, [cur]);
+  // Rows grow when their channels arrive.
+  useEffect(() => {
+    const el = box.current!.querySelector('.tp-sel');
+    if (el) reveal(el as HTMLElement);
+  }, [cur, known]);
 
   return (
     <div class="tp tp-channels" ref={box} role="group" aria-label={t('nav.iptv')}>
@@ -54,8 +57,11 @@ export function ChannelList({ index, total, channelAt, onPick, onClose }: Props)
           const show = c && showsAt(c.programmes, now);
           return (
             <div key={i} class={'tp-row' + (i === index ? ' tp-cur' : '') + (i === cur ? ' tp-sel' : '')} onClick={(e) => (e.stopPropagation(), onClickNotEnter(() => onPick(i))())}>
-              <span class="channel-number">{c ? c.number : ''}</span>{c ? c.name : '…'}
-              {show && <span class="tp-show">{show.title}</span>}
+              <span class="channel-number">{c ? c.number : ''}</span>
+              <div class="tp-name">
+                <span>{c ? c.name : '…'}</span>
+                {show && <span class="tp-show">{show.title}</span>}
+              </div>
             </div>
           );
         })}

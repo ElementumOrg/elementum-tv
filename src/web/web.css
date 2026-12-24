@@ -540,10 +540,6 @@
   flex-wrap: wrap;
 }
 
-.web .player-btn:disabled {
-  opacity: 0.4;
-}
-
 .web .player-btn:hover:enabled {
   background: rgba(255, 255, 255, 0.3);
 }
@@ -631,6 +627,16 @@
   .web .list-item {
     margin-right: 24px;
     margin-left: 24px;
+  }
+
+  .web .setting-section {
+    margin-right: 24px;
+    margin-left: 24px;
+  }
+
+  .web .setting-rows .list-item {
+    margin-right: 0;
+    margin-left: 0;
   }
 
   .web .list-item.setting,

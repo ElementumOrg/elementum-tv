@@ -2,7 +2,7 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { SpatialNavigation } from '@noriginmedia/norigin-spatial-navigation';
 import { LayerContext, stack } from '../nav/stack';
-import { onClickNotEnter, onKey } from '../nav/keys';
+import { enter, onClickNotEnter, onKey } from '../nav/keys';
 import { createLongPress } from '../nav/longpress';
 import { t } from '../i18n';
 import { loadServer } from '../settings';
@@ -35,16 +35,21 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
   const [tracks, setTracks] = useState<{ audio: Track[]; text: Track[] } | null>(null); // the panel, when open
   const [list, setList] = useState(false);
   const [toast, setToast] = useState('');
+  const [focus, setFocus] = useState('play'); // the remote's button
   const channels = useRef(createChannels((page) => channelPage(lineup, page))).current;
   const player = useRef<Player | null>(null);
   const hider = useRef(createHider(() => setOsd(false))).current;
   const now = useNow();
   const cur = channel && showsAt(channel.programmes, now);
   const next = channel && showsAfter(channel.programmes, now);
-  const live = useRef({ osd, tracks, state, playing, total });
-  live.current = { osd, tracks, state, playing, total };
+  const live = useRef({ osd, tracks, state, playing, total, focus });
+  live.current = { osd, tracks, state, playing, total, focus };
 
-  const show = () => (setOsd(true), hider.poke());
+  const show = () => {
+    if (!live.current.osd) setFocus('play');
+    setOsd(true);
+    hider.poke();
+  };
   const zap = (by: number) => (setTracks(null), setIndex((i) => step(i, by, total)), show());
   const again = () => (channels.forget(), reopen((n) => n + 1), show());
   // A paused live stream has moved on, so it is opened anew.
@@ -59,7 +64,21 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
     setTracks(null);
     setList(true);
   };
-  const ok = useRef(createLongPress(() => (live.current.osd ? toggle() : show()), openList)).current;
+  const buttons = useRef<{ id: string; icon: IconName; label: string; press: () => void; off?: boolean }[]>([]);
+  const usable = () => buttons.current.filter((b) => !b.off);
+  /** The place among the usable buttons; Play when the last one went away. */
+  const onButton = () => {
+    const at = (id: string) => usable().findIndex((b) => b.id === id);
+    return at(live.current.focus) >= 0 ? at(live.current.focus) : at('play');
+  };
+  const ok = useRef(createLongPress(() => {
+    const seen = live.current.osd || live.current.state === 'failed';
+    if (seen && __WEB__) toggle();
+    else {
+      show();
+      if (seen) usable()[onButton()].press();
+    }
+  }, openList)).current;
   const readTracks = () => player.current ? { audio: player.current.tracks('audio'), text: player.current.tracks('text') } : { audio: [], text: [] };
   const cycle = (kind: TrackKind) => {
     const list = readTracks()[kind];
@@ -84,17 +103,35 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
       if (a === 'playpause' || (a === 'play' && !now.playing) || (a === 'pause' && now.playing)) return toggle(), true;
       if (now.tracks) return false; // the panel has its own keys
       if (a === 'green' || a === 'yellow') return cycle(a === 'green' ? 'audio' : 'text'), true;
-      if (a === 'enter') return ok.press(), true; // acts on release, or opens the list when held
+      if (a === 'enter') return guides || ok.press(), true; // acts on release, or opens the list when held
       if (__WEB__) return false;
+      if (a === 'left' || a === 'right') {
+        const next = usable()[onButton() + (a === 'left' ? -1 : 1)];
+        show();
+        if (now.osd && next) setFocus(next.id);
+        return true;
+      }
       // The remote's arrows go through the list as it is on the screen; its channel keys go by number.
       if (a === 'up' || a === 'down') return zap(a === 'down' ? 1 : -1), true;
       return a !== 'back'; // Back closes the layer
     }, { layer });
-    const released = (e: KeyboardEvent) => e.keyCode === 13 && ok.release();
+    let guides = false; // the OK that chose a channel in the guide is still down: not for the player
+    // The guide opened from here needs the remote's navigation.
+    const away = stack.subscribe(() => {
+      if (!stack.isTop(layer)) return SpatialNavigation.resume();
+      SpatialNavigation.pause();
+      guides = enter.held;
+    });
+    const released = (e: KeyboardEvent) => {
+      if (e.keyCode !== 13) return;
+      guides = false;
+      ok.release();
+    };
     window.addEventListener('keyup', released);
     show();
     return () => {
       off();
+      away();
       ok.cancel();
       window.removeEventListener('keyup', released);
       hider.cancel();
@@ -154,16 +191,23 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
   const browse = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); // it would hide the guide
     setTracks(null);
-    openGuide(lineup, (i) => (stack.pop(), setIndex(i), show()));
+    openGuide(lineup, (i) => (stack.pop(), setIndex(i), setFocus('play'), show()));
   };
-  const button = (icon: IconName, label: string, press: () => void, disabled = false) => (
-    <button type="button" class="player-btn" disabled={disabled} onClick={(e) => (e.stopPropagation(), show(), press())}>
-      <div class="player-btn-ico"><Icon name={icon} /></div>
-      <div class="player-btn-label">{label}</div>
-    </button>
-  );
   const has = readTracks();
   const noChoice = nextTrack('audio', has.audio) === undefined && nextTrack('text', has.text) === undefined;
+  const canPause = playing && state !== 'failed';
+  buttons.current = [
+    { id: 'prev', icon: 'back', label: t('iptv.prev'), press: () => zap(-1) },
+    { id: 'play', icon: canPause ? 'pause' : 'play', label: t(canPause ? 'player.pause' : 'player.play'), press: toggle },
+    { id: 'stop', icon: 'stop', label: t('player.stop'), press: () => stack.pop() },
+    { id: 'next', icon: 'forward', label: t('iptv.next'), press: () => zap(1) },
+    { id: 'list', icon: 'list', label: t('nav.iptv'), press: openList },
+    { id: 'tracks', icon: 'language', label: t('player.tracks'), press: () => (setList(false), setTracks(tracks ? null : readTracks())), off: noChoice },
+  ];
+  if (guide) buttons.current.push({ id: 'guide', icon: 'calendar', label: t('iptv.guide'), press: browse });
+  if (__WEB__) buttons.current.push({ id: 'fullscreen', icon: 'fullscreen', label: t('player.fullscreen'), press: fullscreen });
+  const selected = __WEB__ ? '' : usable()[onButton()].id;
+  const Press = __WEB__ ? 'button' : 'div';
   return (
     <div class="player" ref={host} onMouseMove={() => __WEB__ && show()} onDblClick={(e) => __WEB__ && !(e.target as Element).closest('button') && fullscreen()} onClick={onClickNotEnter(() => (setTracks(null), setList(false), show()))}>
       {(osd || state === 'failed') && !list && (
@@ -181,18 +225,15 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
               </div>
             </div>
             <div class="player-state" role="status">{state === 'failed' ? t('iptv.failed') : state === 'loading' ? t('iptv.connecting') : ''}</div>
-            {__WEB__ && (
-              <div class="player-btns">
-                {button('back', t('iptv.prev'), () => zap(-1))}
-                {button(playing && state !== 'failed' ? 'pause' : 'play', t(playing && state !== 'failed' ? 'player.pause' : 'player.play'), toggle)}
-                {button('stop', t('player.stop'), () => stack.pop())}
-                {button('forward', t('iptv.next'), () => zap(1))}
-                {button('list', t('nav.iptv'), openList)}
-                {button('language', t('player.tracks'), () => (setList(false), setTracks(tracks ? null : readTracks())), noChoice)}
-                {guide && button('calendar', t('iptv.guide'), browse)}
-                {button('fullscreen', t('player.fullscreen'), fullscreen)}
-              </div>
-            )}
+            <div class="player-btns">
+              {buttons.current.map((b) => (
+                <Press key={b.id} type={__WEB__ ? 'button' : undefined} disabled={__WEB__ && b.off} class={'player-btn' + (b.id === selected ? ' player-btn-on' : '') + (b.off ? ' off' : '')}
+                  onClick={(e: Event) => (e.stopPropagation(), onClickNotEnter(() => (show(), b.off || b.press()))())}>
+                  <div class="player-btn-ico"><Icon name={b.icon} /></div>
+                  <div class="player-btn-label">{b.label}</div>
+                </Press>
+              ))}
+            </div>
             {!__WEB__ && <div class="player-hints">{t('iptv.hints')}  |  {t('player.hints')}</div>}
           </div>
         </div>
@@ -201,6 +242,7 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
       {list && <ChannelList index={index} total={total} channelAt={channels.at} onClose={() => setList(false)} onPick={(i) => {
         setList(false);
         setIndex(i);
+        setFocus('play');
         show();
       }} />}
       {tracks && <TrackPanel audio={tracks.audio} text={tracks.text} onClose={() => setTracks(null)} onPick={(k, i) => {

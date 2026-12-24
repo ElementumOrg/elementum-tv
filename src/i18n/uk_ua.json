@@ -197,6 +197,7 @@
   "tracker.linked": "Прив’язано",
   "tracker.unlinked": "Не прив’язано",
   "tracker.none": "В Elementum нічого не вибрано",
+  "tracker.change": "Змінити трекер",
   "tracker.link_account": "Прив’язати акаунт",
   "tracker.link_again": "Прив’язати знову",
   "tracker.link_instructions": "Відкрийте {url} на телефоні або комп’ютері та введіть код:",

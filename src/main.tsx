@@ -22,7 +22,7 @@ import { Iptv } from './screens/Iptv';
 import { Settings } from './screens/Settings';
 import { Home } from './screens/Home';
 import { Library, MediaTab, Tracker } from './screens/Browse';
-import { setTracker } from './tracker';
+import { onTrackerChange, setTracker, trackerName } from './tracker';
 import { ItemMenuHost, showToast } from './ui/ItemMenu';
 import { UiHost } from './ui/UiHost';
 import { setToastSink, startUi } from './uiClient';
@@ -39,7 +39,7 @@ setToastSink(showToast);
 /**
  * One stack entry. Lower entries stay mounted but hidden, so their state and focus keys survive a push.
  * (A browser keeps the scroll position only of what is laid out, so there `visibility` hides them.)
- * `lang` is unused here: a new value makes memo re-render the whole layer after a language switch.
+ * `lang` is unused here: a new value makes memo re-render the whole layer after a switch of language or tracker.
  */
 const Layer = memo(function Layer({ entry, visible, pushed }: { entry: Entry; visible: boolean; pushed: boolean; lang: string }) {
   const { ref, focusKey, focusSelf } = useFocusable({
@@ -157,12 +157,13 @@ function App() {
   useEffect(() => {
     const update = () => rerender((n) => n + 1);
     const offs = [stack.subscribe(update), onLanguageChange(update)];
+    onTrackerChange(update);
     update(); // children's effects (Boot pushing Setup) ran before this subscription
     return () => offs.forEach((off) => off());
   }, []);
   const tab = useTab();
   const entries = stack.entries;
-  const layers = entries.map((e, i) => <Layer key={e.id} entry={e} visible={i === entries.length - 1} pushed={i > 0} lang={language()} />);
+  const layers = entries.map((e, i) => <Layer key={e.id} entry={e} visible={i === entries.length - 1} pushed={i > 0} lang={language() + trackerName()} />);
   return (
     <>
       {__WEB__ ? <><Sidebar current={tab} onSelect={openTab} /><main class="layers">{layers}</main></> : layers}

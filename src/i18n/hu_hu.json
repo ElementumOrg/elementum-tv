@@ -197,6 +197,7 @@
   "tracker.linked": "Összekapcsolva",
   "tracker.unlinked": "Nincs összekapcsolva",
   "tracker.none": "Az Elementumban nincs kiválasztva",
+  "tracker.change": "Követő váltása",
   "tracker.link_account": "Fiók összekapcsolása",
   "tracker.link_again": "Újra összekapcsolás",
   "tracker.link_instructions": "Nyissa meg a(z) {url} oldalt a telefonján vagy számítógépén, és adja meg a kódot:",

@@ -197,6 +197,7 @@
   "tracker.linked": "Associé",
   "tracker.unlinked": "Non associé",
   "tracker.none": "Aucun sélectionné dans Elementum",
+  "tracker.change": "Changer de suivi",
   "tracker.link_account": "Associer le compte",
   "tracker.link_again": "Associer à nouveau",
   "tracker.link_instructions": "Ouvrez {url} sur votre téléphone ou ordinateur et saisissez le code :",

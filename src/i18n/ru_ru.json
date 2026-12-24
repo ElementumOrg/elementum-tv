@@ -197,6 +197,7 @@
   "tracker.linked": "Привязан",
   "tracker.unlinked": "Не привязан",
   "tracker.none": "В Elementum ничего не выбрано",
+  "tracker.change": "Сменить трекер",
   "tracker.link_account": "Привязать аккаунт",
   "tracker.link_again": "Привязать заново",
   "tracker.link_instructions": "Откройте {url} на телефоне или компьютере и введите код:",

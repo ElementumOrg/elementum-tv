@@ -197,6 +197,7 @@
   "tracker.linked": "Prepojený",
   "tracker.unlinked": "Neprepojený",
   "tracker.none": "V Elementum nie je nič vybrané",
+  "tracker.change": "Zmeniť tracker",
   "tracker.link_account": "Prepojiť účet",
   "tracker.link_again": "Prepojiť znova",
   "tracker.link_instructions": "Otvorte {url} v telefóne alebo počítači a zadajte kód:",

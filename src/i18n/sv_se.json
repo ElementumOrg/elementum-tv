@@ -197,6 +197,7 @@
   "tracker.linked": "Länkad",
   "tracker.unlinked": "Inte länkad",
   "tracker.none": "Ingen vald i Elementum",
+  "tracker.change": "Byt tracker",
   "tracker.link_account": "Länka konto",
   "tracker.link_again": "Länka igen",
   "tracker.link_instructions": "Öppna {url} på din telefon eller dator och ange koden:",

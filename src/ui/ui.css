@@ -22,6 +22,7 @@
 }
 
 .screen {
+  position: relative; /* the offsetParent its list rows scroll (ListItem) */
   height: 1080px;
   overflow: hidden;
   padding: 40px 0 0 0;
@@ -880,7 +881,7 @@
 }
 
 .tp-channels .channel-number {
-  display: inline-block;
+  width: auto;
   min-width: 60px;
   margin-right: 18px;
 }
@@ -889,10 +890,26 @@
   color: inherit;
 }
 
-.tp-show {
-  margin-left: 18px;
-  font-size: 22px;
-  opacity: 0.7;
+.tp-channels .tp-row {
+  display: flex;
+  align-items: center;
+}
+
+.tp-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.tp-name span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tp-name .tp-show {
+  margin-top: 4px;
+  font-size: 24px;
+  opacity: 0.8;
 }
 
 .player-toast {
@@ -1075,6 +1092,14 @@
   background: rgba(255, 255, 255, 0.18);
 }
 
+.player-btn .icon {
+  margin: 0;
+}
+
+.player-btn.off {
+  opacity: 0.4;
+}
+
 .player-btn-ico svg {
   display: block;
   width: 56px;
@@ -1128,11 +1153,7 @@
   opacity: 0.9;
 }
 
-/* What's new: positioned, so the list rows scroll it (ListItem) */
-.whatsnew {
-  position: relative;
-}
-
+/* What's new */
 .whatsnew h2 {
   margin-left: 48px;
 }
@@ -1143,11 +1164,7 @@
   opacity: 0.6;
 }
 
-/* Torrents: positioned, so the list rows scroll it (ListItem) */
-.torrents {
-  position: relative;
-}
-
+/* Torrents */
 .torrent {
   display: flex;
 }
@@ -1373,10 +1390,6 @@
 }
 
 /* Built-in search settings */
-.search-settings {
-  position: relative;
-}
-
 .search-settings h2 {
   margin: 32px 0 16px 48px;
 }
@@ -1435,6 +1448,90 @@
 
 .setting-value {
   flex: none;
+}
+
+/* Elementum settings: categories with what is in them, then a panel for each section */
+.list-item.category {
+  padding: 20px 28px;
+}
+
+.category b {
+  display: block;
+  font-size: 34px;
+}
+
+.category span {
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+  color: #a0a0aa;
+}
+
+.setting-section {
+  margin: 0 48px 48px 48px;
+}
+
+.search-settings .setting-section h2 {
+  margin: 0 0 16px 0;
+  padding-left: 16px;
+  border-left: 6px solid #3d8bfd;
+  font-size: 34px;
+  color: #7fb4ff;
+}
+
+.setting-rows .list-item {
+  margin: 0 0 2px 0;
+  border-radius: 4px;
+}
+
+.setting-rows .list-item.gap {
+  margin-top: 18px;
+}
+
+.setting-rows .list-item.focused {
+  background: #33333f;
+}
+
+.setting-rows .setting-value {
+  color: #9cc4ff;
+  opacity: 1;
+}
+
+.setting-rows .icon {
+  width: 32px;
+  height: 32px;
+  margin-left: 24px;
+  flex: none;
+  color: #9cc4ff;
+}
+
+.switch {
+  position: relative;
+  width: 72px;
+  height: 36px;
+  margin-left: 24px;
+  flex: none;
+  border-radius: 18px;
+  background: #4a4a56;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: #f0f0f0;
+}
+
+.switch.on {
+  background: #3d8bfd;
+}
+
+.switch.on::after {
+  left: 40px;
 }
 
 /* A torrent's dialog */
@@ -1548,7 +1645,6 @@
 }
 
 .screen.guide-rows {
-  position: relative;
   flex: 1;
   height: auto;
   min-height: 0;
