@@ -63,7 +63,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
   const [tracks, setTracks] = useState<{ audio: Track[]; text: Track[] }>({ audio: [], text: [] });
   const [warn, setWarn] = useState(false);
   const [toast, setToast] = useState('');
-  const api = useRef<{ exit(): void; setTrack(kind: 'audio' | 'text', i: number): void; cycle(kind: 'audio' | 'text'): void; show(): void; press(i: number): void; seek(s: number): void; menu: Menu; osd: boolean; focus: number }>({ exit() {}, setTrack() {}, cycle() {}, show() {}, press() {}, seek() {}, menu: null, osd: true, focus: PLAY });
+  const api = useRef<{ exit(): void; setTrack(kind: 'audio' | 'text', i: number): void; cycle(kind: 'audio' | 'text'): void; choice(kind: 'audio' | 'text'): boolean; show(): void; press(i: number): void; seek(s: number): void; menu: Menu; osd: boolean; focus: number }>({ exit() {}, setTrack() {}, cycle() {}, choice: () => false, show() {}, press() {}, seek() {}, menu: null, osd: true, focus: PLAY });
   api.current.menu = menu;
   api.current.osd = osd;
   api.current.focus = focus;
@@ -200,6 +200,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
       player.setTrack(kind, i);
       setTracks({ audio: player.tracks('audio'), text: player.tracks('text') });
     };
+    api.current.choice = (kind) => nextTrack(kind, player.tracks(kind)) !== undefined;
     api.current.cycle = (kind) => {
       const list = player.tracks(kind);
       const i = nextTrack(kind, list);
@@ -276,7 +277,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
               {BTNS.map((b, i) => {
                 const label = b === 'play' ? t(playing ? 'player.pause' : 'player.play') : b === 'audio' ? t('player.audio') : b === 'subs' ? t('player.subtitles') : t('player.' + b);
                 return (
-                  <Press key={b} type={__WEB__ ? 'button' : undefined} class={'player-btn' + (b === 'play' ? ' player-btn-main' : '') + (focus === i ? ' player-btn-on' : '')} onClick={onClickNotEnter(() => { if (!api.current.menu) (__WEB__ || setFocus(i), api.current.show(), api.current.press(i)); })}>
+                  <Press key={b} type={__WEB__ ? 'button' : undefined} disabled={__WEB__ && (b === 'audio' || b === 'subs') && !api.current.choice(b === 'audio' ? 'audio' : 'text')} class={'player-btn' + (b === 'play' ? ' player-btn-main' : '') + (focus === i ? ' player-btn-on' : '')} onClick={onClickNotEnter(() => { if (!api.current.menu) (__WEB__ || setFocus(i), api.current.show(), api.current.press(i)); })}>
                     <div class="player-btn-ico"><Icon k={b === 'play' && playing ? 'pause' : b} /></div>
                     <div class="player-btn-label">{label}</div>
                   </Press>

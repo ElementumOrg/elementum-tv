@@ -11,16 +11,17 @@ import { nextTrack, trackLabel } from '../player/tracks';
 import { TrackPanel } from '../player/TrackPanel';
 import { createHider } from '../player/util';
 import { Icon, type IconName } from '../ui/Icon';
+import { openGuide } from './Guide';
 import { channelPage, clock, createChannels, hours, showsAfter, showsAt, step, useNow, type Channel, type Lineup } from './iptv-util';
 
-export function openChannel(lineup: Lineup, index: number, total: number) {
-  stack.push(() => <ChannelPlayer lineup={lineup} start={index} total={total} />);
+export function openChannel(lineup: Lineup, index: number, total: number, guide: boolean) {
+  stack.push(() => <ChannelPlayer lineup={lineup} start={index} total={total} guide={guide} />);
 }
 
 const SETTLE_MS = 400; // passing over channels doesn't open them
-const RETRIES = 3;
+const RETRIES = 3; // after a break in a stream; one that never played gets a single retry, as providers lock accounts for more
 
-function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number; total: number }) {
+function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start: number; total: number; guide: boolean }) {
   const layer = useContext(LayerContext);
   const host = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(start);
@@ -93,6 +94,7 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
     let gone = false;
     let tries = 0;
     let since = 0; // when it began to play
+    let played = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     setState('loading');
     setPlaying(true);
@@ -105,10 +107,10 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
       close();
       if (since && Date.now() - since > 10000) tries = 0; // it did play: a break in the stream
       since = 0;
-      if (++tries > RETRIES) return setState('failed'), setOsd(true), hider.cancel();
+      if (++tries > (played ? RETRIES : 1)) return setState('failed'), setOsd(true), hider.cancel();
       setState('loading');
       channels.forget();
-      timer = setTimeout(open, tries * 1500);
+      timer = setTimeout(open, tries * 3000); // the provider may still count the last one
     };
     const open = () => channels.at(index).then((c) => {
       if (gone) return;
@@ -116,7 +118,7 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
       setChannel(c);
       const p = (player.current = create(host.current!, true));
       p.onState = (on) => {
-        if (on) (since = since || Date.now()), setState('ok');
+        if (on) (since = since || Date.now()), (played = true), setState('ok');
         setPlaying(on);
       };
       p.onBuffering = (n) => setState(n >= 100 ? 'ok' : 'loading');
@@ -134,12 +136,20 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
   }, [index, opened]);
 
   const fullscreen = () => void (document.fullscreenElement ? document.exitFullscreen() : host.current!.requestFullscreen()).catch(() => {});
-  const button = (icon: IconName, label: string, press: () => void) => (
-    <button type="button" class="player-btn" onClick={(e) => (e.stopPropagation(), show(), press())}>
+  // The channel plays on under the guide; choosing one there comes back here.
+  const browse = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); // it would hide the guide
+    setTracks(null);
+    openGuide(lineup, (i) => (stack.pop(), setIndex(i), show()));
+  };
+  const button = (icon: IconName, label: string, press: () => void, disabled = false) => (
+    <button type="button" class="player-btn" disabled={disabled} onClick={(e) => (e.stopPropagation(), show(), press())}>
       <div class="player-btn-ico"><Icon name={icon} /></div>
       <div class="player-btn-label">{label}</div>
     </button>
   );
+  const list = readTracks();
+  const noChoice = nextTrack('audio', list.audio) === undefined && nextTrack('text', list.text) === undefined;
   return (
     <div class="player" ref={host} onMouseMove={() => __WEB__ && show()} onDblClick={(e) => __WEB__ && !(e.target as Element).closest('button') && fullscreen()} onClick={onClickNotEnter(() => (setTracks(null), show()))}>
       {(osd || state === 'failed') && (
@@ -163,7 +173,8 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
                 {button(playing && state !== 'failed' ? 'pause' : 'play', t(playing && state !== 'failed' ? 'player.pause' : 'player.play'), toggle)}
                 {button('stop', t('player.stop'), () => stack.pop())}
                 {button('forward', t('iptv.next'), () => zap(1))}
-                {button('language', t('player.tracks'), () => setTracks(tracks ? null : readTracks()))}
+                {button('language', t('player.tracks'), () => setTracks(tracks ? null : readTracks()), noChoice)}
+                {guide && button('calendar', t('iptv.guide'), browse)}
                 {button('fullscreen', t('player.fullscreen'), fullscreen)}
               </div>
             )}

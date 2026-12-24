@@ -540,7 +540,11 @@
   flex-wrap: wrap;
 }
 
-.web .player-btn:hover {
+.web .player-btn:disabled {
+  opacity: 0.4;
+}
+
+.web .player-btn:hover:enabled {
   background: rgba(255, 255, 255, 0.3);
 }
 

@@ -30,10 +30,10 @@ export function createHtml5(host: HTMLElement, isLive?: boolean): Player {
   const p: Player = {
     open(url, startS) {
       if (__WEB__ && isLive) {
-        void import('../web/live').then((m) => m.attach(v, url, () => closed, (e) => p.onError(e))).then(
-          (l) => (closed ? l.close() : ((live = l), want && void v.play().catch(noop))),
-          (e) => p.onError(String(e)),
-        );
+        void import('../web/live').then((m) => {
+          if (closed || !want) return;
+          live = m.attach(v, url, (e) => p.onError(e));
+        }).catch((e) => p.onError(String(e)));
         return;
       }
       v.src = url;
@@ -41,7 +41,7 @@ export function createHtml5(host: HTMLElement, isLive?: boolean): Player {
       if (want) void v.play();
     },
     play: () => ((want = true), void v.play()),
-    pause: () => ((want = false), v.pause()),
+    pause: () => ((want = false), v.pause(), live && live.pause()),
     seek(s, done) {
       if (done) once('seeked', done);
       v.currentTime = Math.max(0, Math.min(s, v.duration || s));

@@ -17,8 +17,9 @@ import { Chooser } from './Browse';
 import { openChannel } from './ChannelPlayer';
 import { channelPage, clock, day, hours, moveCursor, placeOf, showsAt, SLOT, slot, useNow, windowFor, type Channel, type Lineup, type Programme } from './iptv-util';
 
-export function openGuide(lineup: Lineup) {
-  stack.push(() => <Guide lineup={lineup} />);
+/** `onWatch` takes the chosen channel when a player is already open. */
+export function openGuide(lineup: Lineup, onWatch?: (index: number) => void) {
+  stack.push(() => <Guide lineup={lineup} onWatch={onWatch} />);
 }
 
 const DAY = 86400;
@@ -30,7 +31,7 @@ interface Pick {
   programme: Programme;
 }
 
-function Guide({ lineup }: { lineup: Lineup }) {
+function Guide({ lineup, onWatch }: { lineup: Lineup; onWatch?: (index: number) => void }) {
   const layer = useContext(LayerContext);
   const now = useNow();
   const span = (__WEB__ && window.innerWidth < 700 ? 1 : 3) * 3600; // what fits
@@ -43,7 +44,7 @@ function Guide({ lineup }: { lineup: Lineup }) {
   live.current = { now, view, picked };
   const go = (at: number, from?: number) => setView((v) => ({ at, from: from === undefined ? windowFor(v.from, span, at, live.current.now) : from }));
   const more = () => size.loaded >= pages && pages < size.pages && setPages(pages + 1);
-  const watch = (index: number) => (setPicked(null), openChannel(lineup, index, size.total));
+  const watch = (index: number) => (setPicked(null), onWatch ? onWatch(index) : openChannel(lineup, index, size.total, true));
 
   useEffect(() => __WEB__ ? undefined : onKey((a) => {
     const s = live.current;

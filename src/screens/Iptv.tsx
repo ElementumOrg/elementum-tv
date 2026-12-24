@@ -52,6 +52,7 @@ export function Iptv() {
   if (error) return <ErrorView message={errorText(error)} onRetry={changed} />;
   if (!sources) return <Spinner />;
   const playlists = sources.filter((p) => p.type === 'playlist');
+  const guide = sources.length > playlists.length;
   const add = <Button icon="add" label={t('iptv.add')} onPress={() => setAdding(true)} />;
   const dialog = adding && <AddSource type="playlist" onClose={() => setAdding(false)} onAdded={changed} />;
   if (!playlists.length) {
@@ -82,17 +83,17 @@ export function Iptv() {
             choices={[{ label: tick(t('library.all'), !playlist), action: () => show({ playlist: undefined, group: undefined }) }]
               .concat(playlists.map((p) => ({ label: tick(p.name, p === playlist), action: () => show({ playlist: p.id, group: undefined }) })))} />
         )}
-        {sources.length > playlists.length && <Button icon="calendar" label={t('iptv.guide')} onPress={() => openGuide(lineup)} />}
+        {guide && <Button icon="calendar" label={t('iptv.guide')} onPress={() => openGuide(lineup)} />}
         <Button icon="settings" label={t('iptv.playlists')} onPress={() => stack.push(() => <Sources onChange={changed} />)} />
       </div>
-      <Channels key={version + JSON.stringify(lineup)} lineup={lineup} />
+      <Channels key={version + JSON.stringify(lineup)} lineup={lineup} guide={guide} />
       {dialog}
     </div>
   );
 }
 
 // shortcut: every loaded channel stays in the page; window the TV's list if someone scrolls through thousands there.
-function Channels({ lineup }: { lineup: Lineup }) {
+function Channels({ lineup, guide }: { lineup: Lineup; guide: boolean }) {
   const total = useRef(0);
   const now = useNow();
   const p = usePaged((page) => {
@@ -103,7 +104,7 @@ function Channels({ lineup }: { lineup: Lineup }) {
     <>
       <div class="channels">
         {p.items.map((c, i) => (
-          <ListItem key={i} cls="channel" onPress={() => openChannel(lineup, i, total.current)} onFocus={() => i > p.items.length - 10 && p.more()}>
+          <ListItem key={i} cls="channel" onPress={() => openChannel(lineup, i, total.current, guide)} onFocus={() => i > p.items.length - 10 && p.more()}>
             <span class="channel-number">{c.number}</span>
             <span class="channel-icon">{c.logo && <img src={c.logo} alt="" loading="lazy" referrerpolicy="no-referrer" onError={(e) => ((e.currentTarget as HTMLElement).style.display = 'none')} />}</span>
             <span class="channel-name">{c.name}<NowNext channel={c} now={now} /></span>
