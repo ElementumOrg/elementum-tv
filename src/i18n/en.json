@@ -148,6 +148,7 @@
   "player.back10": "−10 s",
   "player.fwd10": "+10 s",
   "player.play": "Play",
+  "player.stop": "Stop",
   "player.pause": "Pause",
   "nav.torrents": "Torrents",
   "torrents.empty": "No active torrents",

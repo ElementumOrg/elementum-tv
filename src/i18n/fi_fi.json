@@ -148,6 +148,7 @@
   "player.back10": "−10 s",
   "player.fwd10": "+10 s",
   "player.play": "Toista",
+  "player.stop": "Pysäytä",
   "player.pause": "Tauko",
   "nav.torrents": "Torrentit",
   "torrents.empty": "Ei aktiivisia torrentteja",

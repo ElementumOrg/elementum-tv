@@ -135,7 +135,7 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
 
   const fullscreen = () => void (document.fullscreenElement ? document.exitFullscreen() : host.current!.requestFullscreen()).catch(() => {});
   const button = (icon: IconName, label: string, press: () => void) => (
-    <button type="button" class="player-btn" onClick={() => (show(), press())}>
+    <button type="button" class="player-btn" onClick={(e) => (e.stopPropagation(), show(), press())}>
       <div class="player-btn-ico"><Icon name={icon} /></div>
       <div class="player-btn-label">{label}</div>
     </button>
@@ -161,8 +161,9 @@ function ChannelPlayer({ lineup, start, total }: { lineup: Lineup; start: number
               <div class="player-btns">
                 {button('back', t('iptv.prev'), () => zap(-1))}
                 {button(playing && state !== 'failed' ? 'pause' : 'play', t(playing && state !== 'failed' ? 'player.pause' : 'player.play'), toggle)}
+                {button('stop', t('player.stop'), () => stack.pop())}
                 {button('forward', t('iptv.next'), () => zap(1))}
-                {button('language', t('player.tracks'), () => setTracks(readTracks()))}
+                {button('language', t('player.tracks'), () => setTracks(tracks ? null : readTracks()))}
                 {button('fullscreen', t('player.fullscreen'), fullscreen)}
               </div>
             )}

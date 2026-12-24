@@ -25,6 +25,7 @@ export const ICONS = {
   eye_off: 'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM4 20L20 4',
   play: 'M7 4v16l13-8z',
   pause: 'M8 5v14M16 5v14',
+  stop: 'M6 6h12v12H6z',
   remove: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
   close: 'M5 5l14 14M19 5L5 19',
   check: 'M4 12l5 6L20 6',

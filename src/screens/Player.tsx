@@ -40,6 +40,7 @@ const ICONS: { [k: string]: string } = {
   fwd10: 'M12 5V2l5 4.5L12 11V8a6 6 0 1 0 6 6h2a8 8 0 1 1-8-9z',
   play: 'M8 5v14l11-7z',
   pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
+  stop: 'M6 6h12v12H6z',
   audio: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z',
   fullscreen: 'M5 5h5v2H7v3H5zM14 5h5v5h-2V7h-3zM5 14h2v3h3v2H5zM17 14h2v5h-5v-2h3z',
   subs: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 10h4v2H6v-2zm8 6H6v-2h8v2zm4 0h-2v-2h2v2zm0-4h-6v-2h6v2z',
@@ -282,10 +283,16 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
                 );
               })}
               {__WEB__ && (
-                <button type="button" class="player-btn" onClick={fullscreen}>
-                  <div class="player-btn-ico"><Icon k="fullscreen" /></div>
-                  <div class="player-btn-label">{t('player.fullscreen')}</div>
-                </button>
+                <>
+                  <button type="button" class="player-btn" onClick={() => api.current.exit()}>
+                    <div class="player-btn-ico"><Icon k="stop" /></div>
+                    <div class="player-btn-label">{t('player.stop')}</div>
+                  </button>
+                  <button type="button" class="player-btn" onClick={fullscreen}>
+                    <div class="player-btn-ico"><Icon k="fullscreen" /></div>
+                    <div class="player-btn-label">{t('player.fullscreen')}</div>
+                  </button>
+                </>
               )}
             </div>
             {!__WEB__ && <div class="player-hints">{t('player.hints')}</div>}

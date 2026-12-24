@@ -148,6 +148,7 @@
   "player.back10": "−10 s",
   "player.fwd10": "+10 s",
   "player.play": "Spela",
+  "player.stop": "Stoppa",
   "player.pause": "Paus",
   "nav.torrents": "Torrents",
   "torrents.empty": "Inga aktiva torrents",

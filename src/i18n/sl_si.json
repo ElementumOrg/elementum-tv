@@ -148,6 +148,7 @@
   "player.back10": "−10 s",
   "player.fwd10": "+10 s",
   "player.play": "Predvajaj",
+  "player.stop": "Ustavi",
   "player.pause": "Premor",
   "nav.torrents": "Torrenti",
   "torrents.empty": "Ni aktivnih torrentov",

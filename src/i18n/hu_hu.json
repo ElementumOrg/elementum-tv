@@ -148,6 +148,7 @@
   "player.back10": "−10 mp",
   "player.fwd10": "+10 mp",
   "player.play": "Lejátszás",
+  "player.stop": "Leállítás",
   "player.pause": "Szünet",
   "nav.torrents": "Torrentek",
   "torrents.empty": "Nincs aktív torrent",
