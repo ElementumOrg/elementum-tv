@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The app is now also Elementum's Web UI, bundled with the Kodi add-on in place of the old one.
+- The app is now also Elementum's Web UI, built into its binary in place of the old one.
 - Settings → Elementum settings: all of Elementum's own settings, on the TV too.
 - Torrents: totals, sorting, pause and resume all, actions on several torrents, ratios and seed time, and the choice of files.
 - The context menu adds to and removes from the watchlist and the collection.

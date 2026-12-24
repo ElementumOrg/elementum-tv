@@ -1,6 +1,6 @@
 # elementum-tv
 
-A Samsung (Tizen) and LG (webOS) TV app, and the Web UI bundled with the Kodi add-on: a front-end for
+A Samsung (Tizen) and LG (webOS) TV app, and Elementum's Web UI: a front-end for
 [Elementum](https://github.com/elgatito/elementum) on your LAN. Browse movies and shows, search, pick a torrent
 stream and play it on the TV. The TV app talks to Elementum directly,
 and Elementum searches the torrent sites itself (its built-in search), so Kodi is optional.
@@ -121,9 +121,9 @@ enter the daemon's IP and port (for example `127.0.0.1` and `65220`) on the setu
 headers allow the browser to call it directly. Without a TV, playback uses an HTML5 player instead of AVPlay.
 
 **Web UI:** the same app built with `--mode web` (`__WEB__` in the code). Elementum serves it at `/web/`; it calls the API
-under `/webui` on its own address, has no server setup and uses the browser's focus and history. The add-on bundles it:
-`make web` in [plugin.video.elementum](https://github.com/ElementumOrg/plugin.video.elementum) builds it from this
-checkout, and its CI rebuilds it from the same commit, so push here first.
+under `/webui` on its own address, has no server setup and uses the browser's focus and history. It is built into
+Elementum's binary: `make bundle` in [elementum](https://github.com/elgatito/elementum) builds it from this checkout, and
+release builds from `main` on GitHub.
 
 Elementum refuses `/api/settings` to web pages that are not TV apps, so with `npm run dev` the "Elementum settings"
 screen needs a TV user agent or `npm run dev:web`.
