@@ -22,7 +22,7 @@ export function openGuide(lineup: Lineup) {
 }
 
 const DAY = 86400;
-const DAYS = 3; // as many as Elementum keeps
+const DAYS = 7; // guides seldom know more
 
 interface Pick {
   channel: Channel;
@@ -65,7 +65,7 @@ function Guide({ lineup }: { lineup: Lineup }) {
             <Button icon="back" label={t('iptv.earlier')} onPress={() => jump(view.from - span)} />
             <Button icon="clock" label={t('iptv.now')} active={view.from === slot(now)} onPress={() => jump(slot(now))} />
             <Button icon="forward" label={t('iptv.later')} onPress={() => jump(Math.min(view.from + span, slot(now) + DAYS * DAY))} />
-            <Chooser icon="calendar" title={t('iptv.guide')} label={day(view.from)} choices={[0, 1, 2, 3].map((d) => ({
+            <Chooser icon="calendar" title={t('iptv.guide')} label={day(view.from)} choices={Array.from({ length: DAYS + 1 }, (_, d) => ({
               label: tick(day(now + d * DAY), day(now + d * DAY) === day(view.from)), action: () => jump(slot(now) + d * DAY),
             }))} />
           </div>

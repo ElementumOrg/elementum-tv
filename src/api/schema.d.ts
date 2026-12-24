@@ -483,7 +483,7 @@ export interface paths {
          * Add an M3U playlist or an XMLTV guide
          * @description From `address`, an http(s) address or the full path of a file on Elementum's computer, which is read again every
          *     6 hours (a guide every 12, a file when it changes), or from `content`, the text itself. Nothing is stored when it
-         *     can't be read. A guide can be gzipped; programmes are kept for the channels of the playlists and 3 days ahead.
+         *     can't be read. A guide can be gzipped.
          */
         post: operations["addIptvSource"];
         delete?: never;
