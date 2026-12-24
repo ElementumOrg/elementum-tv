@@ -3,6 +3,7 @@ import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-naviga
 import { useClaimFocus } from '../nav/focus';
 import { scrollTopTo } from './tween';
 import { Poster, useList, type PosterItem } from './Poster';
+import { WebList } from '../web/WebList';
 
 const STRIDE = 264; // poster width 240 + 24 margin, keep in sync with ui.css
 const WIDE_STRIDE = 504; // .row.wide poster width 480 + 24 margin
@@ -27,6 +28,14 @@ interface RowProps<T extends PosterItem> {
 
 /** Horizontal poster row; the focused poster stays at the left edge and only ~15 cells are in the DOM. */
 export function Row<T extends PosterItem>({ focusKey, title, items, onSelect, onEndReached, wide, claim, start }: RowProps<T>) {
+  if (__WEB__) {
+    return (
+      <section class={wide ? 'row wide' : 'row'}>
+        {title && <h2>{title}</h2>}
+        <WebList cls="row-viewport" items={items} onSelect={onSelect} onEndReached={onEndReached} />
+      </section>
+    );
+  }
   const { ref, focusKey: key, focusSelf, hasFocusedChild } = useFocusable({ focusKey, trackChildren: true });
   const instant = useRef(false); // the mount-time focus claim must not animate
   useClaimFocus(key, claim === false ? () => {} : () => {

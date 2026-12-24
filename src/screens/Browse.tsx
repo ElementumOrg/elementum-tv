@@ -25,7 +25,7 @@ interface Choice {
 }
 
 /** A button that opens a dialog of choices. */
-function Chooser({ label, title, choices }: { label: string; title: string; choices: Choice[] }) {
+export function Chooser({ label, title, choices }: { label: string; title: string; choices: Choice[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>

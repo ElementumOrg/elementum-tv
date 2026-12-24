@@ -54,7 +54,13 @@ function Viewer({ urls, start, onClose }: { urls: string[]; start: number; onClo
   useEffect(() => {
     const prev = getCurrentFocusKey();
     focusSelf();
-    const off = onKey((a) => a === 'back' && (close.current(), true), { layer });
+    const step = (d: number) => setI((n) => Math.max(0, Math.min(urls.length - 1, n + d)));
+    const off = onKey((a) => {
+      if (a === 'back') close.current();
+      else if (__WEB__ && (a === 'left' || a === 'right')) step(a === 'left' ? -1 : 1); // the TV pages with onArrowPress
+      else return false;
+      return true;
+    }, { layer });
     return () => {
       off();
       void setFocus(prev);
@@ -63,7 +69,9 @@ function Viewer({ urls, start, onClose }: { urls: string[]; start: number; onClo
   return (
     <FocusContext.Provider value={focusKey}>
       <div ref={ref} class="viewer">
-        <img src={urls[i]} alt="" />
+        <img src={urls[i]} alt="" onClick={onClose} />
+        {__WEB__ && i > 0 && <button type="button" class="viewer-prev" aria-label="←" onClick={() => setI(i - 1)}>‹</button>}
+        {__WEB__ && i < urls.length - 1 && <button type="button" class="viewer-next" aria-label="→" onClick={() => setI(i + 1)}>›</button>}
         <span>{t('details.image_of', { i: i + 1, n: urls.length })}</span>
       </div>
     </FocusContext.Provider>
@@ -175,7 +183,7 @@ function Body({ item, data, lang }: { item: Item; data: Data; lang: string }) {
       )}
       {videos.length > 0 && <h2 class="details-h2">{t('details.trailers')}</h2>}
       {videos.map((v) => (
-        <ListItem key={v.key}>{v.name + ' · ' + v.type}</ListItem>
+        <ListItem key={v.key} onPress={__WEB__ && v.site === 'YouTube' ? () => void window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(v.key), '_blank', 'noopener') : undefined}>{v.name + ' · ' + v.type}</ListItem>
       ))}
       <div class="screen-end" />
       {viewer >= 0 && <Viewer urls={backdrops} start={viewer} onClose={() => setViewer(-1)} />}

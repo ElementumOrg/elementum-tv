@@ -10,6 +10,7 @@ export function Button({ label, onPress, focusKey, scroll }: { label: string; on
   useEffect(() => {
     if (focused && scroll) reveal(ref.current as HTMLElement);
   }, [focused]);
+  if (__WEB__) return <button type="button" class="btn" onClick={onPress}>{label}</button>;
   return (
     <div ref={ref} class={focused ? 'btn focused' : 'btn'} onClick={onClickNotEnter(onPress)} onMouseMove={hover(focused, focusSelf)}>
       {label}

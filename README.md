@@ -1,6 +1,6 @@
 # elementum-tv
 
-A Samsung (Tizen) and LG (webOS) TV app: a remote-controlled front-end for
+A Samsung (Tizen) and LG (webOS) TV app, and the Web UI bundled with the Kodi add-on: a front-end for
 [Elementum](https://github.com/elgatito/elementum) on your LAN. Browse movies and shows, search, pick a torrent
 stream and play it on the TV. The TV app talks to Elementum directly,
 and Elementum searches the torrent sites itself (its built-in search), so Kodi is optional.
@@ -42,9 +42,14 @@ On LG, install `Elementum-<version>.ipk` from the same release (see [INSTALL.md]
   focus on the first unwatched episode.
 - Posters carry badges (library, collection, watchlist, watched) and progress bars; watched state is
   shown for movies, episodes and seasons.
-- Context menu (long-press OK): add to or remove from the library, mark watched or unwatched.
+- Context menu (long-press OK, ⋮ or right click in a browser): add to or remove from the library, watchlist and
+  collection, mark watched or unwatched.
 - Trakt and other tracker lists (movies and shows), shown under the tracker's name.
-- Torrents screen: active torrents with progress, speed and peers, and pause, resume and remove.
+- Torrents screen: progress, speed, peers, ratios and totals, sorting, pause, resume and remove (one, selected or
+  all), and the choice of files.
+- Elementum's own settings, as Kodi shows them.
+- In a browser also: list or poster view, play in a chosen Kodi, add torrents by link or file, search torrents by any
+  text, and the piece map.
 - Actor pages with their movies and shows.
 - Stream list with quality, codec, audio, size, seeds and provider badges.
 - Player built on Samsung's AVPlay: seek (±10 s, FF/RW ±60 s), resume, and audio and subtitle switching without
@@ -93,8 +98,10 @@ Requires Node.js 20.19+ or 22.12+.
 npm ci              # install pinned dependencies
 npm run dev         # dev server; open the printed URL in Chrome (layout is fixed at 1920x1080)
 npm run build       # production build into dist/ (index.html, config.xml, icon.png, assets/)
+npm run dev:web     # dev server of the Web UI, against $ELEMENTUM_URL (default http://127.0.0.1:65220)
+npm run build:web   # Web UI build into dist-web/
 npm run typecheck   # tsc --noEmit
-npm test            # vitest (builds dist/ first; includes the i18n completeness and build tests)
+npm test            # vitest (builds dist/ and dist-web/ first; includes the i18n completeness and build tests)
 npm run api:sync    # copy api/json/openapi.yaml from Elementum and regenerate src/api/schema.d.ts
 ```
 
@@ -113,6 +120,14 @@ The unversioned API migration is pinned to daemon commit `f667ef3`.
 enter the daemon's IP and port (for example `127.0.0.1` and `65220`) on the setup screen. The API's CORS
 headers allow the browser to call it directly. Without a TV, playback uses an HTML5 player instead of AVPlay.
 
+**Web UI:** the same app built with `--mode web` (`__WEB__` in the code). Elementum serves it at `/web/`; it calls the API
+under `/webui` on its own address, has no server setup and uses the browser's focus and history. The add-on bundles it:
+`make web` in [plugin.video.elementum](https://github.com/ElementumOrg/plugin.video.elementum) builds it from this
+checkout, and its CI rebuilds it from the same commit, so push here first.
+
+Elementum refuses `/api/settings` to web pages that are not TV apps, so with `npm run dev` the "Elementum settings"
+screen needs a TV user agent or `npm run dev:web`.
+
 ### Project structure
 
 ```
@@ -123,6 +138,8 @@ src/player/    player (AVPlay and HTML5 behind one interface), OSD, track panel
 src/nav/       D-pad focus (spatial navigation), long press, screen stack, key codes
 src/ui/        shared components and Elementum UI-host dialogs/toasts
 src/i18n/      one JSON per language; en.json is the source
+src/web/       what only the Web UI has: history, styles, Kodi, adding torrents
+web/           Web UI favicon
 public/        config.xml, icon
 scripts/       api:sync, sync-languages
 test/          vitest tests

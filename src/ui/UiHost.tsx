@@ -4,6 +4,7 @@ import { setFocus, useFocusable } from '@noriginmedia/norigin-spatial-navigation
 import { t } from '../i18n';
 import { onKey } from '../nav/keys';
 import { dispatcher, type UIEvent } from '../uiClient';
+import { Button } from './Button';
 import { Dialog } from './Dialog';
 import { TextField } from './TextField';
 
@@ -29,6 +30,7 @@ function TextBody({ text }: { text: string }) {
 function Question({ ev, at, error }: { ev: UIEvent; at: number; error: string }) {
   const [picked, setPicked] = useState<number[]>(ev.preselect || []);
   const [text, setText] = useState(typeof ev.default === 'string' ? ev.default : '');
+  const [filter, setFilter] = useState('');
   const [, tick] = useState(0);
   const left = ev.timeout_s ? Math.max(0, Math.ceil(ev.timeout_s - (Date.now() - at) / 1000)) : 0;
   useEffect(() => {
@@ -48,7 +50,7 @@ function Question({ ev, at, error }: { ev: UIEvent; at: number; error: string })
   }, []);
   const answer = (v?: boolean | number[] | string) => void dispatcher.answer(ev, v);
   const cancel = { label: t('common.cancel'), onPress: () => answer() };
-  let actions: { label: string; onPress: () => void }[];
+  let actions: { label: string; focusKey?: string; onPress: () => void }[];
   let body: preact.ComponentChildren = ev.message ? <p class="ui-msg">{ev.message}</p> : null;
   if (ev.kind === 'confirm') {
     actions = [{ label: t('common.yes'), onPress: () => answer(true) }, { label: t('common.no'), onPress: () => answer(false) }];
@@ -61,6 +63,11 @@ function Question({ ev, at, error }: { ev: UIEvent; at: number; error: string })
     } else {
       actions = opts.map((o, i) => ({ label: o, focusKey: 'ui-opt-' + i, onPress: () => answer([i]) }));
       actions.push(cancel);
+    }
+    if (__WEB__ && opts.length > 10) {
+      const hit = (o: string) => o.toLowerCase().indexOf(filter.toLowerCase()) >= 0;
+      actions = actions.filter((_, i) => i >= opts.length || hit(opts[i]));
+      body = <>{body}<TextField label={t('ui.filter')} value={filter} onInput={setFilter} /></>;
     }
   } else if (ev.kind === 'input') {
     body = (
@@ -103,7 +110,9 @@ export function UiHost() {
               <div class="ui-line">{p.line}</div>
               <div class="ui-bar"><i style={`width:${Math.max(0, Math.min(100, p.percent))}%`} /></div>
               <span>{p.percent}%</span>
-              {n === 0 && <span class="ui-hint">{t('ui.cancel_hint')}</span>}
+              {__WEB__
+                ? <Button label={t('common.cancel')} onPress={() => void dispatcher.cancelProgress(p.id)} />
+                : n === 0 && <span class="ui-hint">{t('ui.cancel_hint')}</span>}
             </div>
           ))}
         </div>

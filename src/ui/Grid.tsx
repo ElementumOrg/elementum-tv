@@ -1,6 +1,7 @@
 import { FocusContext, useFocusable } from '@noriginmedia/norigin-spatial-navigation';
 import { useClaimFocus } from '../nav/focus';
 import { Poster, useList, type PosterItem } from './Poster';
+import { WebList } from '../web/WebList';
 
 const COL = 264; // poster width 240 + 24 margin, keep in sync with ui.css
 const ROW = 400; // poster height 360 + 40 margin
@@ -16,6 +17,7 @@ interface GridProps<T extends PosterItem> {
 
 /** Vertical poster grid; the focused row stays second from the top and only 5 rows are in the DOM. */
 export function Grid<T extends PosterItem>({ focusKey, items, columns = 6, onSelect, onEndReached }: GridProps<T>) {
+  if (__WEB__) return <WebList cls="grid" items={items} onSelect={onSelect} onEndReached={onEndReached} />;
   const { ref, focusKey: key, focusSelf } = useFocusable({ focusKey });
   useClaimFocus(key, focusSelf);
   const { index, onItemFocus, onItemSelect } = useList(items, onSelect, onEndReached, columns * 2);

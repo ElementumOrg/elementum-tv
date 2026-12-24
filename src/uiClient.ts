@@ -3,7 +3,7 @@
 import { ApiError, errorText, get, post } from './api/client';
 import type { components } from './api/schema';
 import { apiLang, t } from './i18n';
-import { load, save } from './settings';
+import { load, save, TAB_ID } from './settings';
 
 export type UIEvent = components['schemas']['UIEvent'];
 export type Batch = components['schemas']['UIEventBatch'];
@@ -17,6 +17,7 @@ const MAX_TOASTS = 20;
 
 /** Stable per install; the server accepts [A-Za-z0-9_-]{1,64}. */
 export function clientId(): string {
+  if (__WEB__) return TAB_ID;
   let id = load('client_id');
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
     id = 'tv-';

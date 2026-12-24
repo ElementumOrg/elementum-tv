@@ -5,6 +5,7 @@ import { onClickNotEnter } from '../nav/keys';
 import { createLongPress } from '../nav/longpress';
 import { Badges } from './Badges';
 import { openItemMenu } from './ItemMenu';
+import { MoreButton } from './ListItem';
 import { useItemState, type ItemState, type Ref } from './item-state';
 
 /** The fields a poster needs; API `MediaItem` already has this shape. */
@@ -18,6 +19,10 @@ export interface PosterItem extends ItemState {
   poster?: string | null;
   /** Second line; when set, the title and caption stay visible over the bottom of the image (cast, seasons). */
   caption?: string;
+  /** Shown by the browser's list view. */
+  year?: number | null;
+  overview?: string;
+  rating?: number;
 }
 
 interface PosterProps {
@@ -56,11 +61,31 @@ export const Poster = memo(function Poster({ item, focusKey, index, left, top, o
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     setLoaded(false);
-    if (!item.poster) return setSrc(null);
+    if (__WEB__ || !item.poster) return setSrc(null);
     const timer = setTimeout(() => setSrc(item.poster!), IMAGE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [item.poster]);
 
+  if (__WEB__) {
+    const facts = [item.year, item.rating ? '★ ' + item.rating.toFixed(1) : ''].filter(Boolean).join(' · ');
+    return (
+      <div class={'poster' + (state.watched === true ? ' watched' : '') + (item.caption ? ' captioned' : '')}
+        onContextMenu={(e) => target && (e.preventDefault(), openItemMenu(target, state))}>
+        <div class="poster-image">
+          <span class="poster-title">{item.title}{item.caption && <small>{item.caption}</small>}</span>
+          <Badges state={state} total={item.ref && item.ref.total} />
+          {item.poster && <img src={item.poster} alt="" loading="lazy" class={loaded ? 'loaded' : ''} onLoad={() => setLoaded(true)} />}
+        </div>
+        <div class="poster-text">
+          <b>{item.title}</b>
+          {facts && <small>{facts}</small>}
+          {item.overview && <p>{item.overview}</p>}
+        </div>
+        <button type="button" class="hit" title={item.title} aria-label={item.title} onClick={() => onSelect(index)} />
+        {target && <MoreButton onPress={() => openItemMenu(target, state)} />}
+      </div>
+    );
+  }
   return (
     <div
       ref={ref}

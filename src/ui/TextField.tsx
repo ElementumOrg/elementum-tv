@@ -23,6 +23,15 @@ interface TextFieldProps {
 export function TextField({ label, value, onInput, type = 'text', focusKey, onSubmit }: TextFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const { ref, focused, focusSelf } = useFocusable({ focusKey, onEnterPress: () => input.current!.focus() });
+  if (__WEB__) {
+    return (
+      <label class="field">
+        <span>{label}</span>
+        <input ref={input} type={type} value={value} autocomplete={type === 'password' ? 'new-password' : 'off'}
+          onKeyDown={(e) => e.key === 'Enter' && onSubmit && onSubmit(e.currentTarget.value)} onInput={(e) => onInput(e.currentTarget.value)} />
+      </label>
+    );
+  }
   const onKeyDown = (e: KeyboardEvent) => {
     e.stopPropagation();
     if (LEAVE_KEYS.indexOf(e.keyCode) >= 0) {

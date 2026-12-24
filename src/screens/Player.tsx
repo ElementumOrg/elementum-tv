@@ -41,6 +41,7 @@ const ICONS: { [k: string]: string } = {
   play: 'M8 5v14l11-7z',
   pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
   audio: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z',
+  fullscreen: 'M5 5h5v2H7v3H5zM14 5h5v5h-2V7h-3zM5 14h2v3h3v2H5zM17 14h2v5h-5v-2h3z',
   subs: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 10h4v2H6v-2zm8 6H6v-2h8v2zm4 0h-2v-2h2v2zm0-4h-6v-2h6v2z',
 };
 const Icon = ({ k }: { k: string }) => (
@@ -57,11 +58,11 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
   const [seekTo, setSeekTo] = useState<number | null>(null);
   const [menu, setMenu] = useState<Menu>(null);
   const [panelCol, setPanelCol] = useState<0 | 1>(0);
-  const [focus, setFocus] = useState(PLAY); // 0..4 buttons, -1 = progress bar
+  const [focus, setFocus] = useState(__WEB__ ? -1 : PLAY); // 0..4 buttons, -1 = progress bar (a browser's arrows always seek)
   const [tracks, setTracks] = useState<{ audio: Track[]; text: Track[] }>({ audio: [], text: [] });
   const [warn, setWarn] = useState(false);
   const [toast, setToast] = useState('');
-  const api = useRef<{ exit(): void; setTrack(kind: 'audio' | 'text', i: number): void; cycle(kind: 'audio' | 'text'): void; show(): void; press(i: number): void; menu: Menu; osd: boolean; focus: number }>({ exit() {}, setTrack() {}, cycle() {}, show() {}, press() {}, menu: null, osd: true, focus: PLAY });
+  const api = useRef<{ exit(): void; setTrack(kind: 'audio' | 'text', i: number): void; cycle(kind: 'audio' | 'text'): void; show(): void; press(i: number): void; seek(s: number): void; menu: Menu; osd: boolean; focus: number }>({ exit() {}, setTrack() {}, cycle() {}, show() {}, press() {}, seek() {}, menu: null, osd: true, focus: PLAY });
   api.current.menu = menu;
   api.current.osd = osd;
   api.current.focus = focus;
@@ -164,6 +165,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
       else openPanel(b === 'audio' ? 0 : 1);
     };
     api.current.press = press;
+    api.current.seek = (s) => (player.seek(s), setPos({ p: s, d: player.duration() }), show());
     const off = onKey((a) => {
       if (gone) return true;
       if (api.current.menu === 'error') return false; // the dialog handles its own keys (Back closes it)
@@ -242,8 +244,14 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
   };
   const shown = seekTo !== null ? seekTo : pos.p;
   const pct = pos.d ? Math.min(100, (shown / pos.d) * 100) : 0;
+  const Press = __WEB__ ? 'button' : 'div';
+  const fullscreen = () => void (document.fullscreenElement ? document.exitFullscreen() : host.current!.requestFullscreen()).catch(() => {});
   return (
-    <div class="player" ref={host} onClick={onClickNotEnter(() => { if (!api.current.osd && !api.current.menu) (setFocus(PLAY), api.current.show()); })}>
+    <div class="player" ref={host} onMouseMove={() => { if (__WEB__ && !api.current.menu) api.current.show(); }}
+      onDblClick={() => __WEB__ && fullscreen()} onClick={onClickNotEnter(() => {
+        if (__WEB__ && api.current.menu === 'tracks') closeMenu();
+        else if (!api.current.osd && !api.current.menu) (__WEB__ || setFocus(PLAY), api.current.show());
+      })}>
       {osd && (
         <div class="player-osd">
           <div class="player-top" />
@@ -260,7 +268,10 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
               </div>
             </div>
             {buffering < 100 && <div class="player-state">{t('player.buffering', { n: Math.round(buffering) })}</div>}
-            <div class={'player-bar' + (focus < 0 ? ' player-bar-focus' : '')}>
+            <div class={'player-bar' + (focus < 0 ? ' player-bar-focus' : '')} onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              if (pos.d && !api.current.menu) (e.stopPropagation(), api.current.seek(((e.clientX - r.left) / r.width) * pos.d));
+            }}>
               <div class="player-bar-fill" style={`width:${pct}%`} />
               <div class="player-bar-knob" style={`left:${pct}%`} />
             </div>
@@ -272,14 +283,20 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
               {BTNS.map((b, i) => {
                 const label = b === 'play' ? t(playing ? 'player.pause' : 'player.play') : b === 'audio' ? t('player.audio') : b === 'subs' ? t('player.subtitles') : t('player.' + b);
                 return (
-                  <div key={b} class={'player-btn' + (b === 'play' ? ' player-btn-main' : '') + (focus === i ? ' player-btn-on' : '')} onClick={onClickNotEnter(() => { if (!api.current.menu) (setFocus(i), api.current.show(), api.current.press(i)); })}>
+                  <Press key={b} type={__WEB__ ? 'button' : undefined} class={'player-btn' + (b === 'play' ? ' player-btn-main' : '') + (focus === i ? ' player-btn-on' : '')} onClick={onClickNotEnter(() => { if (!api.current.menu) (__WEB__ || setFocus(i), api.current.show(), api.current.press(i)); })}>
                     <div class="player-btn-ico"><Icon k={b === 'play' && playing ? 'pause' : b} /></div>
                     <div class="player-btn-label">{label}</div>
-                  </div>
+                  </Press>
                 );
               })}
+              {__WEB__ && (
+                <button type="button" class="player-btn" onClick={fullscreen}>
+                  <div class="player-btn-ico"><Icon k="fullscreen" /></div>
+                  <div class="player-btn-label">{t('player.fullscreen')}</div>
+                </button>
+              )}
             </div>
-            <div class="player-hints">{t('player.hints')}</div>
+            {!__WEB__ && <div class="player-hints">{t('player.hints')}</div>}
             {warn && <div class="player-warn">{t('player.progress_warn')}</div>}
           </div>
         </div>

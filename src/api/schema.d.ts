@@ -331,6 +331,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tracker/{media}/watchlist/{tmdb_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a movie or show to the linked tracker's watchlist */
+        post: operations["addToWatchlist"];
+        /** Remove a movie or show from the linked tracker's watchlist */
+        delete: operations["removeFromWatchlist"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tracker/{media}/collection/{tmdb_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a movie or show to the linked tracker's collection */
+        post: operations["addToCollection"];
+        /** Remove a movie or show from the linked tracker's collection */
+        delete: operations["removeFromCollection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tracker/shows/progress": {
         parameters: {
             query?: never;
@@ -481,6 +517,77 @@ export interface paths {
         /** Active torrents (the same ones Kodi's torrent list shows) */
         get: operations["listTorrents"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torrents/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause all torrents */
+        post: operations["pauseAllTorrents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torrents/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume all torrents, except those paused one by one */
+        post: operations["resumeAllTorrents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torrents/{info_hash}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Files of a torrent, by path */
+        get: operations["listTorrentFiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torrents/{info_hash}/files/{index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Download a file or not
+         * @description libtorrent applies it a moment later; until then the list may still show the previous state.
+         */
+        put: operations["setTorrentFile"];
         post?: never;
         delete?: never;
         options?: never;
@@ -695,6 +802,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Elementum's settings, by category, with their current values
+         * @description The add-on's settings.xml, with labels in `lang`. Passwords and keys are never sent: `secret` settings only say
+         *     `has_value`. Browsers may call `/settings` only for Elementum's own Web UI and the TV apps, not for other web sites.
+         */
+        get: operations["getSettings"];
+        /**
+         * Change settings
+         * @description Saves them where Elementum reads its settings (`source`), all or none, and reloads Elementum once.
+         */
+        put: operations["saveSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a settings button
+         * @description `action` is the one of an `action` setting. The call returns when the action is over, so keep polling
+         *     `/ui/events`: its questions go to `client_id` only.
+         */
+        post: operations["runSettingAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ui/events": {
         parameters: {
             query?: never;
@@ -762,6 +915,50 @@ export interface paths {
          *     Expired, tampered or stopped-session links get 403.
          */
         get: operations["getStream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/play/movies/{tmdb_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Play a movie (Jellyfin .strm URL)
+         * @description For the play URLs in Jellyfin's `.strm` files. Picks the first search result like Kodi's automatic choice,
+         *     buffers it and answers 302 to the signed `getStream` link; a second request for the same movie while its
+         *     session lives reuses the session. The wait ends at the buffer timeout setting.
+         *     Authorized only by `token = hex(HMAC-SHA256(key, path))` of the exact path, with a key kept in the
+         *     database, not by Basic auth. A missing or wrong token gets 403. HEAD answers like GET.
+         */
+        get: operations["playMovie"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/play/shows/{tmdb_id}/seasons/{season}/episodes/{episode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Play an episode (Jellyfin .strm URL)
+         * @description Same behaviour as `playMovie`; `tmdb_id` is the show's.
+         */
+        get: operations["playEpisode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1447,6 +1644,74 @@ export interface components {
          * @enum {string}
          */
         ProviderContains: "all" | "movies" | "shows";
+        Settings: {
+            /**
+             * @description Where they are saved.
+             * @enum {string}
+             */
+            source: "kodi" | "file";
+            categories: components["schemas"]["SettingsCategory"][];
+        };
+        SettingsCategory: {
+            label: string;
+            settings: components["schemas"]["Setting"][];
+        };
+        Setting: {
+            /** @description Missing for separators. */
+            id?: string;
+            /** @description Kodi's: bool, enum, select, number, slider, text, folder, action, sep, lsep. */
+            type: string;
+            label: string;
+            /** @description Kodi's text form: true, false, a number, the option's index (`enum`) or the option (`select`). */
+            value: string;
+            default?: string;
+            /** @description Of an `enum` or a `select`. */
+            options?: string[];
+            /** @description Kodi's `option`, e.g. `percent`. */
+            option?: string;
+            /**
+             * @description Of a `slider`: minimum, step, maximum.
+             * @example 0,1,100
+             */
+            range?: string;
+            /** @description Of an `action`: what to send to `/settings/action`. */
+            action?: string;
+            /** @description Condition: terms `[!]eq|gt|lt(id,value)`, joined by `+` (and) or `|` (or). */
+            visible?: string;
+            /** @description Condition, like `visible`; `false` makes a text a note. */
+            enable?: string;
+            subsetting?: boolean;
+            secret?: boolean;
+            /** @description A secret is set. */
+            has_value?: boolean;
+        };
+        SettingsChange: {
+            /** @description Changed values by setting id, in the form of `Setting.value`. */
+            values: {
+                [key: string]: string;
+            };
+        };
+        SettingAction: {
+            client_id: string;
+            /** @example /cmd/clear_page_cache */
+            action: string;
+        };
+        TorrentFiles: {
+            /** @description False with memory storage, which downloads only what is played. */
+            switchable: boolean;
+            files: components["schemas"]["TorrentFile"][];
+        };
+        TorrentFile: {
+            index: number;
+            /** @example Sintel/Sintel.mp4 */
+            path: string;
+            /** Format: int64 */
+            size_bytes: number;
+            download: boolean;
+        };
+        TorrentFileChange: {
+            download: boolean;
+        };
         Torrent: {
             /**
              * @description Lower-case.
@@ -1466,8 +1731,35 @@ export interface components {
             download_rate: number;
             /** @description Bytes per second. */
             upload_rate: number;
+            /** @description Connected. */
             seeds: number;
+            /** @description Connected. */
             peers: number;
+            /** @description Known. */
+            seeds_total: number;
+            /** @description Known. */
+            peers_total: number;
+            /**
+             * Format: int64
+             * @description Over all sessions.
+             */
+            downloaded_bytes: number;
+            /**
+             * Format: int64
+             * @description Over all sessions.
+             */
+            uploaded_bytes: number;
+            /**
+             * Format: double
+             * @description Uploaded to downloaded.
+             */
+            ratio: number;
+            /**
+             * Format: double
+             * @description Time finished to time downloading.
+             */
+            time_ratio: number;
+            seeding_time_s: number;
             state: components["schemas"]["TorrentState"];
             /** @description True when the torrent is paused, also by Kodi's session-wide pause (then `state` is `paused` too). Resuming a torrent lifts that session pause. */
             paused: boolean;
@@ -1537,6 +1829,31 @@ export interface components {
                  *       "error": {
                  *         "code": "bad_request",
                  *         "message": "genre is required for by_genre"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description The session is ready; redirects to its signed `getStream` link */
+        PlayRedirect: {
+            headers: {
+                Location?: string;
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
+        /** @description The torrent could not be played, or the wait ended before it was ready (`playback_failed`) */
+        PlaybackFailed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": {
+                 *         "code": "playback_failed",
+                 *         "message": "the torrent could not be played"
                  *       }
                  *     }
                  */
@@ -1679,6 +1996,8 @@ export interface components {
         TmdbIdParam: number;
         SeasonParam: number;
         EpisodeParam: number;
+        /** @description Signature of the play path, as written into the `.strm` file. */
+        PlayTokenParam: string;
         SessionIdParam: string;
         /** @description 40 hex characters, case-insensitive. */
         InfoHashParam: string;
@@ -2255,6 +2574,106 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    addToWatchlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+                tmdb_id: components["parameters"]["TmdbIdParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["TrackerUnavailable"];
+            default: components["responses"]["Error"];
+        };
+    };
+    removeFromWatchlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+                tmdb_id: components["parameters"]["TmdbIdParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["TrackerUnavailable"];
+            default: components["responses"]["Error"];
+        };
+    };
+    addToCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+                tmdb_id: components["parameters"]["TmdbIdParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["TrackerUnavailable"];
+            default: components["responses"]["Error"];
+        };
+    };
+    removeFromCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+                tmdb_id: components["parameters"]["TmdbIdParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["TrackerUnavailable"];
+            default: components["responses"]["Error"];
+        };
+    };
     listTrackerProgress: {
         parameters: {
             query?: {
@@ -2514,6 +2933,103 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    pauseAllTorrents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    resumeAllTorrents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listTorrentFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 40 hex characters, case-insensitive. */
+                info_hash: components["parameters"]["InfoHashParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorrentFiles"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    setTorrentFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 40 hex characters, case-insensitive. */
+                info_hash: components["parameters"]["InfoHashParam"];
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TorrentFileChange"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
     pauseTorrent: {
         parameters: {
             query?: never;
@@ -2694,7 +3210,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            /** @description GitHub is not connected (`tracker_not_authorized`) */
+            /** @description GitHub is not connected, or its sign-in has expired (`tracker_not_authorized`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2833,6 +3349,95 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getSettings: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    saveSettings: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsChange"];
+            };
+        };
+        responses: {
+            /** @description The settings after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    runSettingAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingAction"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
     getUiEvents: {
         parameters: {
             query: {
@@ -2968,6 +3573,52 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
+        };
+    };
+    playMovie: {
+        parameters: {
+            query: {
+                /** @description Signature of the play path, as written into the `.strm` file. */
+                token: components["parameters"]["PlayTokenParam"];
+            };
+            header?: never;
+            path: {
+                tmdb_id: components["parameters"]["TmdbIdParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: components["responses"]["PlayRedirect"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            502: components["responses"]["ProvidersUnavailable"];
+            503: components["responses"]["PlaybackFailed"];
+            default: components["responses"]["Error"];
+        };
+    };
+    playEpisode: {
+        parameters: {
+            query: {
+                /** @description Signature of the play path, as written into the `.strm` file. */
+                token: components["parameters"]["PlayTokenParam"];
+            };
+            header?: never;
+            path: {
+                tmdb_id: components["parameters"]["TmdbIdParam"];
+                season: components["parameters"]["SeasonParam"];
+                episode: components["parameters"]["EpisodeParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: components["responses"]["PlayRedirect"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            502: components["responses"]["ProvidersUnavailable"];
+            503: components["responses"]["PlaybackFailed"];
             default: components["responses"]["Error"];
         };
     };

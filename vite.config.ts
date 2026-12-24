@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import pkg from './package.json' with { type: 'json' };
 
@@ -14,13 +14,40 @@ const classicScript: Plugin = {
   },
 };
 
-export default defineConfig({
-  base: './',
-  plugins: [preact(), classicScript],
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  build: {
-    target: 'chrome53',
-    modulePreload: false,
-    rolldownOptions: { output: { format: 'iife' } },
+// The browser page fits the window and has no TV scripts.
+const webPage: Plugin = {
+  name: 'web-page',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) => {
+      const out = html
+        .replace('/src/main.tsx', '/src/web/main.ts')
+        .replace('width=1920, height=1080', 'width=device-width, initial-scale=1')
+        .replace(/<script>[\s\S]*?<\/script>\s*/, '')
+        .replace('</title>', '</title>\n    <link rel="icon" href="/web/favicon.ico" />');
+      if (/WEBAPIS|1920/.test(out)) throw new Error('web-page: TV parts left in index.html');
+      return out;
+    },
   },
+};
+
+// `--mode web`: the same app as the Web UI that Elementum serves at /web/ (only index.html and static/).
+export default defineConfig(({ mode }) => {
+  const web = mode === 'web';
+  return {
+    base: web ? '/web/' : './',
+    publicDir: web ? false : 'public',
+    plugins: [preact(), classicScript, ...(web ? [webPage] : [])],
+    resolve: web ? { alias: { '@noriginmedia/norigin-spatial-navigation': '/src/web/no-spatial.ts' } } : undefined,
+    define: { __APP_VERSION__: JSON.stringify(pkg.version), __WEB__: JSON.stringify(web) },
+    build: {
+      target: web ? 'baseline-widely-available' : 'chrome53',
+      outDir: web ? 'dist-web' : 'dist',
+      assetsDir: web ? 'static' : 'assets',
+      modulePreload: false,
+      rolldownOptions: { output: { format: 'iife' } },
+    },
+    // Everything outside /web/ is Elementum.
+    server: web ? { proxy: { '^/(?!web(/|$))': loadEnv(mode, '.', 'ELEMENTUM_').ELEMENTUM_URL || 'http://127.0.0.1:65220' } } : undefined,
+  };
 });

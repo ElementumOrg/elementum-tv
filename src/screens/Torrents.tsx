@@ -7,17 +7,31 @@ import { Dialog } from '../ui/Dialog';
 import { ErrorView } from '../ui/ErrorView';
 import { showToast } from '../ui/ItemMenu';
 import { ListItem } from '../ui/ListItem';
+import { tick } from '../ui/Paged';
 import { Spinner } from '../ui/Spinner';
+import { AddTorrent, PlayInKodi, route } from '../web/daemon';
+import { Button } from '../ui/Button';
+import { Chooser } from './Browse';
 import { openDetails } from './Details';
-import { applyOverlay, createPoller, neighbour, pruneOverlay, removeActions, stateLabel, statsLine, type Overlay, type Torrent } from './torrents-util';
+import { openFiles } from './TorrentFiles';
+import {
+  applyOverlay, createPoller, facts, neighbour, pruneOverlay, removeActions, SORTS, sortTorrents, stateLabel, statsLine, totalsLine,
+  type Overlay, type Sort, type Torrent,
+} from './torrents-util';
 
 const rowKey = (hash: string) => 'torrent-' + hash;
+let chosenSort: Sort = 'added'; // for the session
 
 export function Torrents() {
   const [list, setList] = useState<Torrent[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [overlay, setOverlay] = useState<Overlay>({});
-  const [sel, setSel] = useState<{ hash: string; remove: boolean } | null>(null);
+  const [sel, setSel] = useState<string | null>(null); // the torrent whose dialog is open
+  const [removing, setRemoving] = useState<string[] | null>(null); // the torrents the remove dialog asks about
+  const [picked, setPicked] = useState<string[] | null>(null); // null: a press opens the dialog instead of picking
+  const [sort, setSort] = useState(chosenSort);
+  const [adding, setAdding] = useState(false);
+  const [inKodi, setInKodi] = useState<string | null>(null);
   const top = useOnTop();
   const poller = useRef(createPoller(() =>
     get('/torrents', { quiet: true }).then(
@@ -32,12 +46,14 @@ export function Torrents() {
     return () => ((live.current = false), poller.stop());
   }, [top]);
 
-  const shown = list && applyOverlay(list, overlay).sort((a, b) => b.added_at - a.added_at || (a.name < b.name ? -1 : 1));
-  const cur = sel && shown && shown.filter((x) => x.info_hash === sel.hash)[0];
+  const shown = list && sortTorrents(applyOverlay(list, overlay), sort);
+  const byHash = (hashes: string[]) => (shown || []).filter((x) => hashes.indexOf(x.info_hash) >= 0);
+  const cur = sel && byHash([sel])[0];
   const close = () => setSel(null);
   // A removed row takes the focus with it: land on its neighbour (next, else previous), or on the sidebar when none is left.
-  const box = useFocusable({ focusKey: 'torrents-list' });
   const hashes = shown ? shown.map((x) => x.info_hash) : null;
+  // The list first, not the toolbar above it.
+  const box = useFocusable({ focusKey: 'torrents-list', preferredChildFocusKey: hashes && hashes.length ? rowKey(hashes[0]) : undefined });
   const before = useRef<string[] | null>(hashes);
   useEffect(() => {
     const was = before.current;
@@ -70,22 +86,47 @@ export function Torrents() {
     if (live.current) poller.start();
   };
   const path = (x: Torrent) => ({ info_hash: x.info_hash });
-  const toggle = (x: Torrent) =>
-    x.paused
+  const setPaused = (x: Torrent, paused: boolean) =>
+    !paused
       ? act(x, { paused: false, state: x.progress >= 1 ? 'seeding' : 'downloading' }, () => post('/torrents/{info_hash}/resume', { path: path(x) }))
       : act(x, { paused: true, state: 'paused' }, () => post('/torrents/{info_hash}/pause', { path: path(x) }));
   const remove = (x: Torrent, deleteFiles: boolean) =>
     act(x, null, () => del('/torrents/{info_hash}', { path: path(x), query: { delete_files: deleteFiles } }));
+  const all = (paused: boolean) =>
+    void post(paused ? '/torrents/pause' : '/torrents/resume').then(() => live.current && poller.start(), () => showToast(t('torrents.failed')));
+  const pick = (h: string) => setPicked((p) => p && (p.indexOf(h) < 0 ? p.concat(h) : p.filter((x) => x !== h)));
+  // The torrents still there: one may be gone since it was picked.
+  const chosen = picked ? byHash(picked) : [];
+  const forChosen = (f: (x: Torrent) => unknown) => (chosen.forEach(f), setPicked(null));
 
   if (!list) return error ? <ErrorView message={errorText(error)} onRetry={() => poller.start()} /> : <Spinner />;
   return (
     <FocusContext.Provider value={box.focusKey}>
     <div ref={box.ref} class="screen torrents">
       <h1>{t('nav.torrents')}</h1>
+      <p class="note">{totalsLine(shown!)}</p>
+      {picked ? (
+        <div class="toolbar sticky">
+          <Button scroll label={t('torrents.selected', { n: chosen.length })} onPress={() => setPicked(chosen.length < shown!.length ? hashes! : [])} />
+          <Button scroll label={t('torrents.resume')} onPress={() => forChosen((x) => setPaused(x, false))} />
+          <Button scroll label={t('torrents.pause')} onPress={() => forChosen((x) => setPaused(x, true))} />
+          <Button scroll label={t('torrents.remove')} onPress={() => chosen.length && setRemoving(chosen.map((x) => x.info_hash))} />
+          <Button scroll label={t('common.cancel')} onPress={() => setPicked(null)} />
+        </div>
+      ) : (
+        <div class="toolbar sticky">
+          {__WEB__ && <Button label={t('torrents.add')} onPress={() => setAdding(true)} />}
+          <Button scroll label={t('torrents.resume_all')} onPress={() => all(false)} />
+          <Button scroll label={t('torrents.pause_all')} onPress={() => all(true)} />
+          <Button scroll label={t('torrents.select')} onPress={() => setPicked([])} />
+          <Chooser label={t('torrents.sort')} title={t('torrents.sort')}
+            choices={SORTS.map((s) => ({ label: tick(t('torrents.sort.' + s), s === sort), action: () => setSort((chosenSort = s)) }))} />
+        </div>
+      )}
       {shown!.length === 0 && <p class="empty">{t('torrents.empty')}</p>}
       {shown!.map((x) => (
-        <ListItem key={x.info_hash} focusKey={rowKey(x.info_hash)} cls="torrent" onPress={() => setSel({ hash: x.info_hash, remove: false })}>
-          <div class="torrent-name">{x.name}</div>
+        <ListItem key={x.info_hash} focusKey={rowKey(x.info_hash)} cls="torrent" onPress={() => (picked ? pick(x.info_hash) : setSel(x.info_hash))}>
+          <div class="torrent-name">{(picked ? (picked.indexOf(x.info_hash) < 0 ? '☐ ' : '☑ ') : '') + x.name}</div>
           <div class="torrent-state">
             {x.has_player && <span class="torrent-playing">{t('torrents.playing')}</span>}
             {stateLabel(x)}
@@ -96,18 +137,26 @@ export function Torrents() {
       ))}
       <div class="screen-end" />
     </div>
-      {cur && !sel!.remove && (
+      {cur && (
         <Dialog title={cur.name} onClose={close} actions={[
-          { label: t(cur.paused ? 'torrents.resume' : 'torrents.pause'), onPress: () => (close(), void toggle(cur)) },
-          { label: t('torrents.remove'), onPress: () => setSel({ hash: cur.info_hash, remove: true }) },
+          { label: t(cur.paused ? 'torrents.resume' : 'torrents.pause'), onPress: () => (close(), void setPaused(cur, !cur.paused)) },
+          ...(__WEB__ ? [{ label: t('torrents.play_kodi'), onPress: () => (close(), setInKodi(cur.info_hash)) }] : []),
+          { label: t('torrents.files'), onPress: () => (close(), openFiles(cur.info_hash, cur.name)) },
+          { label: t('torrents.remove'), onPress: () => (close(), setRemoving([cur.info_hash])) },
           ...(cur.tmdb_id ? [{ label: t('torrents.open_details'), onPress: () => (close(), openDetails({ type: cur.media_type === 'episode' ? 'show' : 'movie', tmdb_id: cur.tmdb_id!, title: cur.name })) }] : []),
           { label: t('common.cancel'), onPress: close },
-        ]} />
+        ]}>
+          <table class="facts"><tbody>{facts(cur).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table>
+        </Dialog>
       )}
-      {cur && sel!.remove && (
-        <Dialog title={t('torrents.remove_title')} onClose={close}
-          actions={removeActions((files) => (close(), void remove(cur, files)), close)} />
+      {removing && (
+        <Dialog title={t(removing.length > 1 ? 'torrents.remove_selected' : 'torrents.remove_title', { n: removing.length })} onClose={() => setRemoving(null)}
+          actions={removeActions((files) => (byHash(removing).forEach((x) => void remove(x, files)), setRemoving(null), setPicked(null)), () => setRemoving(null))}>
+          <p class="ui-msg">{byHash(removing).slice(0, 5).map((x) => x.name).join('\n') + (removing.length > 5 ? '\n…' : '')}</p>
+        </Dialog>
       )}
+      {__WEB__ && adding && <AddTorrent onClose={() => setAdding(false)} />}
+      {__WEB__ && inKodi && <PlayInKodi onClose={() => setInKodi(null)} play={(kodi) => route(`/playuri?resume=${inKodi}&kodi=${kodi}`)} />}
     </FocusContext.Provider>
   );
 }

@@ -1309,3 +1309,37 @@
   font-size: 26px;
   opacity: 0.75;
 }
+
+/* Elementum settings, torrent files */
+.note {
+  margin: 0 48px 24px 24px;
+  opacity: 0.75;
+}
+
+.setting.off {
+  opacity: 0.45;
+}
+
+.setting.sub .setting-label {
+  padding-left: 40px;
+}
+
+.setting-label.file {
+  word-break: break-all;
+}
+
+.setting-value {
+  flex: none;
+}
+
+/* A torrent's dialog */
+.facts {
+  margin: 0 auto 32px auto;
+  text-align: left;
+}
+
+.facts th {
+  padding: 4px 40px 4px 0;
+  font-weight: normal;
+  opacity: 0.7;
+}

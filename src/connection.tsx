@@ -46,7 +46,8 @@ export function openSetup(): Promise<void> {
 }
 
 hooks.waitForServer = () => waiter.wait();
-hooks.unauthorized = () => void openSetup();
+// In a browser the login is the browser's own.
+if (!__WEB__) hooks.unauthorized = () => void openSetup();
 
 /** Global (outside the stack): "Waiting for Elementum…" while the server is down; hidden while Setup is open. */
 export function WaitingDialog() {
@@ -62,9 +63,9 @@ export function WaitingDialog() {
   const s = loadServer();
   return (
     <Dialog
-      title={t('waiting.title', { server: `${s.ip}:${s.port}` })}
-      onClose={() => setConfirmExit(true)}
-      actions={[
+      title={t('waiting.title', { server: __WEB__ ? location.host : `${s.ip}:${s.port}` })}
+      onClose={() => !__WEB__ && setConfirmExit(true)}
+      actions={__WEB__ ? [] : [
         { label: t('waiting.change_server'), onPress: () => void openSetup() },
         { label: t('waiting.exit'), onPress: exitApp },
       ]}

@@ -126,8 +126,9 @@ test('menu entries follow the state', () => {
   expect(menuOps({ kind: 'movie', tmdb_id: 1 }, {}, false)).toEqual(['library_add']); // no tracker: no watched
   expect(menuOps({ kind: 'episode', tmdb_id: 1, season: 1, episode: 1 }, {}, false)).toEqual([]);
   const m = { kind: 'movie' as const, tmdb_id: 1 };
-  expect(menuOps(m, {})).toEqual(['library_add', 'watched']);
-  expect(menuOps(m, { in_library: true, watched: true })).toEqual(['library_remove', 'unwatched']);
+  expect(menuOps(m, { in_watchlist: false, in_collection: false })).toEqual(['library_add', 'watchlist_add', 'collection_add', 'watched']);
+  expect(menuOps(m, { in_library: true, in_watchlist: true, in_collection: true, watched: true })).toEqual(['library_remove', 'watchlist_remove', 'collection_remove', 'unwatched']);
+  expect(menuOps(m, {})).toEqual(['library_add', 'watchlist_add', 'watchlist_remove', 'collection_add', 'collection_remove', 'watched']); // not synced: unknown
   expect(menuOps({ kind: 'episode', tmdb_id: 1, season: 1, episode: 1 }, { watched: true })).toEqual(['unwatched']);
   expect(menuOps({ kind: 'season', tmdb_id: 1, season: 1 }, { in_library: true })).toEqual(['watched']);
 });

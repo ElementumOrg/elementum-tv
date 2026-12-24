@@ -1,6 +1,6 @@
 // Thin typed client for Elementum's /api. XHR, not fetch: Chrome 56 has no AbortController.
 import type { paths } from './schema';
-import { loadServer, type Server } from '../settings';
+import { loadServer, TAB_ID, type Server } from '../settings';
 import { t } from '../i18n';
 
 export type ErrorKind = 'network' | 'unauthorized' | 'api';
@@ -67,7 +67,8 @@ export const del = <P extends PathsWith<'delete'>>(path: P, opts: Options<Op<P, 
   request<Ok<Op<P, 'delete'>>>('DELETE', path, opts);
 
 export function baseUrl(s: Server) {
-  return `http://${s.ip}:${s.port}/api`;
+  // The Web UI's copy of /api on its own server, where the browser's login applies.
+  return __WEB__ ? location.origin + '/webui' : `http://${s.ip}:${s.port}/api`;
 }
 
 function buildUrl(s: Server, path: string, params: unknown, query: unknown) {
@@ -126,6 +127,7 @@ function send<T>(xhr: XMLHttpRequest, method: string, path: string, url: string,
     xhr.open(method, url);
     xhr.timeout = opts.timeout || (method === 'GET' && isList(path) ? LIST_TIMEOUT : DEFAULT_TIMEOUT);
     xhr.setRequestHeader('Accept', 'application/json');
+    if (__WEB__) xhr.setRequestHeader('X-Elementum-UI-Client', TAB_ID);
     if (s.user || s.password) {
       // UTF-8 bytes, as Go compares them; btoa alone only takes Latin-1.
       xhr.setRequestHeader('Authorization', 'Basic ' + btoa(unescape(encodeURIComponent(s.user + ':' + s.password))));

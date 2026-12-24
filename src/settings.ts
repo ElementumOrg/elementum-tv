@@ -1,7 +1,7 @@
 // App settings in localStorage. Every access is guarded: storage can be missing or throw (private mode, quota).
 export const DEFAULT_PORT = '65220';
 
-export type SettingKey = 'ip' | 'port' | 'user' | 'password' | 'language' | 'recent' | 'client_id';
+export type SettingKey = 'ip' | 'port' | 'user' | 'password' | 'language' | 'recent' | 'client_id' | 'view';
 
 export function load(key: SettingKey): string {
   try {
@@ -10,6 +10,9 @@ export function load(key: SettingKey): string {
     return '';
   }
 }
+
+/** The Web UI's client id: one per tab, so Elementum's dialogs go to the tab whose action asked. */
+export const TAB_ID = 'web-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 /** An empty value removes the key, so it falls back to its default. */
 export function save(key: SettingKey, value: string) {

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { ApiError, errorText, type Request } from '../api/client';
 import type { components } from '../api/schema';
 import { t } from '../i18n';
+import { load, save } from '../settings';
 import { trackerName } from '../tracker';
 import { openDetails } from '../screens/Details';
 import { Button } from './Button';
@@ -15,6 +16,14 @@ import { Spinner } from './Spinner';
 import { usePaged, type FetchPage } from './pager';
 
 export type MediaItem = components['schemas']['MediaItem'];
+
+// shortcut: the list view is for browsers only, the TV grid places its cells by hand; give it a list row when a TV needs one.
+const listView = () => load('view') === 'list';
+
+/** Switches the lists between posters and rows with text; remembered in this browser. */
+function ViewButton({ onChange }: { onChange: () => void }) {
+  return <Button label={t(listView() ? 'view.posters' : 'view.list')} onPress={() => (save('view', listView() ? '' : 'list'), onChange())} />;
+}
 
 /** Page size for every list. */
 export const LIMIT = 20;
@@ -43,6 +52,17 @@ function PagedError({ error, onRetry }: { error: unknown; onRetry: () => void })
 /** A grid screen body. Give it a new `key` when its list changes. */
 export function PagedGrid({ fetchPage, empty, onSelect = openDetails }: { fetchPage: FetchPage<MediaItem>; empty?: string; onSelect?: (item: MediaItem) => void }) {
   const p = usePaged(fetchPage);
+  const [, redraw] = useState(0);
+  if (__WEB__ && p.items.length) {
+    return (
+      <div class={'view-' + (listView() ? 'list' : 'posters')}>
+        <ViewButton onChange={() => redraw((n) => n + 1)} />
+        <Grid items={p.items} onSelect={onSelect} onEndReached={p.more} />
+        {p.error && <PagedError error={p.error} onRetry={p.more} />}
+        {p.loading && <Spinner />}
+      </div>
+    );
+  }
   if (p.items.length) return <Grid items={p.items} onSelect={onSelect} onEndReached={p.more} />;
   if (p.error) return <PagedError error={p.error} onRetry={p.more} />;
   if (p.loading) return <Spinner />;

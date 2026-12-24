@@ -7,6 +7,8 @@ import { LANGUAGES, language, languageChoice, setLanguage, t } from '../i18n';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { LinkTracker } from '../ui/LinkTracker';
+import { KodiRow } from '../web/KodiRow';
+import { openElementumSettings } from './ElementumSettings';
 import { openKeyTest } from './KeyTest';
 import { openSearchSettings } from './SearchSettings';
 
@@ -34,11 +36,12 @@ export function Settings() {
   return (
     <div class="screen settings">
       <h1>{t('nav.settings')}</h1>
-      <div class="settings-row">
+      {!__WEB__ && <div class="settings-row">
         <span>{t('settings.server')}</span>
         <b>{`${s.ip}:${s.port}`}</b>
         <Button label={t('settings.change_server')} onPress={() => void openSetup().then(() => setReload((n) => n + 1))} />
-      </div>
+      </div>}
+      {__WEB__ && <KodiRow />}
       <div class="settings-row">
         <span>{t('settings.language')}</span>
         <b>{LANGUAGES[language()] + (choice ? '' : ` (${t('settings.language_auto')})`)}</b>
@@ -52,14 +55,19 @@ export function Settings() {
         </div>
       )}
       <div class="settings-row">
+        <span>Elementum</span>
+        <b />
+        <Button label={t('settings.elementum')} onPress={openElementumSettings} />
+      </div>
+      <div class="settings-row">
         <span>{t('providers.builtin')}</span>
         <b />
         <Button label={t('providers.settings')} onPress={openSearchSettings} />
       </div>
-      <div class="settings-row">
+      {!__WEB__ && <div class="settings-row">
         <span>{t('settings.key_test')}</span>
         <Button label={t('settings.key_test')} onPress={openKeyTest} />
-      </div>
+      </div>}
       <h2>{t('settings.about')}</h2>
       <p>{t('settings.app_version', { version: __APP_VERSION__ })}</p>
       <p>{t('settings.elementum_version', { version: version.error ? errorText(version.error) : version.v! })}</p>

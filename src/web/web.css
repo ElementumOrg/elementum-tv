@@ -1,0 +1,602 @@
+/* The Web UI: ui.css (a 1920x1080 TV canvas) made to fit any window. `.web` is on <html> only in the browser build. */
+.web,
+.web body {
+  width: 100%;
+  height: 100%;
+}
+
+.web button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.web :focus-visible {
+  outline: 4px solid #7fb4ff;
+  outline-offset: 2px;
+}
+
+/* TV sizes are made for a sofa: halve them, so every component keeps its proportions. */
+.web #app {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  zoom: 0.55;
+}
+
+.web .layers {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.web .layer,
+.web .content,
+.web .backdrop,
+.web .backdrop-shade,
+.web .backdrop img,
+.web .viewer,
+.web .viewer img,
+.web .player,
+.web .player-video,
+.web .player-osd {
+  width: 100%;
+  height: 100%;
+}
+
+.web .root {
+  height: 100%;
+}
+
+.web .screen {
+  height: 100%;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.web .screen-end {
+  height: 0;
+}
+
+/* Sidebar */
+.web .sidebar {
+  flex: none;
+  box-sizing: border-box;
+  padding-top: 40px;
+  overflow-y: auto;
+}
+
+.web .sidebar-item {
+  width: 288px;
+  background: none;
+}
+
+.web .sidebar-item:hover,
+.web .btn:hover {
+  background: #3a3a46;
+}
+
+.web .sidebar-item.active {
+  background: #2a2a33;
+}
+
+/* Lists */
+.web .grid,
+.web .search-results .grid {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 32px 24px;
+  height: auto;
+  padding: 8px 24px 40px 24px;
+  overflow: visible;
+}
+
+.web .row-viewport {
+  display: flex;
+  gap: 24px;
+  height: auto;
+  padding: 12px 24px 20px 24px;
+  overflow-x: auto;
+}
+
+.web .poster {
+  position: relative;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: none;
+}
+
+.web .row .poster {
+  flex: none;
+  width: 240px;
+  height: auto;
+}
+
+.web .row.wide .poster {
+  width: 480px;
+}
+
+.web .poster-image {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #2a2a33;
+}
+
+.web .row.wide .poster-image {
+  aspect-ratio: 16 / 9;
+}
+
+.web .poster img {
+  object-fit: cover;
+}
+
+.web .poster:hover:not(.focused) {
+  box-shadow: none;
+}
+
+.web .poster:hover .poster-image,
+.web .list-item:hover:not(.focused) {
+  box-shadow: 0 0 0 4px #8a8a94;
+}
+
+.web .list-item:not(:has(.hit)):hover {
+  box-shadow: none;
+}
+
+.web .poster.watched::after {
+  content: none;
+}
+
+.web .poster.watched img.loaded {
+  opacity: 0.5;
+}
+
+.web .poster-text {
+  padding: 10px 4px 0 4px;
+  overflow: hidden;
+}
+
+.web .poster-text b {
+  display: block;
+  overflow: hidden;
+  font-weight: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.web .poster-text small {
+  font-size: 24px;
+  opacity: 0.7;
+}
+
+.web .poster-text p,
+.web .captioned .poster-text,
+.web .wide .poster-text {
+  display: none;
+}
+
+/* The whole item is one button, under its menu button */
+.web .hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.web .more {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 36px;
+  line-height: 60px;
+  text-align: center;
+  background: rgba(16, 16, 22, 0.85);
+}
+
+.web .more:hover {
+  background: #3d8bfd;
+}
+
+.web .list-item .more {
+  top: 12px;
+  right: 12px;
+  left: auto;
+}
+
+.web .list-end {
+  width: 1px;
+  height: 1px;
+}
+
+.web .view-list,
+.web .view-posters {
+  position: relative;
+}
+
+.web .view-list > .btn,
+.web .view-posters > .btn {
+  margin: 0 0 16px 24px;
+}
+
+/* List view: small posters with the text beside */
+.web .view-list .grid {
+  display: block;
+}
+
+.web .view-list .poster {
+  display: flex;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #1e1e26;
+}
+
+.web .view-list .poster-image {
+  flex: none;
+  width: 140px;
+}
+
+.web .view-list .sbadge:not(.count) {
+  width: 28px;
+  height: 28px;
+}
+
+.web .view-list .poster-title {
+  display: none;
+}
+
+.web .view-list .poster-text {
+  padding: 0 88px 0 24px;
+}
+
+.web .view-list .poster-text b {
+  font-size: 32px;
+}
+
+.web .view-list .poster-text p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin: 8px 0 0 0;
+  overflow: hidden;
+  opacity: 0.85;
+}
+
+.web .view-list .more {
+  right: 12px;
+  left: auto;
+}
+
+/* Toolbars and forms */
+.web .toolbar,
+.web .settings-row,
+.web .search-bar {
+  flex-wrap: wrap;
+  gap: 12px 0;
+}
+
+.web .search-bar > .btn {
+  margin-left: 24px;
+}
+
+.web .toolbar.sticky {
+  position: sticky;
+  top: -40px;
+  z-index: 5;
+  margin-left: 0;
+  padding: 12px 24px;
+  background: #101014;
+}
+
+.web .field {
+  box-sizing: border-box;
+  width: auto;
+  max-width: 1000px;
+  cursor: text;
+}
+
+.web .search-bar .field {
+  flex: 1;
+  margin-right: 0;
+}
+
+.web .field input {
+  min-width: 0;
+}
+
+.web .field:focus-within {
+  box-shadow: 0 0 0 4px #7fb4ff;
+}
+
+.web .field input:focus-visible {
+  outline: 0;
+}
+
+.web .settings-row b {
+  overflow-wrap: anywhere;
+}
+
+/* Dialogs: native, so the browser keeps the focus inside */
+.web .dialog {
+  position: fixed;
+  width: max-content;
+  min-width: 0;
+  max-width: min(1200px, 94%);
+  max-height: 90%;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+
+.web .dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.web .dialog-box {
+  min-width: 600px;
+  padding: 40px;
+  box-sizing: border-box;
+}
+
+.web .dialog h2 {
+  overflow-wrap: anywhere;
+}
+
+.web .dialog .field {
+  margin-left: 0;
+}
+
+.web .dialog-actions {
+  margin-top: 24px;
+}
+
+.web .dialog.menu .btn {
+  width: 100%;
+  margin: 8px 0;
+  text-align: center;
+}
+
+.web .ui-text-box {
+  width: auto;
+  overflow: auto;
+}
+
+.web .ui-progress .btn {
+  float: right;
+  margin: 0;
+  padding: 4px 20px;
+}
+
+/* Details */
+.web .details-head,
+.web .person-head {
+  width: auto;
+  max-width: 1500px;
+  min-height: 0;
+  padding-bottom: 32px;
+}
+
+.web .details-overview,
+.web .person-bio {
+  display: block;
+  max-height: none;
+}
+
+.web .season {
+  padding-top: 0;
+}
+
+.web .season h1 {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  width: auto;
+}
+
+.web .episode .info {
+  height: auto;
+  min-height: 200px;
+  padding-right: 80px;
+}
+
+.web .viewer img {
+  cursor: zoom-out;
+}
+
+.web .viewer-prev,
+.web .viewer-next {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  font-size: 64px;
+  text-align: center;
+  background: rgba(16, 16, 22, 0.8);
+}
+
+.web .viewer-next {
+  right: 24px;
+  left: auto;
+}
+
+.web .buffer-panel .buffer-info,
+.web .buffer-panel .progress {
+  width: 100%;
+}
+
+/* Player: over the sidebar too */
+.web .layers:has(.player) {
+  position: static;
+}
+
+.web .layer:has(.player) {
+  z-index: 8;
+}
+
+.web .player-bottom,
+.web .player-info {
+  width: 100%;
+  max-width: none;
+}
+
+.web .player-bar {
+  height: 24px;
+  cursor: pointer;
+}
+
+.web .player-bar-fill {
+  height: 24px;
+}
+
+.web .player-bar-knob {
+  top: -4px;
+}
+
+.web .player-btns {
+  flex-wrap: wrap;
+}
+
+.web .player-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.web .tp {
+  max-width: 100%;
+}
+
+.web .tp-list {
+  overflow-y: auto;
+}
+
+.web .tp-row {
+  cursor: pointer;
+}
+
+.web .toast {
+  position: fixed;
+}
+
+/* Pieces of a torrent */
+.pieces {
+  position: relative;
+  margin: 0 48px;
+}
+
+.pieces canvas {
+  max-width: 100%;
+}
+
+.pieces span {
+  margin-right: 32px;
+}
+
+.pieces i {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+}
+
+/* Phones: the sidebar becomes a bar of icons at the bottom */
+@media (max-width: 760px) {
+  .web #app {
+    flex-direction: column-reverse;
+  }
+
+  .web .layers {
+    min-height: 0;
+  }
+
+  .web .sidebar {
+    display: flex;
+    width: 100%;
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .web .sidebar-item {
+    flex: 1;
+    justify-content: center;
+    width: auto;
+    margin: 0;
+    padding: 24px 12px;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .web .sidebar-item span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .web .sidebar-icon {
+    margin: 0;
+  }
+
+  .web .grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+
+  .web .list-item {
+    margin-right: 24px;
+    margin-left: 24px;
+  }
+
+  .web .list-item.setting,
+  .web .field {
+    flex-wrap: wrap;
+  }
+
+  .web .field input,
+  .web .settings-row b {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .web .episode .still {
+    width: 240px;
+    height: 135px;
+  }
+
+  .web .episode .still img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .web .person-head,
+  .web .buffer-panel {
+    flex-wrap: wrap;
+  }
+
+  .web .dialog-box {
+    min-width: 0;
+  }
+
+  .web .player-info,
+  .web .tp {
+    width: 100%;
+  }
+}

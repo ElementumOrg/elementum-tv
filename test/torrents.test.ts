@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { enter, onFreshEnter, trackEnter } from '../src/nav/keys';
-import { neighbour, applyOverlay, pruneOverlay, createPoller, formatBytes, removeActions, stateLabel, statsLine, type Torrent } from '../src/screens/torrents-util';
+import { neighbour, applyOverlay, pruneOverlay, createPoller, facts, formatBytes, removeActions, sortTorrents, stateLabel, statsLine, totalsLine, type Torrent } from '../src/screens/torrents-util';
 
 const tor = (p: Partial<Torrent> = {}): Torrent => ({
   info_hash: 'a', name: 'Sintel', size_bytes: 129302391, progress: 0.5, download_rate: 3.5 * 1024 * 1024, upload_rate: 100 * 1024,
-  seeds: 12, peers: 80, state: 'downloading', paused: false, added_at: 1, has_player: false, ...p,
+  seeds: 12, peers: 80, state: 'downloading', paused: false, added_at: 1, has_player: false, seeds_total: 40, peers_total: 200,
+  downloaded_bytes: 1024, uploaded_bytes: 2048, ratio: 2, time_ratio: 0.5, seeding_time_s: 90061, ...p,
 });
 
 test('formatBytes', () => {
@@ -114,4 +115,13 @@ test('OK actions ignore repeats and quick second presses', () => {
   expect(n).toBe(1);
   trackEnter('keyup', 13, false, 10250);
   expect(enter.held).toBe(false);
+});
+
+test('sort, totals and facts', () => {
+  const list = [tor({ name: 'b', size_bytes: 1, added_at: 5 }), tor({ name: 'A', size_bytes: 9, progress: 1 }), tor({ name: 'c', size_bytes: 9, paused: true })];
+  const names = (by: Parameters<typeof sortTorrents>[1]) => sortTorrents(list, by).map((x) => x.name).join('');
+  expect([names('added'), names('name'), names('size'), names('progress')]).toEqual(['bAc', 'Abc', 'Acb', 'Abc']);
+  expect(list[0].name).toBe('b'); // a copy
+  expect(totalsLine(list)).toBe('Active: 1 · Finished: 1 · Total: 3 · ↓ 10.5 MB/s · ↑ 300 KB/s');
+  expect(facts(tor()).map((f) => f[1])).toEqual(['61.7 MB / 123 MB', '1.0 KB', '2.0 KB', '2.00', '0.50', '1 d 1:01:01', '12 (40) / 80 (200)']);
 });

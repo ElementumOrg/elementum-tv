@@ -5,10 +5,12 @@ import { ApiError, errorText, del, post } from '../api/client';
 import { t } from '../i18n';
 import { enter, onKey } from '../nav/keys';
 import { dispatcher } from '../uiClient';
+import { Dialog } from './Dialog';
 import { trackerLinked, trackerName } from '../tracker';
 import { bumpOps, getOverride, restoreOverride, setOverride, type ItemState, type Ref } from './item-state';
 
-type Op = 'library_add' | 'library_remove' | 'watched' | 'unwatched';
+type Op = 'library_add' | 'library_remove' | 'watchlist_add' | 'watchlist_remove' | 'collection_add' | 'collection_remove' | 'watched' | 'unwatched';
+type Flag = 'in_library' | 'in_watchlist' | 'in_collection';
 interface Req {
   ref: Ref;
   state: ItemState;
@@ -26,10 +28,19 @@ export function openItemMenu(ref: Ref, state: ItemState) {
   show({ ref, state });
 }
 
-/** Menu entries for an item: library only for movies and shows; watched only when a tracker is linked. */
+/** Menu entries for an item: library and lists only for movies and shows; lists and watched only when a tracker is linked. */
 export function menuOps(ref: Ref, state: ItemState, linked = true): Op[] {
   const ops: Op[] = [];
-  if (ref.kind === 'movie' || ref.kind === 'show') ops.push(state.in_library === true ? 'library_remove' : 'library_add');
+  if (ref.kind === 'movie' || ref.kind === 'show') {
+    ops.push(state.in_library === true ? 'library_remove' : 'library_add');
+    if (linked) {
+      // Unknown (null: the tracker isn't synced) offers both.
+      if (state.in_watchlist !== true) ops.push('watchlist_add');
+      if (state.in_watchlist !== false) ops.push('watchlist_remove');
+      if (state.in_collection !== true) ops.push('collection_add');
+      if (state.in_collection !== false) ops.push('collection_remove');
+    }
+  }
   if (linked) ops.push(state.watched === true ? 'unwatched' : 'watched');
   return ops;
 }
@@ -47,7 +58,8 @@ export function opError(e: unknown): string {
 /** Applies the change at once, then asks the server; on failure puts back exactly what was shown and says why. */
 export async function runOp(ref: Ref, op: Op) {
   const patch: ItemState = {};
-  if (op === 'library_add' || op === 'library_remove') patch.in_library = op === 'library_add';
+  const [list, verb] = op.split('_');
+  if (verb) patch[('in_' + list) as Flag] = verb === 'add';
   else {
     patch.watched = op === 'watched';
     if (ref.total != null) patch.watched_episodes = op === 'watched' ? ref.total : 0;
@@ -56,8 +68,11 @@ export async function runOp(ref: Ref, op: Op) {
   setOverride(ref, patch);
   const media = ref.kind === 'movie' ? 'movies' : 'shows';
   try {
-    if (op === 'library_add') await post('/library/{media}/{tmdb_id}', { path: { media, tmdb_id: ref.tmdb_id } });
-    else if (op === 'library_remove') await del('/library/{media}/{tmdb_id}', { path: { media, tmdb_id: ref.tmdb_id } });
+    if (verb) {
+      const url = list === 'library' ? '/library/{media}/{tmdb_id}' : list === 'watchlist' ? '/tracker/{media}/watchlist/{tmdb_id}' : '/tracker/{media}/collection/{tmdb_id}';
+      const opts = { path: { media, tmdb_id: ref.tmdb_id } as const, timeout: list === 'library' ? undefined : 30000 };
+      await (verb === 'add' ? post(url, opts) : del(url, opts));
+    }
     else {
       const body = { tmdb_id: ref.tmdb_id, season: ref.season, episode: ref.episode };
       // 30 s: the tracker is slow; a custom timeout is never resent.
@@ -89,8 +104,17 @@ export function ItemMenuHost() {
   return (
     <>
       {req && <Menu req={req} onClose={() => setReq(null)} />}
-      {toast && <div class="toast">{toast}</div>}
+      {toast && <div class="toast" role="status">{toast}</div>}
     </>
+  );
+}
+
+function Menu(props: { req: Req; onClose: () => void }) {
+  if (!__WEB__) return <TvMenu {...props} />;
+  const { req, onClose } = props;
+  return (
+    <Dialog title={t('menu.title')} cls="menu" onClose={onClose}
+      actions={menuOps(req.ref, req.state, trackerLinked()).map((op) => ({ label: t('menu.' + op), onPress: () => (onClose(), void runOp(req.ref, op)) }))} />
   );
 }
 
@@ -98,7 +122,7 @@ export function ItemMenuHost() {
  * Own cursor and keys, norigin paused, so focus never leaves the poster (nothing to restore). Enter counts only as a fresh
  * press (not a repeat, >300 ms after the previous key-down), so the press that opened the menu, its repeats and its key-up can't pick an entry.
  */
-function Menu({ req, onClose }: { req: Req; onClose: () => void }) {
+function TvMenu({ req, onClose }: { req: Req; onClose: () => void }) {
   const ops = menuOps(req.ref, req.state, trackerLinked());
   const [cur, setCur] = useState(0);
   const live = useRef({ cur, ops, req, onClose });

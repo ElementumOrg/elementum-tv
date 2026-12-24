@@ -60,6 +60,27 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
     };
   }, []);
 
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!__WEB__) return;
+    const el = box.current!;
+    el.showModal();
+    return () => el.close(); // gives the focus back
+  }, []);
+  if (__WEB__) {
+    return (
+      <dialog ref={box} class={cls ? 'dialog ' + cls : 'dialog'} aria-label={title}
+        onCancel={(e) => (e.preventDefault(), onClose())}
+        onClick={(e) => e.target === e.currentTarget && onClose()}>
+        <div class="dialog-box">
+          <h2>{title}</h2>
+          {children}
+          {actions.length > 0 && <div class="dialog-actions">{actions.map((a, i) => <Button key={i} label={a.label} onPress={a.onPress} />)}</div>}
+        </div>
+      </dialog>
+    );
+  }
+
   return (
     <FocusContext.Provider value={focusKey}>
       <div class={clear ? 'dialog-backdrop clear' : 'dialog-backdrop'}>

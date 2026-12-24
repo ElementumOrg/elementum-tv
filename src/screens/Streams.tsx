@@ -6,6 +6,7 @@ import { ApiError, del, errorText, get, post } from '../api/client';
 import { LayerContext, stack } from '../nav/stack';
 import { onKey } from '../nav/keys';
 import { useClaimFocus } from '../nav/focus';
+import { addTorrent, PlayInKodi, route } from '../web/daemon';
 import { Backdrop } from '../ui/Backdrop';
 import { Dialog } from '../ui/Dialog';
 import { ErrorView } from '../ui/ErrorView';
@@ -18,7 +19,7 @@ import { formatRate, formatSize, playerSession, startPoller, streamBadges, type 
 type Extra = { backdrops?: string[]; poster?: string; year?: number | null; subtitle?: string; overview?: string };
 export type StreamTarget =
   | ({ type: 'movie'; tmdb_id: number; title: string } & Extra)
-  | ({ type: 'episode'; tmdb_id: number; season: number; episode: number; title: string } & Extra);
+  | ({ type: 'episode'; tmdb_id: number; season: number; episode: number; episode_id: number; title: string } & Extra);
 
 export function openStreams(target: StreamTarget) {
   stack.push(() => <StreamsScreen target={target} />);
@@ -85,6 +86,9 @@ function StreamList({ target, list }: { target: StreamTarget; list: Stream[] }) 
   const busy = useRef(false);
   const alive = useRef(true);
   const [failed, setFailed] = useState<unknown>(null);
+  const [open, setOpen] = useState<Stream | null>(null); // browser: what to do with a stream
+  const [inKodi, setInKodi] = useState<Stream | null>(null);
+  const close = () => setOpen(null);
   useEffect(() => () => void (alive.current = false), []);
 
   const start = (s: Stream) => {
@@ -111,7 +115,7 @@ function StreamList({ target, list }: { target: StreamTarget; list: Stream[] }) 
         <h1>{target.title + (target.subtitle ? ' · ' + target.subtitle : '')}</h1>
         {failed != null && <p class="stream-error">{errorText(failed)}</p>}
         {list.map((s, i) => (
-          <ListItem key={i} cls="stream" onPress={() => start(s)}>
+          <ListItem key={i} cls="stream" onPress={() => (__WEB__ ? setOpen(s) : start(s))}>
             <div class="stream-name">{s.name}</div>
             <div class="badges">
               {streamBadges(s).map((b) => <span class="badge">{b}</span>)}
@@ -121,8 +125,25 @@ function StreamList({ target, list }: { target: StreamTarget; list: Stream[] }) 
           </ListItem>
         ))}
       </div>
+      {__WEB__ && open && (
+        <Dialog title={open.name} cls="menu" onClose={close} actions={[
+          { label: t('streams.play_here'), onPress: () => (close(), start(open)) },
+          { label: t('torrents.play_kodi'), onPress: () => (close(), setInKodi(open)) },
+          { label: t('streams.download'), onPress: () => (close(), void addTorrent(open.uri)) },
+          { label: t('common.cancel'), onPress: close },
+        ]} />
+      )}
+      {__WEB__ && inKodi && <PlayInKodi onClose={() => setInKodi(null)} play={(kodi) => route(`/play?${kodiQuery(target, inKodi.uri)}&external=1&kodi=${kodi}`)} />}
     </FocusContext.Provider>
   );
+}
+
+/** The query of Kodi's own play links for this stream. */
+export function kodiQuery(target: StreamTarget, uri: string): string {
+  const q: [string, string | number][] = [['uri', uri], ['type', target.type]];
+  if (target.type === 'movie') q.push(['tmdb', target.tmdb_id]);
+  else q.push(['tmdb', target.episode_id], ['show', target.tmdb_id], ['season', target.season], ['episode', target.episode]);
+  return q.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
 }
 
 type PlaybackBody = components['schemas']['PlaybackRequest'];

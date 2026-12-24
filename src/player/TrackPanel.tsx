@@ -50,7 +50,7 @@ export function TrackPanel({ audio, text, onPick, onClose, col = 0 }: Props) {
         <div class="tp-list">
           {rows.length === 0 && <div class="tp-row tp-none">{t('player.no_tracks')}</div>}
           {rows.map((r, i) => (
-            <div key={r.index} class={'tp-row' + (r.current ? ' tp-cur' : '') + (cur.col === col && cur.row === i ? ' tp-sel' : '')}>
+            <div key={r.index} class={'tp-row' + (r.current ? ' tp-cur' : '') + (cur.col === col && cur.row === i ? ' tp-sel' : '')} onClick={(e) => (e.stopPropagation(), onPick(kind, r.index))}>
               {(r.current ? '● ' : '') + r.label}
             </div>
           ))}

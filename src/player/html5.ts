@@ -79,7 +79,7 @@ export function createHtml5(host: HTMLElement): Player {
     onError: noop,
     onEnded: noop,
   };
-  document.addEventListener('visibilitychange', hide);
+  if (!__WEB__) document.addEventListener('visibilitychange', hide); // a browser tab may play on in the background
   v.addEventListener('playing', () => (p.onState(true), p.onBuffering(100)));
   v.addEventListener('pause', () => p.onState(false));
   v.addEventListener('waiting', () => p.onBuffering(0));

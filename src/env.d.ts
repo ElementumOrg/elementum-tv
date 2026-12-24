@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 
 declare const __APP_VERSION__: string;
+/** True in the browser build (`vite --mode web`); a constant, so each build drops the other's code. */
+declare const __WEB__: boolean;
 
 // Only the Tizen web APIs we call; `tizen` is undefined in a desktop browser, so guard with `typeof`.
 declare const tizen: {

@@ -54,7 +54,7 @@ export function Sidebar({ current, onSelect }: SidebarProps) {
   const settle = (tab: Tab) => (tab === current ? cancel() : pending.call(tab));
   return (
     <FocusContext.Provider value={focusKey}>
-      <div ref={ref} class="sidebar">
+      <div ref={ref} class="sidebar" role={__WEB__ ? 'navigation' : undefined}>
         {TABS.map((tab) => <SidebarItem key={tab} tab={tab} active={tab === current} onSelect={select} onSettle={settle} onLeave={cancel} />)}
       </div>
     </FocusContext.Provider>
@@ -76,11 +76,22 @@ function SidebarItem({ tab, active, onSelect, onSettle, onLeave }: ItemProps) {
     onFocus: () => onSettle(tab),
     onBlur: onLeave,
   });
+  const icon = (
+    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d={ICONS[tab]} />
+    </svg>
+  );
+  if (__WEB__) {
+    return (
+      <button type="button" class={active ? 'sidebar-item active' : 'sidebar-item'} aria-current={active ? 'page' : undefined} onClick={() => onSelect(tab)}>
+        {icon}
+        <span>{label(tab)}</span>
+      </button>
+    );
+  }
   return (
     <div ref={ref} class={'sidebar-item' + (focused ? ' focused' : '') + (active ? ' active' : '')} onClick={onClickNotEnter(() => onSelect(tab))} onMouseMove={hover(focused, focusSelf)}>
-      <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d={ICONS[tab]} />
-      </svg>
+      {icon}
       <span>{label(tab)}</span>
     </div>
   );

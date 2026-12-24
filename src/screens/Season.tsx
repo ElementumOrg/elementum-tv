@@ -83,6 +83,7 @@ function EpisodeRow({ e, i, cur, setCur, focusKey, show, data }: { e: Episode; i
           tmdb_id: show.tmdb_id,
           season: e.season_number,
           episode: e.episode_number,
+          episode_id: e.tmdb_id,
           title: show.title,
           subtitle: `S${e.season_number}E${e.episode_number} · ${e.name}`,
           poster: data.poster || show.poster || e.still || undefined,
@@ -93,7 +94,7 @@ function EpisodeRow({ e, i, cur, setCur, focusKey, show, data }: { e: Episode; i
       }
     >
       <div class="still">
-        {e.still && Math.abs(i - cur) <= 5 && <img src={e.still} alt="" />}
+        {e.still && (__WEB__ || Math.abs(i - cur) <= 5) && <img src={e.still} alt="" loading={__WEB__ ? 'lazy' : undefined} />}
         <Badges state={{ watched: st.watched, progress: st.watched === true ? null : bar }} />
       </div>
       <div class="info">

@@ -78,7 +78,20 @@ export const onClickNotEnter = (fn: () => void) => () => {
   if (!enter.held && Date.now() - enter.last > FRESH_GAP_MS) fn();
 };
 
+/** Keys of the player and the image viewer in a browser; everything else is the browser's. Escape in a dialog is the dialog's. */
+const WEB_KEYS: { [key: string]: Action } = { Escape: 'back', ' ': 'playpause', ArrowLeft: 'left', ArrowRight: 'right' };
+
 export function initKeys() {
+  if (__WEB__) {
+    window.addEventListener('keydown', (e) => {
+      const action = WEB_KEYS[e.key];
+      const el = e.target as Element;
+      if (!action || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      if (e.key === ' ' && el.tagName === 'BUTTON') return; // presses it
+      if (dispatch(action, e, stack.isTop) || (action === 'back' && stack.pop())) e.preventDefault();
+    });
+    return;
+  }
   if (typeof tizen !== 'undefined') {
     for (const k of TIZEN_KEYS) {
       try {

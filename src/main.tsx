@@ -7,6 +7,7 @@ import './base.css';
 import './ui/ui.css';
 import { initKeys, onKey } from './nav/keys';
 import { LayerContext, layerKey, stack, type Entry } from './nav/stack';
+import { currentTab, setTab, useTab } from './nav/tab';
 import { Sidebar, type Tab } from './ui/Sidebar';
 import { ExitDialog } from './ui/Dialog';
 import { Button } from './ui/Button';
@@ -25,14 +26,17 @@ import { UiHost } from './ui/UiHost';
 import { setToastSink, startUi } from './uiClient';
 import { Search } from './screens/Search';
 import { Torrents } from './screens/Torrents';
+import { initHistory, openTab } from './web/history';
 
 // getBoundingClientRect so positions include the Row/Grid track transforms; throttle keeps held keys smooth on old TVs.
 init({ layoutAdapter: GetBoundingClientRectAdapter, throttle: 80, throttleKeypresses: true });
 initKeys();
+if (__WEB__) document.documentElement.className = 'web';
 setToastSink(showToast);
 
 /**
  * One stack entry. Lower entries stay mounted but hidden, so their state and focus keys survive a push.
+ * (A browser keeps the scroll position only of what is laid out, so there `visibility` hides them.)
  * `lang` is unused here: a new value makes memo re-render the whole layer after a language switch.
  */
 const Layer = memo(function Layer({ entry, visible }: { entry: Entry; visible: boolean; lang: string }) {
@@ -45,7 +49,7 @@ const Layer = memo(function Layer({ entry, visible }: { entry: Entry; visible: b
   return (
     <LayerContext.Provider value={entry.id}>
       <FocusContext.Provider value={focusKey}>
-        <div ref={ref} class="layer" style={visible ? '' : 'display:none'}>
+        <div ref={ref} class="layer" style={visible ? '' : __WEB__ ? 'visibility:hidden' : 'display:none'}>
           {entry.view()}
         </div>
       </FocusContext.Provider>
@@ -67,19 +71,18 @@ const screens: Record<Tab, () => ComponentChild> = {
 
 /** Root screen: sidebar + the current tab. Owns Back for every layer (global): pop, else go to Home, else ask to exit. */
 function Root() {
-  const [tab, setTab] = useState<Tab>('home');
+  const tab = useTab();
   const [exitOpen, setExitOpen] = useState(false);
-  const tabRef = useRef(tab);
-  tabRef.current = tab;
   const content = useFocusable({ focusKey: 'content' });
 
   useEffect(
     () =>
-      onKey((action) => {
+      // web/history.ts does this for a browser's Back
+      __WEB__ ? undefined : onKey((action) => {
         if (action !== 'back') return false;
         if (stack.pop()) return true;
         // Focus inside the old tab is lost on unmount; norigin then restores it to the new tab's content.
-        if (tabRef.current !== 'home') setTab('home');
+        if (currentTab() !== 'home') setTab('home');
         else setExitOpen(true);
         return true;
       }, { global: true }),
@@ -88,7 +91,7 @@ function Root() {
 
   return (
     <div class="root">
-      <Sidebar current={tab} onSelect={setTab} />
+      {!__WEB__ && <Sidebar current={tab} onSelect={setTab} />}
       <FocusContext.Provider value={content.focusKey}>
         <div ref={content.ref} class="content">
           {screens[tab]()}
@@ -108,7 +111,7 @@ function Boot() {
   const connect = async () => {
     setError(null);
     for (;;) {
-      if (!loadServer().ip) {
+      if (!__WEB__ && !loadServer().ip) {
         await openSetup();
         continue;
       }
@@ -119,19 +122,20 @@ function Boot() {
         await openSetup();
       } catch (e) {
         // The client already opened Setup on 401; openSetup returns that one.
-        if (e instanceof ApiError && e.kind === 'unauthorized') await openSetup();
+        if (!__WEB__ && e instanceof ApiError && e.kind === 'unauthorized') await openSetup();
         else return setError(e);
       }
     }
     markBooted();
     startUi();
     stack.replace(() => <Root />);
+    if (__WEB__) initHistory();
   };
   useEffect(() => void connect(), []);
   if (!error) return <Spinner />;
   return (
     <ErrorView message={errorText(error)} onRetry={connect}>
-      <Button label={t('waiting.change_server')} onPress={() => void openSetup().then(connect)} />
+      {!__WEB__ && <Button label={t('waiting.change_server')} onPress={() => void openSetup().then(connect)} />}
     </ErrorView>
   );
 }
@@ -144,10 +148,12 @@ function App() {
     update(); // children's effects (Boot pushing Setup) ran before this subscription
     return () => offs.forEach((off) => off());
   }, []);
+  const tab = useTab();
   const entries = stack.entries;
+  const layers = entries.map((e, i) => <Layer key={e.id} entry={e} visible={i === entries.length - 1} lang={language()} />);
   return (
     <>
-      {entries.map((e, i) => <Layer key={e.id} entry={e} visible={i === entries.length - 1} lang={language()} />)}
+      {__WEB__ ? <><Sidebar current={tab} onSelect={openTab} /><main class="layers">{layers}</main></> : layers}
       <ItemMenuHost />
       <UiHost />
       <WaitingDialog />

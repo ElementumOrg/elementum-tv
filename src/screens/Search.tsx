@@ -11,12 +11,16 @@ import { Button } from '../ui/Button';
 import { debounce } from '../ui/debounce';
 import { LIMIT, PagedGrid } from '../ui/Paged';
 import { TextField } from '../ui/TextField';
+import { TorrentSearch } from '../web/TorrentSearch';
 import { openDetails } from './Details';
 
 export const DEBOUNCE_MS = 600;
 const MIN_CHARS = 2;
 const FIELD = 'search-field';
-let searchType: 'movie' | 'show' = 'movie';
+type SearchType = 'movie' | 'show' | 'torrent';
+let searchType: SearchType = 'movie';
+// Torrents by any text (browser only): it asks every provider, so it starts with Enter, not while typing.
+const nextType = (x: SearchType): SearchType => (x === 'movie' ? 'show' : x === 'show' && __WEB__ ? 'torrent' : 'movie');
 
 export function Search() {
   const [value, setValue] = useState('');
@@ -55,7 +59,7 @@ export function Search() {
   );
 
   const fetchPage = (page: number) =>
-    get('/search', { query: { query: q, type, page, limit: LIMIT, lang: apiLang() } });
+    get('/search', { query: { query: q, type: type as 'movie' | 'show', page, limit: LIMIT, lang: apiLang() } });
   return (
     <div class="screen search">
       <h1>{t('nav.search')}</h1>
@@ -63,12 +67,17 @@ export function Search() {
         <div ref={ref} class="screen-body">
           <div class="search-bar">
             <TextField focusKey={FIELD} label={t('search.field')} value={value} onSubmit={run}
-              onInput={(v) => (setValue(v), setQ(''), typing.call(v))} />
-            <Button label={t(type === 'movie' ? 'nav.movies' : 'nav.shows')}
-              onPress={() => setType((searchType = type === 'movie' ? 'show' : 'movie'))} />
+              onInput={(v) => (setValue(v), setQ(''), type !== 'torrent' && typing.call(v))} />
+            <Button label={t(type === 'movie' ? 'nav.movies' : type === 'show' ? 'nav.shows' : 'nav.torrents')}
+              onPress={() => {
+                setType((searchType = nextType(type)));
+                typing.cancel();
+                commit(searchType === 'torrent' ? '' : value);
+              }} />
+            {__WEB__ && <Button label={t('nav.search')} onPress={() => run(value)} />}
           </div>
           {value.trim() ? (
-            q ? (
+            __WEB__ && q && type === 'torrent' ? <TorrentSearch key={q} q={q} /> : q ? (
               <div class="search-results"><PagedGrid key={q + type} fetchPage={fetchPage} empty={t('search.none', { q })}
                 onSelect={(item) => (remember(q), openDetails(item))} /></div>
             ) : (

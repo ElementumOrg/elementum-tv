@@ -21,7 +21,7 @@ export const layerKey = (entryId: number) => `layer-${entryId}`;
 export const LayerContext = createContext(0);
 
 /** Deeper pushes drop the oldest non-root entry, so details → similar → details… can't grow without bound. */
-export const MAX_DEPTH = 6;
+export const MAX_DEPTH = __WEB__ ? 30 : 6; // browsers have the memory, and their Back expects every page
 
 export function createStack(focus: FocusIO) {
   let entries: Entry[] = [];

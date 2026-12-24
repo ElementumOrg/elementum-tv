@@ -1,5 +1,6 @@
 import type { components } from '../api/schema';
 import { t } from '../i18n';
+import { formatTime } from '../player/util';
 
 export type Torrent = components['schemas']['Torrent'];
 
@@ -19,6 +20,49 @@ export const stateLabel = (x: Torrent): string => {
 /** "1.2 GB · ↓ 3.4 MB/s · ↑ 100 KB/s · 12/80" (size is "?" until the metadata is in). */
 export const statsLine = (x: Torrent): string =>
   [x.size_bytes ? formatBytes(x.size_bytes) : '?', '↓ ' + formatBytes(x.download_rate) + '/s', '↑ ' + formatBytes(x.upload_rate) + '/s', x.seeds + '/' + x.peers].join(' · ');
+
+export const SORTS = ['added', 'name', 'size', 'progress', 'state', 'download', 'upload', 'ratio'] as const;
+export type Sort = (typeof SORTS)[number];
+
+/** A sorted copy: names and states from A, everything else from the largest (newest) one; ties by name. */
+export function sortTorrents(list: Torrent[], by: Sort): Torrent[] {
+  const key = (x: Torrent): number | string =>
+    by === 'name' ? '' : by === 'state' ? stateLabel(x) : by === 'size' ? -x.size_bytes : by === 'progress' ? -x.progress
+      : by === 'download' ? -x.download_rate : by === 'upload' ? -x.upload_rate : by === 'ratio' ? -x.ratio : -x.added_at;
+  const cmp = (a: number | string, b: number | string) => (a < b ? -1 : a > b ? 1 : 0);
+  return list.slice().sort((a, b) => cmp(key(a), key(b)) || cmp(a.name.toLowerCase(), b.name.toLowerCase()));
+}
+
+/** "2 active · 3 finished · 5 total · ↓ 3.4 MB/s · ↑ 100 KB/s" */
+export function totalsLine(list: Torrent[]): string {
+  const sum = (f: (x: Torrent) => number) => list.reduce((n, x) => n + f(x), 0);
+  return [
+    `${t('torrents.active')}: ${list.filter((x) => !x.paused && x.progress < 1).length}`,
+    `${t('torrents.finished')}: ${list.filter((x) => x.progress >= 1).length}`,
+    `${t('torrents.total')}: ${list.length}`,
+    '↓ ' + formatBytes(sum((x) => x.download_rate)) + '/s',
+    '↑ ' + formatBytes(sum((x) => x.upload_rate)) + '/s',
+  ].join(' · ');
+}
+
+/** 3725 s -> "1:02:05", over a day "2 d 1:02:05". */
+function duration(s: number): string {
+  const days = Math.floor(s / 86400);
+  return (days ? days + ' d ' : '') + formatTime(s % 86400);
+}
+
+/** Label and value lines of a torrent's dialog. */
+export function facts(x: Torrent): [string, string][] {
+  return [
+    [t('torrents.size'), `${formatBytes(x.size_bytes * x.progress)} / ${x.size_bytes ? formatBytes(x.size_bytes) : '?'}`],
+    [t('torrents.downloaded'), formatBytes(x.downloaded_bytes)],
+    [t('torrents.uploaded'), formatBytes(x.uploaded_bytes)],
+    [t('torrents.ratio'), x.ratio.toFixed(2)],
+    [t('torrents.time_ratio'), x.time_ratio.toFixed(2)],
+    [t('torrents.seed_time'), duration(x.seeding_time_s)],
+    [t('torrents.seeds_peers'), `${x.seeds} (${x.seeds_total}) / ${x.peers} (${x.peers_total})`],
+  ];
+}
 
 /** What the list shows while a pause/resume/remove is in flight (null = hidden), until the server confirms. */
 export type Overlay = Record<string, Partial<Torrent> | null>;
