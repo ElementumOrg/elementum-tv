@@ -11,6 +11,7 @@ import { Backdrop } from '../ui/Backdrop';
 import { Dialog } from '../ui/Dialog';
 import { ErrorView } from '../ui/ErrorView';
 import { ListItem } from '../ui/ListItem';
+import { clientId, dispatcher } from '../uiClient';
 import { Spinner } from '../ui/Spinner';
 import { openPlayer } from './Player';
 import { formatRate, formatSize, playerSession, startPoller, streamBadges, type Poller, type Session, type Stream } from './streams-util';
@@ -26,6 +27,20 @@ export function openStreams(target: StreamTarget) {
 }
 
 const SEARCH_TIMEOUT = 60000;
+const ASK_TIMEOUT = 130000; // two questions, a minute each
+
+const playbackBody = (target: StreamTarget, uri?: string): PlaybackBody => ({
+  uri,
+  client_id: clientId(),
+  type: target.type,
+  tmdb_id: target.tmdb_id,
+  season: target.type === 'episode' ? target.season : undefined,
+  episode: target.type === 'episode' ? target.episode : undefined,
+});
+
+/** Starts a session for a known torrent; without one the server answers 204. */
+const startSession = (body: PlaybackBody): Promise<Session> =>
+  post('/playback', { body }).then((s) => s || Promise.reject(new ApiError('api', 404, 'not_found')));
 
 function search(target: StreamTarget) {
   return target.type === 'movie'
@@ -41,8 +56,27 @@ function StreamsScreen({ target }: { target: StreamTarget }) {
   const [error, setError] = useState<unknown>(null);
   const [reload, setReload] = useState(0);
   const [secs, setSecs] = useState(0);
+  const [asking, setAsking] = useState(true);
+  const layer = useContext(LayerContext);
+
+  // First Elementum offers a torrent it already has for this item, as in Kodi; the search is for the rest.
+  useEffect(() => {
+    let off = () => {};
+    const body = playbackBody(target);
+    const req = post('/playback', { body, timeout: ASK_TIMEOUT, quiet: true });
+    req.then(
+      (session) => {
+        if (!session) return setAsking(false);
+        openBuffering(session, body, target);
+        off = stack.subscribe(() => stack.isTop(layer) && (off(), setAsking(false))); // buffering cancelled
+      },
+      (e) => e.code !== 'aborted' && setAsking(false),
+    );
+    return () => (off(), req.abort());
+  }, []);
 
   useEffect(() => {
+    if (asking) return;
     setList(null);
     setError(null);
     setSecs(0);
@@ -54,7 +88,7 @@ function StreamsScreen({ target }: { target: StreamTarget }) {
     );
     // Back pops this layer, which aborts the search.
     return () => (clearInterval(timer), req.abort());
-  }, [reload]);
+  }, [reload, asking]);
 
   const retry = () => setReload((n) => n + 1);
   let body;
@@ -66,7 +100,7 @@ function StreamsScreen({ target }: { target: StreamTarget }) {
     body = (
       <div class="searching">
         <Spinner />
-        <p>{t('streams.searching', { s: secs })}</p>
+        {!asking && <p>{t('streams.searching', { s: secs })}</p>}
       </div>
     );
   else if (!list.length) body = <ErrorView message={t('streams.none')} onRetry={retry} />;
@@ -95,8 +129,8 @@ function StreamList({ target, list }: { target: StreamTarget; list: Stream[] }) 
     if (busy.current || !stack.isTop(layer)) return; // a double Enter must not push two buffering layers
     busy.current = true;
     setFailed(null);
-    const body = { uri: s.uri, type: target.type, tmdb_id: target.tmdb_id, season: target.type === 'episode' ? target.season : undefined, episode: target.type === 'episode' ? target.episode : undefined };
-    post('/playback', { body }).then(
+    const body = playbackBody(target, s.uri);
+    startSession(body).then(
       (session) => {
         busy.current = false;
         if (alive.current) openBuffering(session, body, target);
@@ -175,7 +209,8 @@ function Buffering({ first, body, target }: { first: Session; body: PlaybackBody
   const onSession = (s: Session): boolean | void => {
     setSession(s);
     if (s.state === 'ready' && s.stream_url) {
-      if (!stack.isTop(layer)) return false; // keep polling (keeps the session alive); open the player once on top again
+      // Keep polling (keeps the session alive); open the player once on top again and Elementum's question is answered.
+      if (!stack.isTop(layer) || dispatcher.view().current) return false;
       left.current = true;
       openPlayer(playerSession({ id: s.id, stream_url: s.stream_url, resume_s: s.resume_s }, target));
     } else if (s.state === 'stopped') {
@@ -202,7 +237,7 @@ function Buffering({ first, body, target }: { first: Session; body: PlaybackBody
     if (busy.current) return;
     busy.current = true;
     poller.current?.stop(); // the old id may turn `stopped` once the new session replaces it
-    post('/playback', { body: { ...body, file_index: index } }).then(
+    startSession({ ...body, file_index: index }).then(
       (s) => {
         busy.current = false;
         if (left.current) return void del('/playback/{id}', { path: { id: s.id }, quiet: true }).catch(() => {});
@@ -236,7 +271,7 @@ function Buffering({ first, body, target }: { first: Session; body: PlaybackBody
       ) : picking ? (
         <Dialog clear key="pick" title={t('buffering.choose_file')} onClose={cancel} actions={session.files!.map((f) => ({ label: `${f.name} (${formatSize(f.size_bytes)})`, onPress: () => choose(f.index) }))} />
       ) : (
-        <Dialog clear key="buf" title={t('buffering.title')} onClose={cancel} actions={[{ label: t('common.cancel'), icon: 'close', onPress: cancel }]}>
+        <Dialog ui clear key="buf" title={t('buffering.title')} onClose={cancel} actions={[{ label: t('common.cancel'), icon: 'close', onPress: cancel }]}>
           <div class="buffer-panel">
             {target.poster && <img src={target.poster} alt="" />}
             <div class="buffer-info">

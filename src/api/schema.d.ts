@@ -617,6 +617,10 @@ export interface paths {
          *     the client then POSTs again with `file_index` set. That returns a **new** session id, which the client
          *     must switch to; the server reuses the already running torrent.
          *     `season` and `episode` are required when `type` is `episode` (400 otherwise).
+         *     Without `uri`, Elementum offers `client_id` an active or previously chosen torrent of the item, and
+         *     answers 204 when there is none or the user declines: search `/streams` then. Allow 2 minutes for the answers.
+         *     The questions of a playback (resume, keep or delete the files after it) go to `client_id` only, through
+         *     `/ui/events`. Without it playback starts at the resume point.
          *     The session ends on DELETE or after 60 s without a GET or progress call.
          */
         post: operations["createPlayback"];
@@ -1724,8 +1728,10 @@ export interface components {
             multi_provider: boolean;
         };
         PlaybackRequest: {
-            /** @description `Stream.uri` */
-            uri: string;
+            /** @description `Stream.uri`; without it a torrent the item already has is offered */
+            uri?: string;
+            /** @description The `/ui/events` client to ask. */
+            client_id?: string;
             type: components["schemas"]["PlaybackType"];
             /**
              * @description Movie id, or the show id for an episode.
@@ -3371,6 +3377,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlaybackSession"];
                 };
+            };
+            /** @description No `uri` given and no torrent to reuse */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];

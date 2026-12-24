@@ -27,7 +27,7 @@ interface DialogProps {
   clear?: boolean;
   /** Extra class on the dialog, e.g. `menu` for one action per line. */
   cls?: string;
-  /** Elementum's own question (UiHost): doesn't count as a modal that makes other questions wait. */
+  /** Elementum's own question (UiHost), or a dialog that its questions may cover: doesn't make other questions wait. */
   ui?: boolean;
 }
 
@@ -44,15 +44,18 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
     if (!ui) dispatcher.modal(1);
     const entry = stack.entries.find((e) => e.id === layer);
     let prev: string | undefined;
+    let open = true;
     if (stack.isTop(layer)) {
       prev = getCurrentFocusKey();
-      focusSelf();
+      // A re-render can run this before the buttons below have registered, so focus them right after it.
+      void Promise.resolve().then(() => open && focusSelf());
     } else if (entry) {
       prev = entry.focus;
       entry.focus = focusKey;
     }
     const off = onKey((action) => action === 'back' && (close.current(), true), layer ? { layer } : { global: true });
     return () => {
+      open = false;
       off();
       if (!ui) dispatcher.modal(-1);
       if (stack.isTop(layer)) {

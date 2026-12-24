@@ -54,6 +54,7 @@ function Question({ ev, at, error }: { ev: UIEvent; at: number; error: string })
   let body: preact.ComponentChildren = ev.message ? <p class="ui-msg">{ev.message}</p> : null;
   if (ev.kind === 'confirm') {
     actions = [{ label: t('common.yes'), icon: 'check', onPress: () => answer(true) }, { label: t('common.no'), icon: 'close', onPress: () => answer(false) }];
+    if (ev.default !== true) actions.reverse(); // the first one has the focus: a stray OK must not delete files
   } else if (ev.kind === 'select') {
     const opts = ev.options || [];
     if (ev.multi) {
