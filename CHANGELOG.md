@@ -11,6 +11,7 @@
 - The list of channels over the picture shows the programme on its own line, so a long channel name no longer hides it.
 - Settings: choose the tracker (Trakt, Simkl, MDBList, Scrob) next to linking its account.
 - Elementum settings are easier to read: what each category holds, a panel for every section, switches for on and off.
+- In a browser: Settings → Storage shows the disk and the files left in the download folder by torrents that are gone, and deletes the chosen ones.
 - In a browser: Settings → Support has the documentation, where to report an issue, and a button that uploads the log and gives a link to it.
 
 ## 0.4.0 - 2026-12-24

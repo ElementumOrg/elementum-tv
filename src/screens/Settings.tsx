@@ -11,6 +11,7 @@ import { showToast } from '../ui/ItemMenu';
 import { LinkTracker } from '../ui/LinkTracker';
 import { tick } from '../ui/Paged';
 import { KodiRow } from '../web/KodiRow';
+import { openStorage } from '../web/Storage';
 import { Support } from '../web/Support';
 import { openElementumSettings } from './ElementumSettings';
 import type { Setting } from './elementum-settings-util';
@@ -80,6 +81,11 @@ export function Settings() {
         <b />
         <Button icon="search" label={t('providers.settings')} onPress={openSearchSettings} />
       </div>
+      {__WEB__ && <div class="settings-row">
+        <span>{t('storage.title')}</span>
+        <b />
+        <Button icon="files" label={t('storage.open')} onPress={openStorage} />
+      </div>}
       {!__WEB__ && <div class="settings-row">
         <span>{t('settings.key_test')}</span>
         <Button icon="info" label={t('settings.key_test')} onPress={openKeyTest} />
