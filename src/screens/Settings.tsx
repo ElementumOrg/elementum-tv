@@ -4,7 +4,7 @@ import { tooOld } from '../api/version';
 import { openSetup } from '../connection';
 import { setTracker } from '../tracker';
 import { loadServer } from '../settings';
-import { apiLang, LANGUAGES, language, languageChoice, setLanguage, t } from '../i18n';
+import { apiLang, LANGUAGES, language, languageChoice, serverLanguage, setLanguage, t } from '../i18n';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { showToast } from '../ui/ItemMenu';
@@ -35,7 +35,7 @@ export function Settings() {
   const choice = languageChoice();
   const pick = (id: string) => {
     setLangOpen(false);
-    setLanguage(id);
+    put('/system/language', { body: { language: serverLanguage(id) } }).then(() => setLanguage(id), (e) => showToast(errorText(e)));
   };
   const chooseTracker = () => void get('/settings', { query: { lang: apiLang() } }).then(({ categories }) => {
     for (const c of categories) for (const x of c.settings) if (x.id === 'tracker_provider') setTrackers(x);

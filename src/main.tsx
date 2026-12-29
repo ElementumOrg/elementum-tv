@@ -13,8 +13,8 @@ import { ExitDialog } from './ui/Dialog';
 import { Button } from './ui/Button';
 import { ErrorView } from './ui/ErrorView';
 import { Spinner } from './ui/Spinner';
-import { initLanguage, language, onLanguageChange, t } from './i18n';
-import { ApiError, errorText, get, tooOldText } from './api/client';
+import { applyServerLanguage, initLanguage, language, languageChoice, onLanguageChange, serverLanguage, t } from './i18n';
+import { ApiError, errorText, get, put, tooOldText } from './api/client';
 import { tooOld } from './api/version';
 import { markBooted, openSetup, setupIsOpen, WaitingDialog } from './connection';
 import { loadServer } from './settings';
@@ -130,6 +130,9 @@ function Boot() {
       try {
         const info = await get('/system/info');
         setTracker(info.tracker);
+        applyServerLanguage(info.app_language);
+        // A choice made before Elementum kept it becomes the one for all apps.
+        if (!info.app_language && languageChoice()) put('/system/language', { body: { language: serverLanguage(languageChoice()) }, quiet: true }).catch(() => {});
         // The server came up while Setup is open: let the user finish there, then connect with what was saved.
         if (!setupIsOpen()) return tooOld(info.version) ? setOld(info.version) : start();
         await openSetup();

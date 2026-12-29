@@ -21,6 +21,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the language of every app connected to this Elementum
+         * @description Kept by Elementum. Apps read it from `app_language` of `/system/info` when they start, and from the
+         *     `X-UI-Language` header of `/ui/events` while they run. Kodi and the language of metadata there are not changed.
+         */
+        put: operations["setAppLanguage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/system/changelog": {
         parameters: {
             query?: never;
@@ -1200,6 +1221,13 @@ export interface components {
             date: string;
             changes: string[];
         };
+        AppLanguage: {
+            /**
+             * @description `ll` or `ll-CC`, or `auto`: every app follows its own device.
+             * @example de-DE
+             */
+            language: string;
+        };
         SystemInfo: {
             /** @example 0.1.120 */
             version: string;
@@ -1210,6 +1238,11 @@ export interface components {
              * @example de
              */
             language: string;
+            /**
+             * @description The language chosen for the apps (`/system/language`); missing until one is chosen.
+             * @example de-DE
+             */
+            app_language?: string;
             /** @description Kodi answers. Without it provider search, dialogs and Kodi-launched playback are unavailable. */
             kodi_connected: boolean;
             /**
@@ -2303,6 +2336,8 @@ export interface components {
     };
     requestBodies: never;
     headers: {
+        /** @description The language chosen for the apps, as `app_language` of `/system/info`; missing until one is chosen. */
+        UILanguage: string;
         /** @description Random id of the Elementum process. When it changes Elementum restarted; drop `since` and start from 0. */
         UIEpoch: string;
     };
@@ -2328,6 +2363,31 @@ export interface operations {
                     "application/json": components["schemas"]["SystemInfo"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    setAppLanguage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppLanguage"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             default: components["responses"]["Error"];
         };
@@ -4034,6 +4094,7 @@ export interface operations {
             200: {
                 headers: {
                     "X-UI-Epoch": components["headers"]["UIEpoch"];
+                    "X-UI-Language": components["headers"]["UILanguage"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4044,6 +4105,7 @@ export interface operations {
             204: {
                 headers: {
                     "X-UI-Epoch": components["headers"]["UIEpoch"];
+                    "X-UI-Language": components["headers"]["UILanguage"];
                     [name: string]: unknown;
                 };
                 content?: never;

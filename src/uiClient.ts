@@ -2,7 +2,7 @@
 // toasts, a FIFO of dialogs (confirm/select/input/text) and progress cards. Presentation is in ui/UiHost.tsx.
 import { ApiError, errorText, get, post } from './api/client';
 import type { components } from './api/schema';
-import { apiLang, t } from './i18n';
+import { apiLang, applyServerLanguage, t } from './i18n';
 import { load, save, TAB_ID } from './settings';
 
 export type UIEvent = components['schemas']['UIEvent'];
@@ -276,7 +276,8 @@ const poller = createPoller({
       meta: true,
     });
     const p = req.then((r) => {
-      const m = r as unknown as { epoch: string; body?: Batch };
+      const m = r as unknown as { epoch: string; language: string; body?: Batch };
+      applyServerLanguage(m.language); // it may have been changed in another app
       return { epoch: m.epoch, batch: m.body };
     }) as Promise<{ epoch: string; batch?: Batch }> & { abort(): void };
     p.abort = req.abort; // halt() must be able to cancel the open long-poll

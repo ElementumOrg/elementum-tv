@@ -4,6 +4,7 @@
 
 - Elementum's questions about playback now show here, on the device that plays: use a torrent it already has, continue from where you stopped, and keep downloading or delete the files after stopping.
 - Adding a movie or show that was removed from the library asks first, and the first search offers to import the settings of the Burst add-on, as in Kodi.
+- The language chosen in Settings is kept by Elementum and used by all apps connected to it: the Web UI in every browser and at every address, and the TVs.
 - Back on a yes/no question means No, as in Kodi.
 - TV: the list of channels scrolls with the remote again.
 - TV: buttons in the channel player, reached with ◀▶: previous, pause, stop, next, list, audio and subtitles, guide.

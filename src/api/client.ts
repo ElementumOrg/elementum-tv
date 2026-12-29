@@ -49,7 +49,7 @@ export interface Options<O> {
    * and playback progress/DELETE (no dialog over the player or after leaving a screen).
    */
   quiet?: boolean;
-  /** Resolve `{status, epoch, body}` (epoch = the X-UI-Epoch header) instead of the body: for the UI long-poll, whose 204 carries the epoch. */
+  /** Resolve `{status, epoch, language, body}` (the X-UI-Epoch and X-UI-Language headers) instead of the body: for the UI long-poll, whose 204 carries the epoch. */
   meta?: boolean;
   /** Use this server instead of the saved one (Setup's "Test connection"). */
   server?: Server;
@@ -146,7 +146,7 @@ function send<T>(xhr: XMLHttpRequest, method: string, path: string, url: string,
         if (status >= 200 && status < 300) return reject(new ApiError('api', status, 'bad_response'));
       }
       if (status >= 200 && status < 300) {
-        return resolve((opts.meta ? { status, epoch: xhr.getResponseHeader('X-UI-Epoch') || '', body: json } : json) as T);
+        return resolve((opts.meta ? { status, epoch: xhr.getResponseHeader('X-UI-Epoch') || '', language: xhr.getResponseHeader('X-UI-Language') || '', body: json } : json) as T);
       }
       const body = json && json.error && typeof json.error === 'object' ? json.error : {};
       const message = typeof body.message === 'string' ? body.message : '';

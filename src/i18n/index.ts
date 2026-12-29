@@ -35,7 +35,7 @@ for (const id in LANGUAGES) dicts[id] = files[`./${id}.json`] || {};
 dicts.en_gb = en;
 
 const saved = load('language');
-let choice = saved in LANGUAGES ? saved : ''; // the user's choice; '' = follow the TV
+let choice = saved in LANGUAGES ? saved : ''; // Elementum's choice for all apps, kept here for the screens before it answers; '' = follow the TV
 let auto = 'en_gb'; // detected from the TV by initLanguage
 let current = choice || auto;
 const subs: Array<() => void> = [];
@@ -53,9 +53,22 @@ export const languageChoice = () => choice;
 export const language = () => current;
 
 /** The `lang` API param for the current language, e.g. `de-DE`. */
-export const apiLang = () => current.slice(0, 2) + '-' + current.slice(3).toUpperCase();
+export const apiLang = () => langTag(current);
 
-/** '' goes back to the TV language. Persists, and re-renders subscribers (App) without a reload. */
+/** `de_de` → `de-DE`. */
+const langTag = (id: string) => id.slice(0, 2) + '-' + id.slice(3).toUpperCase();
+
+/** The choice as Elementum keeps it: `de-DE`, or `auto`. */
+export const serverLanguage = (id: string) => (id ? langTag(id) : 'auto');
+
+/** Takes over the language Elementum keeps for all its apps; missing (none chosen yet, or an old Elementum) changes nothing. */
+export function applyServerLanguage(lang: string | null | undefined) {
+  if (!lang) return;
+  const id = matchLanguage(lang) || '';
+  if (id !== choice) setLanguage(id);
+}
+
+/** '' goes back to the TV language. Persists in this app only (Settings saves it in Elementum), and re-renders subscribers (App) without a reload. */
 export function setLanguage(id: string) {
   choice = id in LANGUAGES ? id : '';
   save('language', choice);

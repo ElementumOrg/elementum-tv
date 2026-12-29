@@ -74,6 +74,23 @@ test('detection: Tizen LOCALE, then navigator.language, then English; a saved ch
   expect(ls.data['elementum.language']).toBeUndefined();
 });
 
+test("Elementum's language is taken over; none, or the same one, changes nothing", async () => {
+  const i = await import('../src/i18n');
+  let renders = 0;
+  i.onLanguageChange(() => renders++);
+  for (const id in i.LANGUAGES) {
+    i.applyServerLanguage(i.serverLanguage(id));
+    expect(i.languageChoice()).toBe(id);
+  }
+  const n = renders;
+  i.applyServerLanguage(i.serverLanguage(i.language()));
+  i.applyServerLanguage(undefined);
+  i.applyServerLanguage('');
+  expect(renders).toBe(n);
+  i.applyServerLanguage(i.serverLanguage(''));
+  expect(i.languageChoice()).toBe('');
+});
+
 test('settings use the elementum. prefix and survive a throwing localStorage', async () => {
   const s = await import('../src/settings');
   vi.stubGlobal('localStorage', { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('full'); } });
