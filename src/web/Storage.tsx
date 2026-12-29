@@ -34,12 +34,27 @@ const errorOf = (e: unknown) => {
   return t(status === '503' ? 'storage.loading' : status === '404' ? 'storage.no_folder' : 'error.unknown');
 };
 
+const MEDIA = /\.(mkv|mp4|m4v|webm|mov|avi|ts|m2ts|mpe?g|wmv|flv|mp3|flac|m4a|ogg|opus|wav)$/i;
+
+/** The browser's own player: what it can't play is offered as a download. */
+function Playing({ file, onClose }: { file: Leftover; onClose: () => void }) {
+  const [failed, setFailed] = useState(false);
+  const url = '/cmd/leftovers/files/' + file.path.split('/').map(encodeURIComponent).join('/');
+  return (
+    <Dialog title={file.name} cls="leftover" onClose={onClose} actions={[{ label: t('common.close'), icon: 'close', onPress: onClose }]}>
+      {failed ? <p class="ui-msg">{t('storage.cant_play')} <a href={url} download={file.name}>{t('streams.download')}</a></p>
+        : <video src={url} controls autoplay onError={() => setFailed(true)} />}
+    </Dialog>
+  );
+}
+
 function Storage({ path }: { path: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [reload, setReload] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
+  const [playing, setPlaying] = useState<Leftover | null>(null);
   const [busy, setBusy] = useState(false);
   const top = useOnTop(); // back from a folder: show what was deleted there
   useEffect(() => {
@@ -90,12 +105,14 @@ function Storage({ path }: { path: string }) {
         <ListItem key={x.path} cls="setting" onPress={() => pick(x.path)}>
           <span class="setting-label file">
             {picked.indexOf(x.path) < 0 ? '☐ ' : '☑ '}
-            {x.dir ? <button type="button" class="torrent-item" onClick={() => open(x.path)}>{x.name + '/'}</button> : x.name}
+            {x.dir ? <button type="button" class="torrent-item" onClick={() => open(x.path)}>{x.name + '/'}</button>
+              : MEDIA.test(x.name) ? <button type="button" class="torrent-item" onClick={() => setPlaying(x)}>{'▶ ' + x.name}</button> : x.name}
           </span>
           <span class="setting-value">{formatBytes(x.size)}</span>
         </ListItem>
       ))}
       <div class="screen-end" />
+      {playing && <Playing file={playing} onClose={() => setPlaying(null)} />}
       {asking && (
         <Dialog title={t('storage.confirm', { size })} onClose={() => setAsking(false)} actions={[
           { label: t('common.cancel'), icon: 'close', onPress: () => setAsking(false) }, // first: the safe choice gets the focus

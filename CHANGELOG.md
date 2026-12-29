@@ -12,6 +12,12 @@
 - Settings: choose the tracker (Trakt, Simkl, MDBList, Scrob) next to linking its account.
 - Elementum settings are easier to read: what each category holds, a panel for every section, switches for on and off.
 - In a browser: Settings → Storage shows the disk and the files left in the download folder by torrents that are gone, and deletes the chosen ones.
+- Advanced search, opened from Search: by title, years, genres, countries, languages and cast, sorted by popularity, rating, votes, year or title.
+- Movies and TV Shows: the lists Most Voted, Random and, for movies, IMDb Top 250.
+- Trakt's calendars, in the tracker's movies and shows: yours, once Trakt is linked, and those of everyone.
+- Torrents: check a torrent's data again, and assign a torrent to a movie, a season or an episode.
+- In a browser: Torrents → Torrents history lists the torrents added before, to download or play them in Kodi again.
+- In a browser: Settings → Storage plays the leftover video and audio files the browser can play, and downloads the others.
 - In a browser: Settings → Support has the documentation, where to report an issue, and a button that uploads the log and gives a link to it.
 
 ## 0.4.0 - 2026-12-24

@@ -241,6 +241,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/{media}/advanced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** TMDB movies or shows that match all the filters */
+        get: operations["advancedSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Countries and languages for the advanced search */
+        get: operations["getSearchFilters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/library/movies": {
         parameters: {
             query?: never;
@@ -353,6 +387,27 @@ export interface paths {
         };
         /** Public Trakt chart (no Trakt account needed) */
         get: operations["listTraktChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trakt/{media}/calendars/{calendar}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What Trakt's calendar has for the next days
+         * @description `my_*` holds what the linked Trakt account follows, `all_*` needs no account. The page size is Elementum's
+         *     "results per page" setting.
+         */
+        get: operations["listTraktCalendar"];
         put?: never;
         post?: never;
         delete?: never;
@@ -812,6 +867,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/torrents/{info_hash}/recheck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the downloaded files of a torrent again */
+        post: operations["recheckTorrent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/torrents/{info_hash}/item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tell Elementum what a torrent is for
+         * @description Playing that movie, season or episode then uses this torrent instead of searching.
+         */
+        put: operations["assignTorrent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/torrents/{info_hash}": {
         parameters: {
             query?: never;
@@ -944,6 +1036,23 @@ export interface paths {
          * @description Fields left out keep their value. An empty text clears it.
          */
         put: operations["updateProvider"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People by name, most popular first */
+        get: operations["searchPeople"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1307,17 +1416,57 @@ export interface components {
             episode?: number;
         };
         /**
-         * @description `now_playing` = recently released, `by_genre` = popular in `genre` (optionally in `year`).
+         * @description `now_playing` = recently released, `by_genre` = popular in `genre` (optionally in `year`), `random` = one page of
+         *     popular movies, others on each call.
          * @enum {string}
          */
-        MovieListName: "popular" | "trending" | "top_rated" | "now_playing" | "upcoming" | "by_genre";
+        MovieListName: "popular" | "trending" | "top_rated" | "now_playing" | "upcoming" | "by_genre" | "most_voted" | "imdb_top250" | "random";
         /**
-         * @description `on_the_air` = shows with episodes aired in the last days, `by_genre` = popular in `genre` (optionally in `year`).
+         * @description `on_the_air` = shows with episodes aired in the last days, `by_genre` = popular in `genre` (optionally in `year`),
+         *     `random` = one page of popular shows, others on each call.
          * @enum {string}
          */
-        ShowListName: "popular" | "trending" | "top_rated" | "on_the_air" | "by_genre";
+        ShowListName: "popular" | "trending" | "top_rated" | "on_the_air" | "by_genre" | "most_voted" | "random";
         /** @enum {string} */
         TraktChartName: "trending" | "popular" | "anticipated" | "watched" | "played";
+        /**
+         * @description `new` = first episodes of shows, `premieres` = first episodes of seasons (shows only); `releases` = on disc (movies only).
+         * @enum {string}
+         */
+        TraktCalendarName: "my" | "my_new" | "my_premieres" | "my_releases" | "all" | "all_new" | "all_premieres" | "all_releases";
+        CalendarItem: {
+            /**
+             * Format: date
+             * @description In Elementum's time zone.
+             */
+            date: string;
+            item: components["schemas"]["MediaItem"];
+            /** @description Shows only. */
+            season?: number;
+            /** @description Shows only. */
+            episode?: number;
+            /** @description Of the episode, when known. */
+            title?: string;
+        };
+        CalendarPage: {
+            items: components["schemas"]["CalendarItem"][];
+            /** @example 1 */
+            page: number;
+            /** @example 1 */
+            total_pages: number;
+        };
+        /** @enum {string} */
+        SearchSort: "popularity" | "rating" | "votes" | "newest" | "oldest" | "title";
+        SearchFilters: {
+            countries: components["schemas"]["SearchFilterOption"][];
+            languages: components["schemas"]["SearchFilterOption"][];
+        };
+        SearchFilterOption: {
+            /** @example US */
+            value: string;
+            /** @example United States */
+            name: string;
+        };
         /** @enum {string} */
         SearchType: "movie" | "show";
         MediaItem: {
@@ -2094,6 +2243,16 @@ export interface components {
             /** @description A Kodi or API player is attached. */
             has_player: boolean;
         };
+        TorrentItem: {
+            /** @enum {string} */
+            media_type: "movie" | "episode";
+            /** @description Of the movie or the show. */
+            tmdb_id: number;
+            /** @description Required for an episode; 0 is specials. */
+            season?: number;
+            /** @description The whole season when left out. */
+            episode?: number;
+        };
         /** @enum {string} */
         TorrentState: "queued" | "checking" | "finding" | "downloading" | "finished" | "seeding" | "allocating" | "stalled" | "paused" | "buffering" | "playing";
         Person: {
@@ -2114,6 +2273,12 @@ export interface components {
             place_of_birth: string | null;
             /** @example Acting */
             known_for_department: string | null;
+        };
+        PersonName: {
+            /** @example 6384 */
+            tmdb_id: number;
+            /** @example Keanu Reeves */
+            name: string;
         };
         PersonCredits: {
             movies: components["schemas"]["MediaItem"][];
@@ -2720,6 +2885,76 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    advancedSearch: {
+        parameters: {
+            query?: {
+                /** @description Only the first 100 titles TMDB finds are filtered. */
+                title?: string;
+                /** @description A year or a range: `2010`, `2000-2010`, `2010-` or `-2010`. */
+                year?: string;
+                /** @description All of them; ids as in `listMovieGenres` and `listShowGenres`. */
+                genre?: number[];
+                /** @description Any of them; values as in `getSearchFilters`. */
+                country?: string[];
+                /** @description Any of them; values as in `getSearchFilters`. */
+                language?: string[];
+                /** @description All of them; ids as in `searchPeople`. Movies only, TMDB can't filter shows by it. */
+                cast?: number[];
+                sort?: components["schemas"]["SearchSort"];
+                page?: components["parameters"]["PageParam"];
+                /** @description Page size. Defaults to Elementum's `results_per_page` setting. */
+                limit?: components["parameters"]["LimitParam"];
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["MediaItemPage"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getSearchFilters: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchFilters"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
     listLibraryMovies: {
         parameters: {
             query?: {
@@ -2957,6 +3192,41 @@ export interface operations {
         responses: {
             200: components["responses"]["MediaItemPage"];
             401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    listTraktCalendar: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["PageParam"];
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path: {
+                media: components["parameters"]["MediaParam"];
+                calendar: components["schemas"]["TraktCalendarName"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["TrackerUnavailable"];
             default: components["responses"]["Error"];
         };
     };
@@ -3710,6 +3980,60 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    recheckTorrent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 40 hex characters, case-insensitive. */
+                info_hash: components["parameters"]["InfoHashParam"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Started */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    assignTorrent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 40 hex characters, case-insensitive. */
+                info_hash: components["parameters"]["InfoHashParam"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TorrentItem"];
+            };
+        };
+        responses: {
+            /** @description Assigned */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
     removeTorrent: {
         parameters: {
             query?: {
@@ -3910,6 +4234,37 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    searchPeople: {
+        parameters: {
+            query: {
+                query: string;
+                /**
+                 * @description Metadata language, `ll` or `ll-CC`. Defaults to Elementum's language.
+                 *     Images, logos and videos are also requested in this language first, then Elementum's second
+                 *     language, English, and no language.
+                 */
+                lang?: components["parameters"]["LangParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonName"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             default: components["responses"]["Error"];
         };
     };

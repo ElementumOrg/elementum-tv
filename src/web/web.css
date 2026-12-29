@@ -652,6 +652,10 @@
     flex-wrap: wrap;
   }
 
+  .web .field {
+    margin-right: 24px;
+  }
+
   .web .field input,
   .web .settings-row b {
     flex: 1 1 100%;
@@ -747,4 +751,16 @@
   .web .guide-channel .channel-number {
     display: none;
   }
+}
+
+/* A leftover file in the browser's own player */
+.web .dialog.leftover video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: #000;
+}
+
+.web .dialog.leftover a {
+  color: inherit;
 }

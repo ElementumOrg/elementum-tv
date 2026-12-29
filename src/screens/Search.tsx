@@ -13,6 +13,7 @@ import { LIMIT, PagedGrid, useViewButton } from '../ui/Paged';
 import { TextField } from '../ui/TextField';
 import { TorrentSearch } from '../web/TorrentSearch';
 import { openDetails } from './Details';
+import { openFind } from './Find';
 
 export const DEBOUNCE_MS = 600;
 const MIN_CHARS = 2;
@@ -82,6 +83,7 @@ export function Search() {
                   commit(x === 'torrent' ? '' : value);
                 }} />
             ))}
+            <Button icon="settings" label={t('find.title')} onPress={openFind} />
             {type !== 'torrent' && viewButton}
           </div>
           {value.trim() ? (

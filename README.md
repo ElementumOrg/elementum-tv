@@ -38,21 +38,21 @@ On LG, install `Elementum-<version>.ipk` from the same release (see [INSTALL.md]
 ## Features
 
 - Home rows (Next up, trending, watchlist) and a Library screen.
-- Browse movies and shows (popular, trending and more), search, details, seasons and episodes, with a
-  focus on the first unwatched episode.
+- Browse movies and shows (popular, trending, IMDb Top 250, random and more), search, advanced search (title, years,
+  genres, countries, languages, cast), details, seasons and episodes, with a focus on the first unwatched episode.
 - Posters carry badges (library, collection, watchlist, watched) and progress bars; watched state is
   shown for movies, episodes and seasons.
 - Context menu (long-press OK, ⋮ or right click in a browser): add to or remove from the library, watchlist and
   collection, mark watched or unwatched.
-- Trakt and other tracker lists (movies and shows), shown under the tracker's name.
+- Trakt and other tracker lists (movies and shows), shown under the tracker's name, and Trakt's calendars.
 - TV channels from IPTV playlists (M3U by address, path or upload): groups, sorting by number or name, quick switching,
   a list of channels over the playing one (hold OK), and a TV guide (XMLTV) with now, next and the days ahead.
 - Torrents screen: progress, speed, peers, ratios and totals, sorting, pause, resume and remove (one, selected or
-  all), and the choice of files.
+  all), the choice of files, checking the data again, and assigning a torrent to a movie or episode.
 - Elementum's own settings, as Kodi shows them.
 - In a browser also: list or poster view, play in a chosen Kodi, add torrents by link or file, search torrents by any
-  text, the piece map, cleaning up leftover files in the download folder, and a log upload for
-  reporting issues.
+  text, the piece map, the torrents history, cleaning up or playing leftover files in the download folder, and a log
+  upload for reporting issues.
 - Actor pages with their movies and shows.
 - Stream list with quality, codec, audio, size, seeds and provider badges.
 - Player built on Samsung's AVPlay: seek (±10 s, FF/RW ±60 s), resume, and audio and subtitle switching without

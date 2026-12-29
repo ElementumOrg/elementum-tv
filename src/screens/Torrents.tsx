@@ -10,9 +10,11 @@ import { ListItem } from '../ui/ListItem';
 import { tick } from '../ui/Paged';
 import { Spinner } from '../ui/Spinner';
 import { AddTorrent, PlayInKodi, route } from '../web/daemon';
+import { openHistory } from '../web/TorrentHistory';
 import { Button } from '../ui/Button';
 import { Chooser } from './Browse';
 import { openDetails } from './Details';
+import { openAssign } from './Assign';
 import { itemOf, useAssigned } from './assigned';
 import { metaLine } from './meta';
 import { openFiles } from './TorrentFiles';
@@ -97,6 +99,7 @@ export function Torrents() {
       : act(x, { paused: true, state: 'paused' }, () => post('/torrents/{info_hash}/pause', { path: path(x) }));
   const remove = (x: Torrent, deleteFiles: boolean) =>
     act(x, null, () => del('/torrents/{info_hash}', { path: path(x), query: { delete_files: deleteFiles } }));
+  const recheck = (x: Torrent) => act(x, { state: 'checking' }, () => post('/torrents/{info_hash}/recheck', { path: path(x) }));
   const all = (paused: boolean) =>
     void post(paused ? '/torrents/pause' : '/torrents/resume').then(() => live.current && poller.start(), () => showToast(t('torrents.failed')));
   const pick = (h: string) => setPicked((p) => p && (p.indexOf(h) < 0 ? p.concat(h) : p.filter((x) => x !== h)));
@@ -126,6 +129,7 @@ export function Torrents() {
           <Button scroll icon="select" label={t('torrents.select')} onPress={() => setPicked([])} />
           <Chooser label={t('torrents.sort')} icon="sort"
             choices={SORTS.map((s) => ({ label: tick(t('torrents.sort.' + s), s === sort), action: () => setSort((chosenSort = s)) }))} />
+          {__WEB__ && <Button icon="clock" label={t('history.title')} onPress={openHistory} />}
         </div>
       )}
       {shown!.length === 0 && <p class="empty">{t('torrents.empty')}</p>}
@@ -156,6 +160,8 @@ export function Torrents() {
           { label: t(cur.paused ? 'torrents.resume' : 'torrents.pause'), icon: cur.paused ? 'play' : 'pause', onPress: () => (close(), void setPaused(cur, !cur.paused)) },
           ...(__WEB__ ? [{ label: t('torrents.play_kodi'), icon: 'shows' as const, onPress: () => (close(), setInKodi(cur.info_hash)) }] : []),
           { label: t('torrents.files'), icon: 'files', onPress: () => (close(), openFiles(cur.info_hash, cur.name)) },
+          { label: t('torrents.recheck'), icon: 'retry', onPress: () => (close(), void recheck(cur)) },
+          { label: t('torrents.assign'), icon: 'link', onPress: () => (close(), openAssign(cur)) },
           { label: t('torrents.remove'), icon: 'remove', onPress: () => (close(), setRemoving([cur.info_hash])) },
           ...(cur.tmdb_id ? [{ label: t('torrents.open_details'), icon: 'info' as const, onPress: () => (close(), openAssigned(cur)) }] : []),
           { label: t('common.close'), icon: 'close', onPress: close },

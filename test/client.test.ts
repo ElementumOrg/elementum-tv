@@ -48,6 +48,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+test('sends a list as one parameter per value', () => {
+  get('/search/{media}/advanced', { path: { media: 'movies' }, query: { genre: [28, 12], country: [] } });
+  expect(last().url).toMatch(/\/search\/movies\/advanced\?genre=28&genre=12$/);
+});
+
 test('builds the URL from settings, path params and query; parses JSON', async () => {
   vi.stubGlobal('localStorage', { getItem: (k: string) => ({ 'elementum.ip': '192.168.1.2' } as Record<string, string>)[k] || null });
   const req = get('/movies/lists/{list}', { path: { list: 'top_rated' }, query: { page: 2, lang: 'de-DE', genre: undefined } });

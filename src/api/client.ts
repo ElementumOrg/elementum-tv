@@ -67,6 +67,9 @@ export const put = <P extends PathsWith<'put'>>(path: P, opts: Options<Op<P, 'pu
 export const del = <P extends PathsWith<'delete'>>(path: P, opts: Options<Op<P, 'delete'>> = {}) =>
   request<Ok<Op<P, 'delete'>>>('DELETE', path, opts);
 
+/** The request with its answer changed by `f`; still cancellable. */
+export const mapped = <T, R>(r: Request<T>, f: (x: T) => R): Request<R> => Object.assign(r.then(f), { abort: r.abort });
+
 export function baseUrl(s: Server) {
   // The Web UI's copy of /api on its own server, where the browser's login applies.
   return __WEB__ ? location.origin + '/webui' : `http://${s.ip}:${s.port}/api`;
@@ -77,7 +80,8 @@ function buildUrl(s: Server, path: string, params: unknown, query: unknown) {
   const url = baseUrl(s) + path.replace(/\{(\w+)\}/g, (_, k: string) => encodeURIComponent(String(p[k])));
   const q = (query || {}) as Record<string, unknown>;
   const parts: string[] = [];
-  for (const k in q) if (q[k] != null) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k])));
+  // a list is sent as one parameter per value
+  for (const k in q) if (q[k] != null) ([] as unknown[]).concat(q[k]).forEach((v) => parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v))));
   return parts.length ? url + '?' + parts.join('&') : url;
 }
 
