@@ -146,7 +146,7 @@ src/i18n/      one JSON per language; en.json is the source
 src/web/       what only the Web UI has: history, styles, Kodi, adding torrents
 web/           Web UI favicon
 public/        config.xml, icon
-scripts/       api:sync, sync-languages, release-min-version
+scripts/       api:sync, sync-languages, version, release-min-version
 test/          vitest tests
 docs/          notes, install helpers, screenshots, translations
 ```
@@ -154,11 +154,18 @@ docs/          notes, install helpers, screenshots, translations
 ## How releases are built
 
 `.github/workflows/build.yml` runs typecheck and tests, then packages `dist/` into `Elementum-<version>.wgt`
-with the Tizen Studio CLI. Every run uploads the `wgt` and `dist` artifacts. Pushing a tag `v<version>`
-(it must equal `package.json`'s version) also creates a GitHub Release with the `.wgt` attached.
+with the Tizen Studio CLI. Every run uploads the `wgt` and `dist` artifacts. Pushing a tag also creates a
+GitHub Release with the `.wgt` and `.ipk` attached:
 
-A release requires the latest released Elementum (`scripts/release-min-version.sh`, run for tags only). When the app
-uses an API that is not in a release yet, the build fails: release Elementum first, then re-run the workflow.
+```bash
+git tag v0.5.0 && git push origin v0.5.0
+```
+
+Nothing needs to be changed before: the build takes the version from the tag, writes it to all files that have it and
+dates the "Unreleased" part of `CHANGELOG.md` (`scripts/version.mjs`), and commits that to `main` after the release.
+
+A release requires the latest published Elementum (`scripts/release-min-version.sh`). When the app uses an API that is
+not in it yet, the build fails: release Elementum first, then re-run the workflow.
 
 Optional repository secrets `TIZEN_AUTHOR_P12_BASE64` (`base64 -w0 author.p12`) and `TIZEN_AUTHOR_PASSWORD` give
 release builds a stable Tizen author certificate. They are used on pushes only; pull requests and runs without
