@@ -19,7 +19,7 @@ test('dist-web is what Elementum serves at /web/, without the TV parts', () => {
 
 test('the TV build has none of the browser parts', () => {
   const js = Object.keys(tv).map((k) => tv[k]).join('');
-  expect(js).not.toMatch(/\/webui|\/kodis|showModal|IntersectionObserver|mpegts|MediaSource/);
+  expect(js).not.toMatch(/\/webui|\/kodis|\/cmd\/paste|showModal|IntersectionObserver|mpegts|MediaSource/);
 });
 
 test('browser Back: closes a screen, changes the tab, or passes a screen that is gone', () => {

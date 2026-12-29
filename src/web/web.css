@@ -336,6 +336,14 @@
   overflow-wrap: anywhere;
 }
 
+.web .settings-row a {
+  color: inherit;
+}
+
+.web a.btn {
+  text-decoration: none;
+}
+
 /* Back over every page opened from a list */
 .web .layer {
   display: flex;

@@ -11,6 +11,7 @@ import { showToast } from '../ui/ItemMenu';
 import { LinkTracker } from '../ui/LinkTracker';
 import { tick } from '../ui/Paged';
 import { KodiRow } from '../web/KodiRow';
+import { Support } from '../web/Support';
 import { openElementumSettings } from './ElementumSettings';
 import type { Setting } from './elementum-settings-util';
 import { openKeyTest } from './KeyTest';
@@ -83,6 +84,7 @@ export function Settings() {
         <span>{t('settings.key_test')}</span>
         <Button icon="info" label={t('settings.key_test')} onPress={openKeyTest} />
       </div>}
+      {__WEB__ && <Support />}
       <h2>{t('settings.about')}</h2>
       <div class="settings-row">
         <span>{t('whatsnew.title')}</span>
