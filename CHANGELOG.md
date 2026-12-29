@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-29
 
 - Elementum's questions about playback now show here, on the device that plays: use a torrent it already has, continue from where you stopped, and keep downloading or delete the files after stopping.
 - Adding a movie or show that was removed from the library asks first, and the first search offers to import the settings of the Burst add-on, as in Kodi.
@@ -19,6 +19,7 @@
 - In a browser: Torrents → Torrents history lists the torrents added before, to download or play them in Kodi again.
 - In a browser: Settings → Storage plays the leftover video and audio files the browser can play, and downloads the others.
 - In a browser: Settings → Support has the documentation, where to report an issue, and a button that uploads the log and gives a link to it.
+- Needs Elementum 0.1.124 or newer.
 
 ## 0.4.0 - 2026-12-24
 
