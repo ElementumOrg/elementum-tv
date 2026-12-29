@@ -42,7 +42,7 @@ export interface Options<O> {
   path?: Params<O> extends { path?: infer X } ? X : never;
   query?: Params<O> extends { query?: infer X } ? X : never;
   body?: Body<O>;
-  /** ms; default 15 s (75 s for list GETs). Stream search passes 60 s; a call with its own timeout is never resent. */
+  /** ms; default 15 s (75 s for list GETs). Stream search passes 120 s; a call with its own timeout is never resent. */
   timeout?: number;
   /**
    * Skip the waiting dialog and the 401 → Setup handling: Setup's own test, the waiting dialog's probe,

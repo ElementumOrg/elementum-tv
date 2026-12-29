@@ -100,6 +100,8 @@ export interface paths {
          * Search providers for a movie
          * @description Blocking call, bounded by Elementum's provider timeout (can take ~1 min).
          *     Sorted by Elementum's sorting settings. An empty array means no results.
+         *     The first built-in search offers `client_id` to import the settings of the Burst add-on, when there are
+         *     any: allow another minute for the answer.
          */
         get: operations["listMovieStreams"];
         put?: never;
@@ -285,8 +287,10 @@ export interface paths {
         put?: never;
         /**
          * Add a movie or show to the Elementum library
-         * @description Writes the library files like the Kodi "add to library" action (a movie removed earlier is added again), and syncs the linked tracker
+         * @description Writes the library files like the Kodi "add to library" action, and syncs the linked tracker
          *     when Elementum's settings ask for that. Adding an item that is already there is a no-op.
+         *     For an item removed earlier `client_id` is asked first (allow a minute for the answer); a No is 409
+         *     `declined`. Without `client_id` it is added again.
          *     Kodi's library scan is not triggered; an Elementum-only library does not need it.
          */
         post: operations["addToLibrary"];
@@ -1046,7 +1050,7 @@ export interface paths {
         /**
          * Answer a question, or cancel a progress dialog
          * @description `yes` answers a `confirm`, `selected` a `select`, `text` an `input`; `cancel` dismisses a question
-         *     (the server then uses its default) or stops a `progress`. `text` events are closed with any answer.
+         *     (a No for a `confirm`, else the server uses its default) or stops a `progress`. `text` events are closed with any answer.
          *     400 also covers an invalid answer (index out of range, no index, text too long); the question stays open.
          *     410 means another client answered first, or the request timed out.
          */
@@ -1138,7 +1142,7 @@ export interface components {
             message: string;
         };
         /** @enum {string} */
-        ErrorCode: "bad_request" | "unauthorized" | "forbidden" | "not_found" | "tracker_not_authorized" | "already_in_library" | "tracker_unsupported" | "providers_unavailable" | "playback_failed" | "not_implemented" | "internal_error" | "ui_request_expired";
+        ErrorCode: "bad_request" | "unauthorized" | "forbidden" | "not_found" | "tracker_not_authorized" | "already_in_library" | "declined" | "tracker_unsupported" | "providers_unavailable" | "playback_failed" | "not_implemented" | "internal_error" | "ui_request_expired";
         UIEventBatch: {
             /**
              * Format: int64
@@ -2206,7 +2210,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description The item is already in the Kodi library, outside Elementum's own (`already_in_library`). Adding it again would duplicate it. */
+        /** @description The item is already in the Kodi library, outside Elementum's own (`already_in_library`). Adding it again would duplicate it. Or the user chose not to add an item removed earlier (`declined`). */
         AlreadyInLibrary: {
             headers: {
                 [name: string]: unknown;
@@ -2259,6 +2263,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description The `/ui/events` client to ask. Without it nothing is asked. */
+        ClientIdParam: string;
         PageParam: number;
         /** @description Page size. Defaults to Elementum's `results_per_page` setting. */
         LimitParam: number;
@@ -2442,7 +2448,10 @@ export interface operations {
     };
     listMovieStreams: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The `/ui/events` client to ask. Without it nothing is asked. */
+                client_id?: components["parameters"]["ClientIdParam"];
+            };
             header?: never;
             path: {
                 tmdb_id: components["parameters"]["TmdbIdParam"];
@@ -2594,7 +2603,10 @@ export interface operations {
     };
     listEpisodeStreams: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The `/ui/events` client to ask. Without it nothing is asked. */
+                client_id?: components["parameters"]["ClientIdParam"];
+            };
             header?: never;
             path: {
                 tmdb_id: components["parameters"]["TmdbIdParam"];
@@ -2754,7 +2766,10 @@ export interface operations {
     };
     addToLibrary: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The `/ui/events` client to ask. Without it nothing is asked. */
+                client_id?: components["parameters"]["ClientIdParam"];
+            };
             header?: never;
             path: {
                 media: components["parameters"]["MediaParam"];

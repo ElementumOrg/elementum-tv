@@ -4,7 +4,7 @@ import { SpatialNavigation } from '@noriginmedia/norigin-spatial-navigation';
 import { ApiError, errorText, del, post } from '../api/client';
 import { t } from '../i18n';
 import { enter, onKey } from '../nav/keys';
-import { dispatcher } from '../uiClient';
+import { clientId, dispatcher } from '../uiClient';
 import { Dialog } from './Dialog';
 import { Icon, type IconName } from './Icon';
 import { trackerLinked, trackerName } from '../tracker';
@@ -80,9 +80,12 @@ export async function runOp(ref: Ref, op: Op) {
   const media = ref.kind === 'movie' ? 'movies' : 'shows';
   try {
     if (verb) {
-      const url = list === 'library' ? '/library/{media}/{tmdb_id}' : list === 'watchlist' ? '/tracker/{media}/watchlist/{tmdb_id}' : '/tracker/{media}/collection/{tmdb_id}';
-      const opts = { path: { media, tmdb_id: ref.tmdb_id } as const, timeout: list === 'library' ? undefined : 30000 };
-      await (verb === 'add' ? post(url, opts) : del(url, opts));
+      const url = list === 'watchlist' ? '/tracker/{media}/watchlist/{tmdb_id}' : '/tracker/{media}/collection/{tmdb_id}';
+      const path = { media, tmdb_id: ref.tmdb_id } as const;
+      // Adding may first ask, for a minute, about an item removed earlier.
+      if (op === 'library_add') await post('/library/{media}/{tmdb_id}', { path, query: { client_id: clientId() }, timeout: 90000 });
+      else if (op === 'library_remove') await del('/library/{media}/{tmdb_id}', { path });
+      else await (verb === 'add' ? post(url, { path, timeout: 30000 }) : del(url, { path, timeout: 30000 }));
     }
     else {
       const body = { tmdb_id: ref.tmdb_id, season: ref.season, episode: ref.episode };
@@ -94,7 +97,7 @@ export async function runOp(ref: Ref, op: Op) {
     notify(t('menu.done.' + op));
   } catch (e) {
     restoreOverride(ref, Object.keys(patch), before);
-    notify(opError(e));
+    if (!(e instanceof ApiError && e.code === 'declined')) notify(opError(e)); // the user's own No needs no message
   }
 }
 

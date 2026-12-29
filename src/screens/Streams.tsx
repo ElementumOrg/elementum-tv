@@ -26,7 +26,7 @@ export function openStreams(target: StreamTarget) {
   stack.push(() => <StreamsScreen target={target} />);
 }
 
-const SEARCH_TIMEOUT = 60000;
+const SEARCH_TIMEOUT = 120000; // a minute, and another for the question of the first search
 const ASK_TIMEOUT = 130000; // two questions, a minute each
 
 const playbackBody = (target: StreamTarget, uri?: string): PlaybackBody => ({
@@ -43,10 +43,12 @@ const startSession = (body: PlaybackBody): Promise<Session> =>
   post('/playback', { body }).then((s) => s || Promise.reject(new ApiError('api', 404, 'not_found')));
 
 function search(target: StreamTarget) {
+  const query = { client_id: clientId() };
   return target.type === 'movie'
-    ? get('/movies/{tmdb_id}/streams', { path: { tmdb_id: target.tmdb_id }, timeout: SEARCH_TIMEOUT })
+    ? get('/movies/{tmdb_id}/streams', { path: { tmdb_id: target.tmdb_id }, query, timeout: SEARCH_TIMEOUT })
     : get('/shows/{tmdb_id}/seasons/{season}/episodes/{episode}/streams', {
         path: { tmdb_id: target.tmdb_id, season: target.season, episode: target.episode },
+        query,
         timeout: SEARCH_TIMEOUT,
       });
 }

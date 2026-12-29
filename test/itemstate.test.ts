@@ -170,3 +170,12 @@ test('successful op keeps the override until the server data catches up', async 
   expect(effectiveOverride(r, { in_library: false })).toEqual({ in_library: true });
   expect(effectiveOverride(r, { in_library: true })).toBeUndefined(); // server agrees: dropped
 });
+
+test('add to library names the client to ask; a declined add restores the state without a message', async () => {
+  const c = await import('../src/api/client');
+  const r = { kind: 'movie' as const, tmdb_id: 15 };
+  (c.post as any).mockRejectedValueOnce(new ApiError('api', 409, 'declined'));
+  await runOp(r, 'library_add');
+  expect((c.post as any).mock.calls.pop()[1].query.client_id).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
+  expect(getOverride(r)).toEqual({});
+});
