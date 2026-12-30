@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { change, evaluate, parse, sections, shownValue, valuesOf, type Setting } from '../src/screens/elementum-settings-util';
+import { change, evaluate, logButtons, parse, sections, shownValue, valuesOf, type Setting } from '../src/screens/elementum-settings-util';
 
 const s = (p: Partial<Setting>): Setting => ({ id: 'x', type: 'text', label: 'X', value: '', ...p });
 
@@ -37,4 +37,12 @@ test('values as shown, and what an edit may be', () => {
   expect(shownValue(s({ secret: true, has_value: true }), '', true, 'set')).toBe('–');
   const slider = s({ type: 'slider', range: '1,1,120' });
   expect([parse(slider, '120'), parse(slider, '0'), parse(slider, 'x'), parse(s({ type: 'number' }), ' -5 '), parse(s({}), ' a')]).toEqual(['120', null, null, '-5', ' a']);
+});
+
+test('the logs to upload are those Elementum has a button for', () => {
+  const button = (id: string, action?: string) => ({ id, type: 'action', label: 'x', action, value: '' }) as Setting;
+  const all = [button('action_cmd_paste_bundle', '/cmd/paste/bundle'), button('action_cmd_paste_elementum', '/cmd/paste/elementum'), button('action_cmd_paste_all', '/cmd/paste/all')];
+  expect(logButtons(all)).toEqual([{ name: 'Elementum', action: '/cmd/paste/elementum' }, { name: 'Kodi', action: '/cmd/paste/bundle' }]);
+  expect(logButtons(all.slice(1)).map((b) => b.name)).toEqual(['Elementum']);
+  expect(logButtons([])).toEqual([]);
 });

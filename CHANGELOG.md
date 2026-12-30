@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings → Upload the log: choose Elementum's own log or, with a Kodi connected, Kodi's. On the TV too, where the link is shown on the screen. Elementum's own log needs Elementum 0.1.125 or newer.
+
 ## 0.5.0 - 2026-12-29
 
 - Elementum's questions about playback now show here, on the device that plays: use a torrent it already has, continue from where you stopped, and keep downloading or delete the files after stopping.

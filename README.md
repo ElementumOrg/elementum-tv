@@ -49,10 +49,9 @@ On LG, install `Elementum-<version>.ipk` from the same release (see [INSTALL.md]
   a list of channels over the playing one (hold OK), and a TV guide (XMLTV) with now, next and the days ahead.
 - Torrents screen: progress, speed, peers, ratios and totals, sorting, pause, resume and remove (one, selected or
   all), the choice of files, checking the data again, and assigning a torrent to a movie or episode.
-- Elementum's own settings, as Kodi shows them.
+- Elementum's own settings, as Kodi shows them, and uploading its log or Kodi's for reporting issues.
 - In a browser also: list or poster view, play in a chosen Kodi, add torrents by link or file, search torrents by any
-  text, the piece map, the torrents history, cleaning up or playing leftover files in the download folder, and a log
-  upload for reporting issues.
+  text, the piece map, the torrents history, and cleaning up or playing leftover files in the download folder.
 - Actor pages with their movies and shows.
 - Stream list with quality, codec, audio, size, seeds and provider badges.
 - Player built on Samsung's AVPlay: seek (±10 s, FF/RW ±60 s), resume, and audio and subtitle switching without

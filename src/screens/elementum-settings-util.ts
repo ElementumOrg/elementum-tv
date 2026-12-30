@@ -71,3 +71,11 @@ export function parse(s: Setting, text: string): string | null {
   const r = (s.range || '').split(',').map(Number);
   return s.type === 'slider' && r.length === 3 && (+v < r[0] || +v > r[2]) ? null : String(+v);
 }
+
+const LOGS: { [id: string]: string } = { action_cmd_paste_elementum: 'Elementum', action_cmd_paste_bundle: 'Kodi' };
+
+/** The logs that can be uploaded: Elementum has a settings button for each, for Kodi's only when there is a Kodi. */
+export const logButtons = (settings: Setting[]) => settings
+  .filter((s) => s.id && LOGS[s.id] && s.action)
+  .map((s) => ({ name: LOGS[s.id!], action: s.action! }))
+  .sort((a, b) => (a.name < b.name ? -1 : 1));

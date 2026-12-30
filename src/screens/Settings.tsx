@@ -16,6 +16,7 @@ import { Support } from '../web/Support';
 import { openElementumSettings } from './ElementumSettings';
 import type { Setting } from './elementum-settings-util';
 import { openKeyTest } from './KeyTest';
+import { LogUpload } from './LogUpload';
 import { openSearchSettings } from './SearchSettings';
 import { openWhatsNew } from './WhatsNew';
 
@@ -90,7 +91,7 @@ export function Settings() {
         <span>{t('settings.key_test')}</span>
         <Button icon="info" label={t('settings.key_test')} onPress={openKeyTest} />
       </div>}
-      {__WEB__ && <Support />}
+      {__WEB__ ? <Support /> : <LogUpload />}
       <h2>{t('settings.about')}</h2>
       <div class="settings-row">
         <span>{t('whatsnew.title')}</span>
