@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Android app for phones and tablets (Android 8.0 or newer): Elementum's Web UI with a native video player, and the choice of audio and subtitles. It needs Elementum newer than 0.1.125.
+- In a browser without fullscreen, as on iPhone, the player no longer shows the fullscreen button.
+
 ## 0.6.0 - 2026-12-31
 
 - Settings → Upload the log: choose Elementum's own log or, with a Kodi connected, Kodi's. On the TV too, where the link is shown on the screen. Elementum's own log needs Elementum 0.1.125 or newer.

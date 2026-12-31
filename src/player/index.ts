@@ -1,3 +1,4 @@
+import { createAndroid, send } from './android';
 import { createAvplay } from './avplay';
 import { createHtml5 } from './html5';
 
@@ -8,7 +9,7 @@ export interface Track {
   current: boolean;
 }
 
-/** What the player screen needs; AVPlay (Tizen) and HTML5 `<video>` (browser) both implement it. */
+/** What the player screen needs; AVPlay (Tizen), HTML5 `<video>` (browser) and the Android app implement it. */
 export interface Player {
   open(url: string, startS: number): void;
   play(): void;
@@ -30,15 +31,23 @@ export interface Player {
 
 /** `host` receives the video surface (and the subtitle overlay on AVPlay). */
 export function create(host: HTMLElement, live?: boolean): Player {
+  if (__WEB__ && isAndroid()) return createAndroid(host, live); // __WEB__ again: the minifier does not see into isAndroid()
   return window.webapis && window.webapis.avplay ? createAvplay(host) : createHtml5(host, live);
 }
 
 export const isAvplay = () => !!(window.webapis && window.webapis.avplay);
 
-/** AVPlay's video plane is behind the page, so the page must be see-through. Returns what undoes it. */
+export const isAndroid = () => __WEB__ && !!window.ElementumAndroid;
+
+/** The video plane of AVPlay and of the Android app is behind the page, so the page must be see-through. Returns what undoes it. */
 export function showVideoPlane(host: HTMLElement): () => void {
-  if (!isAvplay()) return () => {};
+  const android = __WEB__ && isAndroid();
+  if (!isAvplay() && !android) return () => {};
   const was = [document.documentElement, document.body, host.parentElement!].map((el) => [el, el.style.background] as const);
   was.forEach(([el]) => (el.style.background = 'transparent'));
-  return () => was.forEach(([el, b]) => (el.style.background = b));
+  if (android) send({ cmd: 'screen', on: true });
+  return () => {
+    was.forEach(([el, b]) => (el.style.background = b));
+    if (android) send({ cmd: 'screen', on: false });
+  };
 }

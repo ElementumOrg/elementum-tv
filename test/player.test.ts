@@ -280,3 +280,66 @@ test('html5: hidden pauses and a later track switch does not resume; close drops
   p.close();
   expect(don.visibilitychange).toEqual([]);
 });
+
+const mkAndroid = (live?: boolean) => {
+  const sent: any[] = [];
+  const bridge: NonNullable<Window['ElementumAndroid']> = { postMessage: (m) => void sent.push(JSON.parse(m)), onmessage: null };
+  vi.stubGlobal('__WEB__', true);
+  vi.stubGlobal('window', { ElementumAndroid: bridge });
+  vi.stubGlobal('location', { href: 'http://tv:65220/web/' });
+  const add = vi.fn();
+  const p = create({ classList: { add } } as unknown as HTMLElement, live);
+  p.open('/files/a.mkv', 30);
+  const id: number = sent[0].id;
+  const fire = (ev: object, to = id) => bridge.onmessage!({ data: JSON.stringify({ id: to, ...ev }) });
+  return { p, sent, add, id, fire };
+};
+
+test('android: create() picks it with the bridge and sends the messages', () => {
+  const { p, sent, add, id, fire } = mkAndroid(true);
+  expect(add).toHaveBeenCalledWith('avplay');
+  p.play();
+  p.pause();
+  p.seek(10);
+  fire({ ev: 'tracks', audio: A, text: [] });
+  p.setTrack('audio', 1);
+  expect(p.tracks('audio').map((t) => t.current)).toEqual([false, true]);
+  p.close();
+  expect(sent).toEqual([
+    { cmd: 'open', id, url: 'http://tv:65220/files/a.mkv', start: 30, live: true },
+    { cmd: 'play' },
+    { cmd: 'pause' },
+    { cmd: 'seek', s: 10 },
+    { cmd: 'track', kind: 'audio', index: 1 },
+    { cmd: 'close' },
+  ]);
+  expect(mkAndroid().id).not.toBe(id);
+});
+
+test('android: events drive the callbacks; those of another id do nothing', () => {
+  const { p, id, fire } = mkAndroid();
+  const on = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+  [p.onState, p.onBuffering, p.onError, p.onEnded] = on;
+  const all = (to: number) => [{ ev: 'time', position: 5, duration: 100 }, { ev: 'state', playing: true }, { ev: 'buffering', percent: 100 }, { ev: 'error', message: 'x' }, { ev: 'ended' }].forEach((e) => fire(e, to));
+  all(id - 1);
+  expect([p.position(), p.duration(), ...on.map((f) => f.mock.calls.length)]).toEqual([0, 0, 0, 0, 0, 0]);
+  all(id);
+  expect([p.position(), p.duration()]).toEqual([5, 100]);
+  expect(on.map((f) => f.mock.calls)).toEqual([[[true]], [[100]], [['x']], [[]]]);
+});
+
+test('android: done of a seek comes once, on seeked, error, ended or a newer seek', () => {
+  const { p, fire } = mkAndroid();
+  for (const ev of ['seeked', 'error', 'ended']) {
+    const done = vi.fn();
+    p.seek(7, done);
+    expect(p.position()).toBe(7);
+    fire({ ev });
+    fire({ ev });
+    expect(done).toHaveBeenCalledTimes(1);
+  }
+  const done = vi.fn();
+  p.seek(1, done);
+  p.seek(2);
+  expect(done).toHaveBeenCalledTimes(1);
+});

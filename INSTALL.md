@@ -1,6 +1,6 @@
-# Installing Elementum on a Samsung or LG TV
+# Installing Elementum on a Samsung or LG TV, or on Android
 
-Jump to [Samsung (Tizen)](#samsung-tizen) or [LG (webOS)](#lg-webos).
+Jump to [Samsung (Tizen)](#samsung-tizen), [LG (webOS)](#lg-webos) or [Android](#android).
 
 ## Samsung (Tizen)
 
@@ -193,3 +193,29 @@ with Dev Manager (it also manages rooted TVs; turn on SSH in Homebrew Channel's 
 
 Troubleshooting: the **Both** list in [Troubleshooting](#troubleshooting-pending-verification-on-a-real-tv) also
 applies to LG.
+
+## Android
+
+For phones and tablets, not for Android TV. Tried on emulators only, not yet on a real phone.
+
+Requirements:
+
+- Android 8.0 or newer, with an up-to-date "Android System WebView" (105 or newer, Google Play updates it). In an
+  older one the menu lies over the video.
+- Elementum newer than 0.1.125, on another machine in the same network: the app does not contain it. With an older
+  Elementum the app opens, but the page's own player plays (no AC3, and for many files no choice of audio and
+  subtitles), and Settings has no "Change server".
+
+Install:
+
+1. On the phone, download `Elementum-<version>.apk` from
+   [GitHub Releases](https://github.com/ElementumOrg/elementum-tv/releases/latest) and open it. Android asks once to
+   allow installing apps from your browser or file manager.
+2. Start **Elementum**, enter your Elementum IP address (for example `192.168.1.10`; add `:port` if it is not
+   `65220`) and, if set, the login.
+
+To update, install the newer `.apk` over the old one. To change the server, use Settings → Change server. To
+uninstall, remove it like any other app.
+
+Sound: the app plays what the phone can decode. Many phones have no decoder for AC3, E-AC3, DTS or TrueHD: such a
+track has a ✕ in the list, and a film with only such a track plays without sound.

@@ -1,6 +1,6 @@
 # elementum-tv
 
-A Samsung (Tizen) and LG (webOS) TV app, and Elementum's Web UI: a front-end for
+A Samsung (Tizen) and LG (webOS) TV app, an Android phone and tablet app, and Elementum's Web UI: a front-end for
 [Elementum](https://github.com/elgatito/elementum) on your LAN. Browse movies and shows, search, pick a torrent
 stream and play it on the TV. The TV app talks to Elementum directly,
 and Elementum searches the torrent sites itself (its built-in search), so Kodi is optional.
@@ -27,6 +27,7 @@ and Elementum searches the torrent sites itself (its built-in search), so Kodi i
   (see INSTALL.md).
 - Or an LG TV with **webOS 4.0 or newer** (2018+ models), in Developer Mode or rooted with Homebrew Channel
   (see INSTALL.md). **Experimental: not yet tested on a real TV.**
+- Or an Android phone or tablet, see [Android app](#android-app).
 
 ## Install
 
@@ -34,6 +35,7 @@ See [INSTALL.md](INSTALL.md). The recommended way is **Apps2Samsung**, which sig
 [GitHub Releases](https://github.com/ElementumOrg/elementum-tv/releases/latest) for you
 (notes in [docs/apps2samsung.md](docs/apps2samsung.md)). The Tizen CLI works too.
 On LG, install `Elementum-<version>.ipk` from the same release (see [INSTALL.md](INSTALL.md#lg-webos)).
+On Android, install `Elementum-<version>.apk` (see [INSTALL.md](INSTALL.md#android)).
 
 ## Features
 
@@ -75,6 +77,21 @@ LG support is **experimental**. The maintainers have no LG TV, so nothing has be
 - In Developer Mode the session expires and the TV then removes sideloaded apps unless you renew it.
 - Please report what works and what doesn't: open a GitHub issue with the "LG webOS" template.
 
+## Android app
+
+A phone and tablet app: it shows Elementum's Web UI and plays video with a native player. It does not contain
+Elementum, which runs on another machine as above. It is not made for Android TV (no launcher entry, not tried with
+a remote). **It was tried on emulators with Android 13 and 16 only, not yet on a real phone.**
+
+- Android 8.0 or newer.
+- An up-to-date "Android System WebView", 105 or newer (Google Play updates it). In an older one the menu lies over the
+  video.
+- Elementum newer than 0.1.125, because the page's side of the player comes with Elementum's Web UI. With an older one
+  the app opens, but the page's own player plays (no AC3, and for many files no choice of audio and subtitles), and
+  Settings has no "Change server".
+- The app plays the sound that the phone can decode. Many phones have no decoder for AC3, E-AC3, DTS or TrueHD: such a
+  track has a ✕ in the list, and a film with only such a track plays without sound.
+
 ## Security notes
 
 - Elementum's API (`/api`) allows requests from **any origin** (CORS `*`), and its login is **off by
@@ -84,7 +101,7 @@ LG support is **experimental**. The maintainers have no LG TV, so nothing has be
   them in the TV app. Without Kodi (settings-file mode) pass those flags yourself; `settings.json` does not
   carry the login.
 - The login does not cover `/files/`, Elementum's file server used by Kodi.
-- The app stores the Elementum **password in plain text** on the TV.
+- The app stores the Elementum **password in plain text** on the TV, the Android app in its private storage.
 - Logins of private trackers entered in Built-in search settings are sent to Elementum and stored there
   (`providers/settings.json` in its profile), not on the TV. Elementum never sends passwords or passkeys back.
 - Stream links are HMAC-signed and expire, so the player needs no credentials, but do not share them.
@@ -120,6 +137,16 @@ syncing; do not edit them by hand. `min-version.ts` is the oldest Elementum with
 Releases require the latest Elementum release instead, see below.
 The unversioned API migration is pinned to daemon commit `f667ef3`.
 
+**Android app:** in `android/`, with JDK 21 and the Android SDK (platform 37.0, build-tools 36.0.0, `ANDROID_HOME`
+set). The APK is written below `android/app/build/outputs/apk/`.
+
+```sh
+cd android
+./gradlew testDebugUnitTest lintDebug assembleDebug
+# a signed release; without the two variables the APK is unsigned
+ELEMENTUM_KEYSTORE=/path/to/elementum.p12 ELEMENTUM_KEYSTORE_PASSWORD=... ./gradlew assembleRelease
+```
+
 **Against a dev daemon:** build and run Elementum from the `api` branch, open the dev server URL in Chrome and
 enter the daemon's IP and port (for example `127.0.0.1` and `65220`) on the setup screen. The API's CORS
 headers allow the browser to call it directly. Without a TV, playback uses an HTML5 player instead of AVPlay.
@@ -147,14 +174,15 @@ web/           Web UI favicon
 public/        config.xml, icon
 scripts/       api:sync, sync-languages, version, release-min-version
 test/          vitest tests
+android/       the Android app
 docs/          notes, install helpers, screenshots, translations
 ```
 
 ## How releases are built
 
 `.github/workflows/build.yml` runs typecheck and tests, then packages `dist/` into `Elementum-<version>.wgt`
-with the Tizen Studio CLI. Every run uploads the `wgt` and `dist` artifacts. Pushing a tag also creates a
-GitHub Release with the `.wgt` and `.ipk` attached:
+with the Tizen Studio CLI. It also packages the `.ipk` and builds the Android APK. Every run uploads the `wgt` and
+`dist` artifacts. Pushing a tag also creates a GitHub Release with the `.wgt`, `.ipk` and signed `.apk` attached:
 
 ```bash
 git tag v0.5.0 && git push origin v0.5.0
@@ -169,6 +197,16 @@ not in it yet, the build fails: release Elementum first, then re-run the workflo
 Optional repository secrets `TIZEN_AUTHOR_P12_BASE64` (`base64 -w0 author.p12`) and `TIZEN_AUTHOR_PASSWORD` give
 release builds a stable Tizen author certificate. They are used on pushes only; pull requests and runs without
 them sign with a throwaway certificate. Installers re-sign the package for the TV anyway.
+
+The Android APK is signed with the secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 elementum.p12`) and
+`ANDROID_KEYSTORE_PASSWORD`, on pushes only. A release needs them: without them the build of a tag fails, and other
+runs upload a debug build as the artifact `apk-debug`. Make the key once, outside the repository:
+
+```sh
+keytool -genkeypair -keystore elementum.p12 -storetype PKCS12 -alias elementum -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Keep the file and its password: Android updates an app only when the key stays the same.
 
 ## Translations
 

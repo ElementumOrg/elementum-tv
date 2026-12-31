@@ -520,6 +520,11 @@
   z-index: 8;
 }
 
+/* the see-through player of the Android app would show it */
+.web #app:has(.player.avplay) .sidebar {
+  visibility: hidden;
+}
+
 .web .player-bottom,
 .web .player-info {
   width: 100%;

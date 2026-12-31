@@ -289,10 +289,12 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
                     <div class="player-btn-ico"><Icon k="stop" /></div>
                     <div class="player-btn-label">{t('player.stop')}</div>
                   </button>
-                  <button type="button" class="player-btn" onClick={fullscreen}>
-                    <div class="player-btn-ico"><Icon k="fullscreen" /></div>
-                    <div class="player-btn-label">{t('player.fullscreen')}</div>
-                  </button>
+                  {document.fullscreenEnabled && (
+                    <button type="button" class="player-btn" onClick={fullscreen}>
+                      <div class="player-btn-ico"><Icon k="fullscreen" /></div>
+                      <div class="player-btn-label">{t('player.fullscreen')}</div>
+                    </button>
+                  )}
                 </>
               )}
             </div>

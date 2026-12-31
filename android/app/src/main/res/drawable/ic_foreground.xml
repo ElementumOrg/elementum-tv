@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The picture's 512x423, small enough for the launcher's mask. -->
+    <item
+        android:width="80dp"
+        android:height="66dp"
+        android:drawable="@drawable/icon"
+        android:gravity="center" />
+</layer-list>

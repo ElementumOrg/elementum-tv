@@ -211,7 +211,7 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
     { id: 'tracks', icon: 'language', label: t('player.tracks'), press: () => (setList(false), setTracks(tracks ? null : readTracks())), off: noChoice },
   ];
   if (guide) buttons.current.push({ id: 'guide', icon: 'calendar', label: t('iptv.guide'), press: browse });
-  if (__WEB__) buttons.current.push({ id: 'fullscreen', icon: 'fullscreen', label: t('player.fullscreen'), press: fullscreen });
+  if (__WEB__ && document.fullscreenEnabled) buttons.current.push({ id: 'fullscreen', icon: 'fullscreen', label: t('player.fullscreen'), press: fullscreen });
   const selected = __WEB__ ? '' : usable()[onButton()].id;
   const Press = __WEB__ ? 'button' : 'div';
   return (

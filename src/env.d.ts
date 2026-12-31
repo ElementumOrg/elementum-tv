@@ -49,4 +49,6 @@ interface AVPlayAPI {
 }
 interface Window {
   webapis?: { avplay?: AVPlayAPI };
+  /** Only in the Android app. */
+  ElementumAndroid?: { postMessage(message: string): void; onmessage: ((e: { data: string }) => void) | null };
 }

@@ -3,6 +3,8 @@ import { errorText, tooOldText, get, put } from '../api/client';
 import { tooOld } from '../api/version';
 import { openSetup } from '../connection';
 import { setTracker } from '../tracker';
+import { isAndroid } from '../player';
+import { send } from '../player/android';
 import { loadServer } from '../settings';
 import { apiLang, LANGUAGES, language, languageChoice, serverLanguage, setLanguage, t } from '../i18n';
 import { Button } from '../ui/Button';
@@ -53,10 +55,10 @@ export function Settings() {
   return (
     <div class="screen settings">
       <h1>{t('nav.settings')}</h1>
-      {!__WEB__ && <div class="settings-row">
+      {(!__WEB__ || isAndroid()) && <div class="settings-row">
         <span>{t('settings.server')}</span>
-        <b>{`${s.ip}:${s.port}`}</b>
-        <Button icon="link" label={t('settings.change_server')} onPress={() => void openSetup().then(() => setReload((n) => n + 1))} />
+        <b>{__WEB__ ? location.host : `${s.ip}:${s.port}`}</b>
+        <Button icon="link" label={t('settings.change_server')} onPress={() => (__WEB__ ? send({ cmd: 'server' }) : void openSetup().then(() => setReload((n) => n + 1)))} />
       </div>}
       {__WEB__ && <KodiRow />}
       <div class="settings-row">
