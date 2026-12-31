@@ -217,5 +217,4 @@ Install:
 To update, install the newer `.apk` over the old one. To change the server, use Settings → Change server. To
 uninstall, remove it like any other app.
 
-Sound: the app plays what the phone can decode. Many phones have no decoder for AC3, E-AC3, DTS or TrueHD: such a
-track has a ✕ in the list, and a film with only such a track plays without sound.
+Sound: AC3, E-AC3, DTS and TrueHD play on every phone, the app contains decoders for them.

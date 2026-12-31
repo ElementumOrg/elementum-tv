@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Android app for phones and tablets (Android 8.0 or newer): Elementum's Web UI with a native video player, and the choice of audio and subtitles. It needs Elementum newer than 0.1.125.
+- Android app for phones and tablets (Android 8.0 or newer): Elementum's Web UI with a native video player, and the choice of audio and subtitles. AC3, E-AC3, DTS and TrueHD sound plays on every phone. It needs Elementum newer than 0.1.125.
 - In a browser without fullscreen, as on iPhone, the player no longer shows the fullscreen button.
+- The license is now GPL-3.0 instead of MIT.
 
 ## 0.6.0 - 2026-12-31
 

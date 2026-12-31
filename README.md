@@ -89,8 +89,8 @@ a remote). **It was tried on emulators with Android 13 and 16 only, not yet on a
 - Elementum newer than 0.1.125, because the page's side of the player comes with Elementum's Web UI. With an older one
   the app opens, but the page's own player plays (no AC3, and for many files no choice of audio and subtitles), and
   Settings has no "Change server".
-- The app plays the sound that the phone can decode. Many phones have no decoder for AC3, E-AC3, DTS or TrueHD: such a
-  track has a ✕ in the list, and a film with only such a track plays without sound.
+- AC3, E-AC3, DTS and TrueHD sound plays on every phone: the app contains FFmpeg decoders for them, built by the Jellyfin
+  project ([source](https://github.com/jellyfin/jellyfin-androidx-media), GPL-3.0).
 
 ## Security notes
 
@@ -215,4 +215,5 @@ see [docs/translations.md](docs/translations.md).
 
 ## Changelog and license
 
-See [CHANGELOG.md](CHANGELOG.md). Licensed under the [MIT license](LICENSE).
+See [CHANGELOG.md](CHANGELOG.md). Licensed under the [GNU General Public License v3.0](LICENSE); versions up to 0.6.0
+are under the MIT license.

@@ -47,5 +47,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.11.2")
     implementation("androidx.media3:media3-ui:1.11.2")
     implementation("androidx.webkit:webkit:1.18.0")
+    // FFmpeg decoders for AC3, E-AC3, DTS and TrueHD (GPL-3.0). Made for Media3 1.9: play such files again after a Media3 update
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
     testImplementation("junit:junit:4.13.2")
 }
