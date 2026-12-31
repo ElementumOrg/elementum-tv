@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { around, createChannels, moveCursor, slot, step, windowFor, type Channel } from '../src/screens/iptv-util';
+import { afterEach, expect, test, vi } from 'vitest';
+import { around, createChannels, loadPlace, moveCursor, pageOf, placeOf, savePlace, slot, step, windowFor, type Channel } from '../src/screens/iptv-util';
 
 test('switching goes round the list', () => {
   expect([step(0, -1, 5), step(4, 1, 5), step(2, 1, 5), step(0, 1, 1), step(0, 1, 0)]).toEqual([4, 0, 3, 0, 0]);
@@ -43,4 +43,22 @@ test("the guide's cursor goes from programme to programme and the window follows
   expect(windowFor(100 * h, 3 * h, 104 * h, now)).toBe(104 * h);
   expect(windowFor(104 * h, 3 * h, 104 * h - 60, now)).toBe(102 * h);
   expect(windowFor(101 * h, 3 * h, now, now)).toBe(slot(now));
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('the last lineup and channel are kept, and unreadable ones start over', () => {
+  let kept: string | null = null;
+  vi.stubGlobal('localStorage', { getItem: () => kept, setItem: (_: string, v: string) => (kept = v), removeItem: () => (kept = null) });
+  const start = { lineup: { sort: 'number' }, index: 0 };
+  expect(loadPlace()).toEqual(start);
+  const place = { lineup: { sort: 'name' as const, playlist: 'p', group: '' }, index: 250 };
+  savePlace(place);
+  expect(loadPlace()).toEqual(place);
+  for (kept of ['{', 'null', '{"index":3}', '{"lineup":{"sort":"x"},"index":3}', '{"lineup":{"sort":"name"}}']) expect(loadPlace()).toEqual(start);
+});
+
+test('a place and its page', () => {
+  expect([0, 99, 100, 250].map(pageOf)).toEqual([1, 1, 2, 3]);
+  expect(placeOf(pageOf(250), 50)).toBe(250);
 });

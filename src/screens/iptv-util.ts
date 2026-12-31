@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { get } from '../api/client';
 import type { components } from '../api/schema';
 import { language } from '../i18n';
+import { load, save } from '../settings';
 
 export type Channel = components['schemas']['IptvChannel'];
 export type Programme = components['schemas']['IptvProgramme'];
@@ -19,6 +20,23 @@ export const channelPage = (l: Lineup, page: number, from?: number, hours = 3) =
   get('/iptv/channels', { query: { ...l, page, limit: PAGE, from, hours }, timeout: 30000, quiet: true });
 /** A channel's place in the whole list. */
 export const placeOf = (page: number, i: number) => (page - 1) * PAGE + i;
+export const pageOf = (index: number) => Math.floor(index / PAGE) + 1;
+
+/** What was chosen last in TV channels. shortcut: the channel is kept by its place, so a playlist that changed may show its neighbour; keep an id when the API has one. */
+export interface Place {
+  lineup: Lineup;
+  index: number;
+}
+export function loadPlace(): Place {
+  try {
+    const p = JSON.parse(load('iptv'));
+    if ((p.lineup.sort === 'number' || p.lineup.sort === 'name') && p.index >= 0) return p;
+  } catch (_) {
+    // Nothing kept yet, or unreadable.
+  }
+  return { lineup: { sort: 'number' }, index: 0 };
+}
+export const savePlace = (p: Place) => save('iptv', JSON.stringify(p));
 
 /** The channel `by` steps on in a list of `total`, which goes round. */
 export const step = (index: number, by: number, total: number) => (total ? (((index + by) % total) + total) % total : 0);
@@ -34,7 +52,7 @@ export function createChannels(load: (page: number) => Promise<ChannelPage>) {
   let pages: { [page: number]: { got: Promise<ChannelPage>; at: number } } = {};
   return {
     at(index: number): Promise<Channel | undefined> {
-      const n = Math.floor(index / PAGE) + 1;
+      const n = pageOf(index);
       if (!pages[n] || Date.now() - pages[n].at > KEEP_MS) pages[n] = { got: load(n), at: Date.now() };
       return pages[n].got.then((p) => p.items[index % PAGE], (e) => {
         delete pages[n];

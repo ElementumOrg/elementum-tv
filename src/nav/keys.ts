@@ -19,7 +19,7 @@ const ACTIONS: { [keyCode: number]: Action } = {
   10009: 'back', 8: 'back', 27: 'back', // TV Back; Backspace/Escape in a browser
   461: 'back', // webOS Back (with disableBackHistoryAPI)
   10252: 'playpause', 415: 'play', 19: 'pause', 413: 'stop', 417: 'ff', 412: 'rw',
-  427: 'channel_next', 428: 'channel_prev', 33: 'channel_next', 34: 'channel_prev', // Tizen; webOS
+  427: 'channel_prev', 428: 'channel_next', 33: 'channel_prev', 34: 'channel_next', // Tizen; webOS. Up is the one before, as in the list on the screen
   403: 'red', 404: 'green', 405: 'yellow', 406: 'blue',
 };
 

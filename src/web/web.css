@@ -688,16 +688,26 @@
 }
 
 /* TV channels */
+.web .screen.iptv {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
 .web .channels {
+  overflow-y: auto;
+  overflow-anchor: none; /* the rows above the view come and go, the height stays */
+}
+
+.web .channels-rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr));
-  gap: 8px;
-  margin: 0 24px;
+  align-content: start;
+  column-gap: 8px;
+  margin: 0 24px 8px 24px;
 }
 
 .web .list-item.channel {
   min-width: 0;
-  margin: 0;
+  margin: 0 0 8px 0;
 }
 
 .web .player-btn .icon {

@@ -23,6 +23,8 @@ const MEDIA: Media[] = ['movies', 'shows'];
 interface Choice {
   label: string;
   action: () => void;
+  /** The dialog opens on this one. */
+  active?: boolean;
 }
 
 interface ChooserProps {
@@ -43,7 +45,7 @@ export function Chooser({ label, title, icon, choices, active }: ChooserProps) {
       <Button scroll icon={icon} label={label} active={active} onPress={() => setOpen(true)} />
       {open && (
         <Dialog title={title || label} onClose={() => setOpen(false)}
-          actions={choices ? choices.map((c) => ({ label: c.label, onPress: () => (setOpen(false), c.action()) })) : [{ label: t('common.cancel'), icon: 'close', onPress: () => setOpen(false) }]}>
+          actions={choices ? choices.map((c) => ({ label: c.label, active: c.active, onPress: () => (setOpen(false), c.action()) })) : [{ label: t('common.cancel'), icon: 'close', onPress: () => setOpen(false) }]}>
           {!choices && <Spinner />}
         </Dialog>
       )}

@@ -14,7 +14,11 @@ export interface Action {
   icon?: IconName;
   onPress: () => void;
   focusKey?: string;
+  /** The current one of a list of choices: the dialog opens on it. */
+  active?: boolean;
 }
+
+const ACTIVE = 'dialog-active';
 
 interface DialogProps {
   title: string;
@@ -37,7 +41,7 @@ interface DialogProps {
  */
 export function Dialog({ title, actions, onClose, children, clear, cls, ui }: DialogProps) {
   const layer = useContext(LayerContext);
-  const { ref, focusKey, focusSelf } = useFocusable({ isFocusBoundary: true });
+  const { ref, focusKey, focusSelf } = useFocusable({ isFocusBoundary: true, preferredChildFocusKey: ACTIVE });
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
@@ -77,6 +81,8 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
     if (!__WEB__) return;
     const el = box.current!;
     el.showModal();
+    const active = el.querySelector<HTMLElement>('.btn.active');
+    if (active) active.focus();
     return () => el.close(); // gives the focus back
   }, []);
   if (__WEB__) {
@@ -87,7 +93,7 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
         <div class="dialog-box">
           <h2>{title}</h2>
           {children}
-          {actions.length > 0 && <div class="dialog-actions">{actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} onPress={a.onPress} />)}</div>}
+          {actions.length > 0 && <div class="dialog-actions">{actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} active={a.active} onPress={a.onPress} />)}</div>}
         </div>
         {actions.length > 0 && <CloseButton onPress={onClose} />}
       </dialog>
@@ -100,7 +106,7 @@ export function Dialog({ title, actions, onClose, children, clear, cls, ui }: Di
         <div ref={ref} class={cls ? 'dialog ' + cls : 'dialog'}>
           <h2>{title}</h2>
           {children}
-          {actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} focusKey={a.focusKey} scroll onPress={a.onPress} />)}
+          {actions.map((a, i) => <Button key={i} icon={a.icon} label={a.label} active={a.active} focusKey={a.active ? ACTIVE : a.focusKey} scroll onPress={a.onPress} />)}
         </div>
       </div>
     </FocusContext.Provider>

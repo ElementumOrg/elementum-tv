@@ -77,7 +77,7 @@ const screens: Record<Tab, () => ComponentChild> = {
 function Root() {
   const tab = useTab();
   const [exitOpen, setExitOpen] = useState(false);
-  const content = useFocusable({ focusKey: 'content' });
+  const content = useFocusable({ focusKey: 'content', preferredChildFocusKey: 'channels' });
 
   useEffect(
     () =>

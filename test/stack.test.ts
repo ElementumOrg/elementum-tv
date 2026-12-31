@@ -51,6 +51,7 @@ test('keyAction maps TV and browser keys, Backspace in inputs is left alone', ()
   expect(keyAction({ keyCode: 27, target: div })).toBe('back');
   expect(keyAction({ keyCode: 8, target: input })).toBeUndefined();
   expect(keyAction({ keyCode: 10252, target: div })).toBe('playpause');
+  expect([427, 33, 428, 34].map((keyCode) => keyAction({ keyCode, target: div }))).toEqual(['channel_prev', 'channel_prev', 'channel_next', 'channel_next']); // up is the one before
   expect(keyAction({ keyCode: 65, target: div })).toBeUndefined();
 });
 

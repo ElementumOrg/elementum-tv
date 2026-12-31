@@ -14,7 +14,7 @@ import { TrackPanel } from '../player/TrackPanel';
 import { createHider } from '../player/util';
 import { Icon, type IconName } from '../ui/Icon';
 import { openGuide } from './Guide';
-import { channelPage, clock, createChannels, hours, showsAfter, showsAt, step, useNow, type Channel, type Lineup } from './iptv-util';
+import { channelPage, clock, createChannels, hours, savePlace, showsAfter, showsAt, step, useNow, type Channel, type Lineup } from './iptv-util';
 
 export function openChannel(lineup: Lineup, index: number, total: number, guide: boolean) {
   stack.push(() => <ChannelPlayer lineup={lineup} start={index} total={total} guide={guide} />);
@@ -102,6 +102,12 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
       if (a === 'stop') return stack.pop();
       if (a === 'playpause' || (a === 'play' && !now.playing) || (a === 'pause' && now.playing)) return toggle(), true;
       if (now.tracks) return false; // the panel has its own keys
+      if (a === 'back') { // closes the information first, then the channel; that of a failed one stays
+        if (!now.osd || now.state === 'failed') return false;
+        hider.cancel();
+        setOsd(false);
+        return true;
+      }
       if (a === 'green' || a === 'yellow') return cycle(a === 'green' ? 'audio' : 'text'), true;
       if (a === 'enter') return guides || ok.press(), true; // acts on release, or opens the list when held
       if (__WEB__) return false;
@@ -111,9 +117,8 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
         if (now.osd && next) setFocus(next.id);
         return true;
       }
-      // The remote's arrows go through the list as it is on the screen; its channel keys go by number.
       if (a === 'up' || a === 'down') return zap(a === 'down' ? 1 : -1), true;
-      return a !== 'back'; // Back closes the layer
+      return true;
     }, { layer });
     let guides = false; // the OK that chose a channel in the guide is still down: not for the player
     // The guide opened from here needs the remote's navigation.
@@ -141,6 +146,7 @@ function ChannelPlayer({ lineup, start, total, guide }: { lineup: Lineup; start:
     };
   }, []);
 
+  useEffect(() => savePlace({ lineup, index }), [index]);
   useEffect(() => {
     let gone = false;
     let tries = 0;

@@ -3,6 +3,12 @@
 ## Unreleased
 
 - Settings → Upload the log: choose Elementum's own log or, with a Kodi connected, Kodi's. On the TV too, where the link is shown on the screen. Elementum's own log needs Elementum 0.1.125 or newer.
+- TV channels: the title and the buttons stay on the screen while the list scrolls, and long lists stay fast.
+- TV channels: Channel up and down on the remote (Page Up and Page Down in a browser) turn pages of the list. On the TV, ▶ goes to the scrollbar, where ▲▼ turn pages too.
+- TV channels opens where you left it, also after a restart: the playlist, the group, the sorting and the last channel.
+- While a channel plays, Back closes its information first, and the channel only when the information is hidden.
+- While a channel plays, Channel up is the previous channel of the list and Channel down the next one, like ▲▼.
+- TV: dialogs are in the middle of the screen again, long ones were cut off on the right.
 
 ## 0.5.0 - 2026-12-29
 

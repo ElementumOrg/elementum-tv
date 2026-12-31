@@ -194,7 +194,7 @@
 
 /* Dialog */
 .dialog-backdrop {
-  position: absolute;
+  position: fixed; /* over the sidebar too, wherever its screen is scrolled */
   top: 0;
   left: 0;
   width: 1920px;
@@ -1546,11 +1546,78 @@
   opacity: 0.7;
 }
 
-/* TV channels */
+/* TV channels: the title and the toolbar stay, the list scrolls under them */
+.screen.iptv {
+  display: flex;
+  flex-direction: column;
+}
+
+.channels-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.channels {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.channels-rows {
+  box-sizing: border-box;
+  margin-bottom: 8px; /* the focus ring of the last row */
+}
+
+/* A row and its gap are 96px, 128px with programmes; keep in sync with Iptv.tsx. */
 .list-item.channel {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  height: 88px;
+  margin: 0 48px;
+  padding: 0 24px;
   font-size: 30px;
+  line-height: 36px;
+  top: 8px;
+  margin-bottom: 8px;
+}
+
+.with-guide .list-item.channel {
+  height: 120px;
+}
+
+.list-item.channel.last {
+  background: #2f4a75;
+}
+
+.channels-bar {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  bottom: 8px;
+  width: 16px;
+  border-radius: 8px;
+  background: #1e1e26;
+}
+
+.channels-bar i {
+  position: absolute;
+  left: 0;
+  width: 16px;
+  border-radius: 8px;
+  background: #6e6e78;
+}
+
+.channels-bar.focused {
+  box-shadow: 0 0 0 5px #f0f0f0;
+}
+
+.channels-bar.focused i {
+  background: #f0f0f0;
 }
 
 .channel-number {
@@ -1603,6 +1670,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 24px;
+  line-height: 28px;
 }
 
 .channel-next {
