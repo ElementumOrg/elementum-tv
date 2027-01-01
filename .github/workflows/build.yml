@@ -12,6 +12,9 @@ permissions:
 env:
   TIZEN_CLI_URL: https://download.tizen.org/sdk/Installer/tizen-studio_6.1/web-cli_Tizen_Studio_6.1_ubuntu-64.bin
   TIZEN_CLI_SHA256: 7f33fe09eda4eb5d50463cf997e8f676d455060720470070ae1932994413aaf4
+  # The "Tizen Developers CA" in Tizen Studio 6.1 expired on 2027-01-01, this package has the one valid until 2041.
+  TIZEN_CERTIFICATES_URL: https://download.tizen.org/sdk/tizenstudio/official/binary/certificate-generator_0.1.6_ubuntu-64.zip
+  TIZEN_CERTIFICATES_SHA256: f7daac0c05abe9551b184ad9089f4de6eb92abd246a2d40dafa3e836d7f1fa44
 
 jobs:
   build:
@@ -39,6 +42,10 @@ jobs:
           echo "$TIZEN_CLI_SHA256  $RUNNER_TEMP/web-cli.bin" | sha256sum -c -
           # The installer refuses to run as root; the hosted runner user is not root.
           bash "$RUNNER_TEMP/web-cli.bin" --accept-license "$HOME/tizen-studio"
+          curl -fsSL -o "$RUNNER_TEMP/certificates.zip" "$TIZEN_CERTIFICATES_URL"
+          echo "$TIZEN_CERTIFICATES_SHA256  $RUNNER_TEMP/certificates.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/certificates.zip" 'data/*' -d "$RUNNER_TEMP/certificates"
+          cp -r "$RUNNER_TEMP/certificates/data/." "$HOME/tizen-studio/"
       - run: echo "$HOME/tizen-studio/tools/ide/bin" >> "$GITHUB_PATH"
 
       # Upload dist/ before packaging: `tizen package` writes signature files into it.
@@ -62,7 +69,16 @@ jobs:
           else
             echo "No TIZEN_AUTHOR_P12_BASE64 secret: signing with a throwaway author certificate."
             pw="$(openssl rand -hex 16)"
-            tizen certificate -a ci -p "$pw" -f ci
+            # Not `tizen certificate`: every certificate it makes expires on 2027-01-01, and it fails since then.
+            ca="$HOME/tizen-studio/tools/certificate-generator/certificates/developer"
+            ca_pw="$(sed -n 's/^PASSWD_OF_ISSUER_FOR_DEV=//p' "$ca/conf.ini" | tr -d '\r')"
+            openssl req -new -newkey rsa:2048 -nodes -subj /CN=ci -keyout "$RUNNER_TEMP/ci.key" |
+              openssl x509 -req -days 3650 -set_serial "0x$(openssl rand -hex 8)" -out "$RUNNER_TEMP/ci.crt" \
+                -CA "$ca/tizen-developer-ca.cer" -CAkey "$ca/tizen-developer-ca-privatekey.pem" -passin "pass:$ca_pw" \
+                -extfile <(printf 'basicConstraints=CA:FALSE\nkeyUsage=digitalSignature\nextendedKeyUsage=codeSigning\n')
+            # -legacy: the CLI's Java 8 cannot read the encryption that OpenSSL 3 uses otherwise.
+            openssl pkcs12 -export -legacy -name ci -inkey "$RUNNER_TEMP/ci.key" -in "$RUNNER_TEMP/ci.crt" \
+              -certfile "$ca/tizen-developer-ca.cer" -passout "pass:$pw" -out "$keystore/ci.p12"
           fi
           tizen security-profiles add -n ci -a "$keystore/ci.p12" -p "$pw"
           # The CLI reads signing passwords through libsecret (`secret-tool lookup ... keyfile <x.pwd>`),
