@@ -4,7 +4,7 @@
 
 - Android app for phones and tablets (Android 8.0 or newer): Elementum's Web UI with a native video player, and the choice of audio and subtitles. AC3, E-AC3, DTS and TrueHD sound plays on every phone. It needs Elementum newer than 0.1.125.
 - In a browser without fullscreen, as on iPhone, the player no longer shows the fullscreen button.
-- Films the device cannot play are converted by Elementum while they play: DTS sound on Samsung and LG TVs and in browsers, 10-bit H.264, HEVC in browsers without it, HDR and Dolby Vision. It needs Elementum newer than 0.1.125.
+- Films the device cannot play are converted by Elementum while they play: DTS sound on Samsung and LG TVs and in browsers, 10-bit H.264, HEVC in browsers without it, HDR and Dolby Vision. In browsers and on Android AV1 and VP9 keep their picture, only the sound is converted. It needs Elementum newer than 0.1.125.
 - Separate audio and subtitle files of a torrent are in the lists of audio and subtitles. In browsers and on LG TVs the audio tracks inside of the film can be chosen too.
 - The license is now GPL-3.0 instead of MIT.
 

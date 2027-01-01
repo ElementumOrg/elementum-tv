@@ -780,7 +780,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Playlist and segments of a converted film
+         * Playlist, header and segments of a converted film
          * @description Use the `url` of `PlaybackStream` as is. Authorized only by the link, not by Basic auth: links of an older stream or of a
          *     stopped session get 403. A segment is sent while it is made; a connection that breaks off means that it is not complete.
          */
@@ -820,7 +820,11 @@ export interface paths {
         /** Active torrents (the same ones Kodi's torrent list shows) */
         get: operations["listTorrents"];
         put?: never;
-        post?: never;
+        /**
+         * Add a torrent and download it
+         * @description Files are stored on disk, and one is chosen when Elementum can tell which.
+         */
+        post: operations["addTorrent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2134,6 +2138,11 @@ export interface components {
              */
             channels: number;
             /**
+             * @description The player takes HLS with MP4 segments too. AV1 and VP9 are copied into them, else they are converted.
+             * @example true
+             */
+            hls_mp4?: boolean;
+            /**
              * @description The `id` of the track to play. Only when the user chose one that the player cannot switch to itself: it always gives an HLS playlist.
              * @example f17
              */
@@ -2442,6 +2451,28 @@ export interface components {
             season?: number;
             /** @description The whole season when left out. */
             episode?: number;
+        };
+        TorrentNew: {
+            /** @description A magnet, or a `uri` of the item's stream search. */
+            uri: string;
+            item?: components["schemas"]["TorrentItem"];
+            /** @description Download all files instead of choosing. */
+            all_files?: boolean;
+        };
+        TorrentAdded: {
+            /**
+             * @description Lower-case.
+             * @example 08ada5a7a6183aae1e09d831df6748d566095a10
+             */
+            info_hash: string;
+            /**
+             * @description - `downloading`: added, and files are chosen.
+             *     - `choose_files`: added, nothing is chosen: several files fit, or it is an archive.
+             *     - `resolving`: no metadata of the magnet after 20 s; it goes on in the background until `magnet_resolve_timeout`.
+             *     - `exists`: it was in the list before, nothing was changed.
+             * @enum {string}
+             */
+            status: "downloading" | "choose_files" | "resolving" | "exists";
         };
         /** @enum {string} */
         TorrentState: "queued" | "checking" | "finding" | "downloading" | "finished" | "seeding" | "allocating" | "stalled" | "paused" | "buffering" | "playing";
@@ -4053,7 +4084,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The playlist or a segment */
+            /** @description The playlist, a segment, or the header of MP4 segments */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4113,6 +4144,34 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    addTorrent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TorrentNew"];
+            };
+        };
+        responses: {
+            /** @description Added, or it was in the list before */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TorrentAdded"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
             default: components["responses"]["Error"];
         };
     };

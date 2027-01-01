@@ -18,7 +18,7 @@ type Event = { id: number } & (
 /** What this phone plays. An app from before this message does not answer: then what every phone has. */
 export function codecs(): Promise<Caps> {
   return new Promise((ok) => {
-    const answer = (video: string[], audio: string[]) => ok({ containers: ['mkv', 'mp4', 'ts', 'avi'], video, audio, channels: 2 });
+    const answer = (video: string[], audio: string[]) => ok({ containers: ['mkv', 'mp4', 'ts', 'avi'], video, audio, channels: 2, hls_mp4: true });
     const timer = setTimeout(() => answer(['h264', 'hevc'], ['aac', 'mp3']), 1000);
     window.ElementumAndroid!.onmessage = ({ data }) => {
       const e = JSON.parse(data) as { ev: string; video: string[]; audio: string[] };

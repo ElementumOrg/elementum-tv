@@ -23,7 +23,7 @@ test('LG: DTS by the year, Dolby Vision by the TV and the container', () => {
 
 test('a browser: what both the element and its MediaSource play', () => {
   const chrome = (mime: string) => !/ac-3|hvc1/.test(mime);
-  expect(browser(chrome, chrome)).toEqual({ containers: ['mp4', 'mkv'], video: ['h264', 'h264_10', 'av1', 'vp9'], audio: ['aac', 'mp3', 'flac', 'opus'], channels: 2 });
+  expect(browser(chrome, chrome)).toEqual({ containers: ['mp4', 'mkv'], video: ['h264', 'h264_10', 'av1', 'vp9'], audio: ['aac', 'mp3', 'flac', 'opus'], channels: 2, hls_mp4: true });
   expect(browser(always, (m) => !/avc1.6E|av01/.test(m)).video).toEqual(['h264', 'hevc', 'hevc_10', 'vp9']);
   expect(browser((m) => !/matroska/.test(m), always).containers).toEqual(['mp4']);
 });

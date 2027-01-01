@@ -3,10 +3,11 @@ import type { components } from '../api/schema';
 import { codecs } from './android';
 
 export type Media = components['schemas']['PlaybackMedia'];
-export type Caps = Pick<components['schemas']['PlaybackDevice'], 'containers' | 'video' | 'audio' | 'channels'>;
+export type Caps = Pick<components['schemas']['PlaybackDevice'], 'containers' | 'video' | 'audio' | 'channels' | 'hls_mp4'>;
 
 // The TVs play a film whose sound they do not know without sound and without an error, so they have fixed lists, after Jellyfin's
 // device profile. Their first sound is AC3: 5.1 for a receiver, and far cheaper to make than AAC.
+// They do not ask for MP4 segments: they play AV1 and VP9 with the sound such films have, and nobody tried these on a TV.
 const TV_AUDIO = ['ac3', 'aac', 'eac3', 'mp3', 'mp2', 'pcm'];
 const TV_VIDEO = ['h264', 'hevc', 'hevc_10', 'vp9', 'mpeg2', 'mpeg4'];
 
@@ -41,6 +42,7 @@ export function browser(file: Can, stream: Can): Caps {
     // No E-AC3: hls.js cannot take it out of MPEG-TS, and to convert the sound is cheap
     audio: ['aac', 'mp3'].concat(has({ flac: 'audio/mp4; codecs="flac"', opus: 'audio/mp4; codecs="opus"', ac3: 'audio/mp4; codecs="ac-3"' }, both)),
     channels: 2,
+    hls_mp4: true,
   };
 }
 

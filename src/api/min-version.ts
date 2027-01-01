@@ -1,2 +1,2 @@
 // Written by npm run api:sync.
-export const MIN_ELEMENTUM = '0.1.125-5';
+export const MIN_ELEMENTUM = '0.1.125-11';
