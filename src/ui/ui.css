@@ -626,6 +626,7 @@
   width: 1600px;
   bottom: 200px;
   text-align: center;
+  white-space: pre-line;
   font-size: 40px;
   text-shadow: 0 0 6px #000, 0 0 6px #000;
 }

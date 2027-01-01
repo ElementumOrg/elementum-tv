@@ -1,5 +1,7 @@
 package io.github.elementumorg.elementum
 
+import android.media.MediaCodecInfo.CodecProfileLevel
+import android.media.MediaCodecList
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -45,6 +47,30 @@ fun codecName(mime: String?): String? = when {
     mime == "audio/mpeg-L2" -> "MP2"
     mime == "audio/raw" -> "PCM"
     else -> mime.substringAfter('/').uppercase()
+}
+
+// The decoders that the app brings for every phone (see build.gradle.kts), and what Media3 itself reads without a decoder
+private val OWN_AUDIO = listOf("ac3", "eac3", "dts", "truehd", "pcm")
+private val AUDIO = mapOf(
+    "audio/mp4a-latm" to "aac", "audio/mpeg" to "mp3", "audio/flac" to "flac", "audio/opus" to "opus", "audio/vorbis" to "vorbis",
+)
+private val VIDEO = mapOf(
+    "video/avc" to "h264", "video/hevc" to "hevc", "video/av01" to "av1", "video/x-vnd.on2.vp9" to "vp9", "video/mp4v-es" to "mpeg4", "video/mpeg2" to "mpeg2",
+)
+private val PROFILES = mapOf(
+    "video/avc" to CodecProfileLevel.AVCProfileHigh10 to "h264_10",
+    "video/hevc" to CodecProfileLevel.HEVCProfileMain10 to "hevc_10",
+    "video/dolby-vision" to CodecProfileLevel.DolbyVisionProfileDvheStn to "dv5",
+)
+
+/** The codecs by Elementum's names, from the decoders of a phone: their MIME types and profiles. */
+fun codecNames(decoders: List<Pair<String, Set<Int>>>): Pair<List<String>, List<String>> {
+    val mimes = decoders.map { it.first.lowercase() }
+    val profiles = PROFILES.filterKeys { (mime, profile) -> decoders.any { it.first.equals(mime, true) && profile in it.second } }
+    return Pair(
+        VIDEO.filterKeys { it in mimes }.values + profiles.values,
+        AUDIO.filterKeys { it in mimes }.values + OWN_AUDIO,
+    )
 }
 
 /** Plays behind the page, which talks to it with JSON messages (src/player/android.ts). */
@@ -108,8 +134,19 @@ class NativePlayer(private val activity: MainActivity, private val web: WebView,
                 "seek" -> seek(m.getDouble("s"))
                 "track" -> choose(m.getString("kind"), m.getInt("index"))
                 "server" -> activity.changeServer()
+                "codecs" -> {
+                    val (video, audio) = codecNames(decoders())
+                    @Suppress("RequiresFeature")
+                    reply.postMessage(JSONObject().put("ev", "codecs").put("video", JSONArray(video)).put("audio", JSONArray(audio)).toString())
+                }
             }
         } catch (_: JSONException) {
+        }
+    }
+
+    private fun decoders() = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder }.flatMap { codec ->
+        codec.supportedTypes.map { type ->
+            type to codec.getCapabilitiesForType(type).profileLevels.map { it.profile }.toSet()
         }
     }
 

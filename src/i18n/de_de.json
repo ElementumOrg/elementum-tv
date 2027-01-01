@@ -167,6 +167,7 @@
   "player.progress_warn": "Server nicht erreichbar; die Sitzung könnte ablaufen",
   "player.error": "Wiedergabefehler",
   "player.error_text": "Der Player konnte diesen Stream nicht abspielen.",
+  "player.error_format": "Dieses Videoformat kann nicht abgespielt werden. Wähle ein anderes Release.",
   "common.cancel": "Abbrechen",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

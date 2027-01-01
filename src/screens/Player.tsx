@@ -8,12 +8,16 @@ import { dispatcher } from '../uiClient';
 import { Dialog } from '../ui/Dialog';
 import { TrackPanel } from '../player/TrackPanel';
 import { nextTrack, trackLabel } from '../player/tracks';
-import { create, showVideoPlane, type Player, type Track } from '../player';
+import { showVideoPlane, type Track } from '../player';
+import type { Media } from '../player/caps';
+import { createMovie } from '../player/movie';
 import { createHider, createReporter, createSeeker, formatTime, startAt } from '../player/util';
 
 export interface PlayerSession {
   id: string;
   stream_url: string;
+  /** What is in the file; not from an older Elementum. */
+  media?: Media;
   resume_s: number | null;
   title: string;
   /** Optional item info for the OSD; poster falls back to backdrop. */
@@ -61,6 +65,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
   const [panelCol, setPanelCol] = useState<0 | 1>(0);
   const [focus, setFocus] = useState(__WEB__ ? -1 : PLAY); // 0..4 buttons, -1 = progress bar (a browser's arrows always seek)
   const [tracks, setTracks] = useState<{ audio: Track[]; text: Track[] }>({ audio: [], text: [] });
+  const [unknown, setUnknown] = useState(false); // a format that nothing can convert
   const [warn, setWarn] = useState(false);
   const [toast, setToast] = useState('');
   const api = useRef<{ exit(): void; setTrack(kind: 'audio' | 'text', i: number): void; cycle(kind: 'audio' | 'text'): void; choice(kind: 'audio' | 'text'): boolean; show(): void; press(i: number): void; seek(s: number): void; menu: Menu; osd: boolean; focus: number }>({ exit() {}, setTrack() {}, cycle() {}, choice: () => false, show() {}, press() {}, seek() {}, menu: null, osd: true, focus: PLAY });
@@ -78,7 +83,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
   }, [menu]);
 
   useEffect(() => {
-    const player: Player = create(host.current!);
+    const player = createMovie(host.current!, session);
     const restoreBg = showVideoPlane(host.current!);
     let wasPlaying = true;
     let gone = false;
@@ -112,7 +117,17 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
     };
     player.onState = setState;
     player.onBuffering = (n) => (n >= 100 && started(), setBuffering(n));
-    player.onError = () => setMenu('error'); // never show the raw message: it may carry the signed URL
+    // never show the raw message: it may carry the signed URL
+    player.onError = (e) => (setUnknown(e === 'cannot_convert'), setMenu('error'));
+    const say = (text: string) => {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => setToast(''), 2000);
+      setToast(text);
+    };
+    player.onTracks = (failed) => {
+      setTracks({ audio: player.tracks('audio'), text: player.tracks('text') });
+      if (failed) say(t('player.error_text'));
+    };
 
     const exit = () => {
       if (gone) return;
@@ -205,11 +220,9 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
       const list = player.tracks(kind);
       const i = nextTrack(kind, list);
       const name = t(kind === 'audio' ? 'player.audio' : 'player.subtitles');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => setToast(''), 2000);
-      if (i === undefined) return setToast(name + ': ' + t('player.no_tracks'));
+      if (i === undefined) return say(name + ': ' + t('player.no_tracks'));
       api.current.setTrack(kind, i);
-      setToast(name + ': ' + trackLabel(kind, list, i, t('player.off')));
+      say(name + ': ' + trackLabel(kind, list, i, t('player.off')));
     };
 
     return () => {
@@ -309,7 +322,7 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
       )}
       {menu === 'error' && (
         <Dialog title={t('player.error')} onClose={() => api.current.exit()} actions={[{ label: t('common.back'), icon: 'back', onPress: () => api.current.exit() }]}>
-          <p>{t('player.error_text')}</p>
+          <p>{t(unknown ? 'player.error_format' : 'player.error_text')}</p>
         </Dialog>
       )}
     </div>

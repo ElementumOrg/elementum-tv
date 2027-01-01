@@ -58,7 +58,9 @@ On Android, install `Elementum-<version>.apk` (see [INSTALL.md](INSTALL.md#andro
 - Stream list with quality, codec, audio, size, seeds and provider badges.
 - Player built on Samsung's AVPlay: seek (±10 s, FF/RW ±60 s), resume, and audio and subtitle switching without
   pausing (Green cycles audio, Yellow cycles subtitles). On LG it uses the TV's own HTML5 player; seek and resume
-  are the same, track switching is unverified (see below).
+  are the same, switching a track loads the film again at the same place (see below).
+- Films the device cannot play are converted by Elementum while they play (newer than 0.1.125), for example DTS sound.
+  Separate audio and subtitle files of a torrent can be chosen like the tracks inside of the film.
 - LG Magic Remote pointer: click presses, hover focuses buttons, the sidebar and fields; the player controls are
   clickable.
 - Elementum's own notifications, progress, questions and input prompts appear on the TV.
@@ -72,8 +74,10 @@ On Android, install `Elementum-<version>.apk` (see [INSTALL.md](INSTALL.md#andro
 
 LG support is **experimental**. The maintainers have no LG TV, so nothing has been tested on real hardware.
 
-- Embedded subtitle and audio track switching depends on what the TV exposes and is unverified; it may be missing.
-- DTS audio is unsupported on many 2020-2022 LG models.
+- Tracks inside of the film are switched by Elementum, which sends the TV a new stream. With Elementum 0.1.125 or older it
+  depends on what the TV exposes and may be missing.
+- Elementum converts DTS sound, which many 2020-2022 LG models do not play. Which other formats a model plays is taken from
+  LG's documentation.
 - In Developer Mode the session expires and the TV then removes sideloaded apps unless you renew it.
 - Please report what works and what doesn't: open a GitHub issue with the "LG webOS" template.
 

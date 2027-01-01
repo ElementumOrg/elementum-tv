@@ -29,6 +29,14 @@ export function createHtml5(host: HTMLElement, isLive?: boolean): Player {
   const hide = () => document.hidden && p.pause(); // like AVPlay's suspend on Tizen; no auto-resume
   const p: Player = {
     open(url, startS) {
+      if (__WEB__ && !isLive && /\.m3u8$/.test(url)) {
+        void import('../web/live').then((m) => {
+          if (closed) return;
+          live = m.film(v, url, startS, (e) => p.onError(e));
+          if (want) void v.play().catch(noop);
+        }).catch((e) => p.onError(String(e)));
+        return;
+      }
       if (__WEB__ && isLive) {
         void import('../web/live').then((m) => {
           if (closed || !want) return;

@@ -167,6 +167,7 @@
   "player.progress_warn": "Brak połączenia z serwerem; sesja może wygasnąć",
   "player.error": "Błąd odtwarzania",
   "player.error_text": "Odtwarzacz nie mógł odtworzyć tego strumienia.",
+  "player.error_format": "Tego formatu wideo nie można odtworzyć. Wybierz inne wydanie.",
   "common.cancel": "Anuluj",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

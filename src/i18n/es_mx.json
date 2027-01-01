@@ -167,6 +167,7 @@
   "player.progress_warn": "No se puede conectar con el servidor; la sesión podría caducar",
   "player.error": "Error de reproducción",
   "player.error_text": "El reproductor no pudo reproducir este stream.",
+  "player.error_format": "Este formato de video no se puede reproducir. Elige otra versión.",
   "common.cancel": "Cancelar",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

@@ -167,6 +167,7 @@
   "player.progress_warn": "Poslužitelj nije dostupan; sesija bi mogla isteći",
   "player.error": "Greška reprodukcije",
   "player.error_text": "Reproduktor nije mogao reproducirati ovaj izvor.",
+  "player.error_format": "Ovaj format videa ne može se reproducirati. Odaberite drugo izdanje.",
   "common.cancel": "Odustani",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

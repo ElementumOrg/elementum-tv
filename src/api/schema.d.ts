@@ -728,6 +728,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/playback/{id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How this device gets the film
+         * @description For a `ready` session with `media`. The client tells what its device plays, by the names in `media`; Elementum answers
+         *     with the file itself when all of it fits, else with an HLS playlist of the whole film whose segments it makes while the
+         *     film plays: only what does not fit is converted. When the device fails on the answer, ask again with less in the lists.
+         *     A session has one stream: a new one ends the old, whose link then gets 403.
+         */
+        post: operations["createPlaybackStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/playback/{id}/subtitles/{track}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The next lines of a subtitle track
+         * @description For tracks of `media`. Those inside the film are only known as far as it was converted, so ask every few seconds; while it
+         *     plays as a file the player shows them itself. Waits for a separate file to be downloaded.
+         */
+        get: operations["getPlaybackSubtitles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hls/{token}/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Playlist and segments of a converted film
+         * @description Use the `url` of `PlaybackStream` as is. Authorized only by the link, not by Basic auth: links of an older stream or of a
+         *     stopped session get 403. A segment is sent while it is made; a connection that breaks off means that it is not complete.
+         */
+        get: operations["getHls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/playback/{id}/progress": {
         parameters: {
             query?: never;
@@ -1272,7 +1337,7 @@ export interface components {
             message: string;
         };
         /** @enum {string} */
-        ErrorCode: "bad_request" | "unauthorized" | "forbidden" | "not_found" | "tracker_not_authorized" | "already_in_library" | "declined" | "tracker_unsupported" | "providers_unavailable" | "playback_failed" | "not_implemented" | "internal_error" | "ui_request_expired";
+        ErrorCode: "bad_request" | "unauthorized" | "forbidden" | "not_found" | "tracker_not_authorized" | "already_in_library" | "declined" | "tracker_unsupported" | "providers_unavailable" | "playback_failed" | "not_implemented" | "internal_error" | "ui_request_expired" | "cannot_convert";
         UIEventBatch: {
             /**
              * Format: int64
@@ -1974,8 +2039,133 @@ export interface components {
              * @example http://192.168.1.10:65220/api/stream/3f2a9c/0?exp=1793750400&sig=...
              */
             stream_url?: string;
+            /** @description What the file has; set in `ready`, and missing when the file could not be read. Play `stream_url` then. */
+            media?: components["schemas"]["PlaybackMedia"];
             /** @description Set in `error`. */
             error?: components["schemas"]["ErrorBody"];
+        };
+        PlaybackMedia: {
+            /**
+             * Format: double
+             * @example 7384.2
+             */
+            duration_s: number;
+            /**
+             * @description mkv, mp4, ts, avi, or FFmpeg's name.
+             * @example mkv
+             */
+            container: string;
+            video: components["schemas"]["PlaybackVideo"];
+            /** @description Tracks inside the film, then separate files of the torrent that belong to it. */
+            audio: components["schemas"]["PlaybackTrack"][];
+            /** @description The same for subtitles, only those with text. */
+            subtitles: components["schemas"]["PlaybackTrack"][];
+        };
+        PlaybackVideo: {
+            /**
+             * @description FFmpeg's name, with an ending for kinds that not every device plays: h264, h264_10 (10-bit), h264_pro (4:2:2 and other
+             *     formats of studios), hevc, hevc_10, hevc_pro, dv5 (Dolby Vision in its own colours), av1, vp9, mpeg2, mpeg4, vc1, ...
+             * @example hevc_10
+             */
+            codec: string;
+            /** @example 3840 */
+            width: number;
+            /** @example 2160 */
+            height: number;
+            /** @enum {string} */
+            hdr: "none" | "hdr10" | "hlg" | "dolby_vision";
+        };
+        PlaybackTrack: {
+            /**
+             * @description The number of the stream in the film, or `f` and the number of the file in the torrent.
+             * @example 2
+             */
+            id: string;
+            /**
+             * @description The track's title, for a separate file its folders and what its name has more than the film's; can be empty.
+             * @example Rus Sound · AniDUB
+             */
+            label: string;
+            /**
+             * @description As in the file, mostly ISO 639-2.
+             * @example rus
+             */
+            language?: string;
+            /**
+             * @description aac, ac3, eac3, dts, truehd, flac, opus, mp3, pcm, ... Not known for a separate file.
+             * @example dts
+             */
+            codec?: string;
+            /** @example 6 */
+            channels?: number;
+            /** @description A separate file. */
+            external: boolean;
+            /** @description The track that plays when none is chosen. */
+            default: boolean;
+        };
+        PlaybackDevice: {
+            /**
+             * @example [
+             *       "mkv",
+             *       "mp4"
+             *     ]
+             */
+            containers: string[];
+            /**
+             * @example [
+             *       "h264",
+             *       "hevc",
+             *       "hevc_10"
+             *     ]
+             */
+            video: string[];
+            /**
+             * @description The first of aac and ac3 is what other sound is converted to.
+             * @example [
+             *       "aac",
+             *       "mp3",
+             *       "opus"
+             *     ]
+             */
+            audio: string[];
+            /**
+             * @description Converted sound has at most so many.
+             * @example 2
+             */
+            channels: number;
+            /**
+             * @description The `id` of the track to play. Only when the user chose one that the player cannot switch to itself: it always gives an HLS playlist.
+             * @example f17
+             */
+            audio_track?: string;
+        };
+        PlaybackStream: {
+            /** @enum {string} */
+            type: "file" | "hls";
+            /**
+             * Format: uri
+             * @description Absolute link for the player.
+             * @example http://192.168.1.10:65220/api/hls/abc/index.m3u8
+             */
+            url: string;
+            /** @enum {string} */
+            video: "copy" | "convert";
+            /** @enum {string} */
+            audio: "copy" | "convert";
+        };
+        SubtitleLine: {
+            /**
+             * Format: double
+             * @example 61.5
+             */
+            start_s: number;
+            /**
+             * Format: double
+             * @example 64
+             */
+            end_s: number;
+            /** @description Plain text; lines are separated by a line feed. */
+            text: string;
         };
         PlaybackFile: {
             /** @example 0 */
@@ -3780,6 +3970,99 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    createPlaybackStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["SessionIdParam"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybackDevice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackStream"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description `cannot_convert`: the format of the video is not known to the converter */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getPlaybackSubtitles: {
+        parameters: {
+            query?: {
+                /** @description Leaves out lines that end before this second of the film. */
+                from?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["SessionIdParam"];
+                track: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description At most 200 lines, by their start */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubtitleLine"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getHls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The playlist or a segment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            403: components["responses"]["Forbidden"];
             default: components["responses"]["Error"];
         };
     };

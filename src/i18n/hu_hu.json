@@ -167,6 +167,7 @@
   "player.progress_warn": "A szerver nem érhető el; a munkamenet lejárhat",
   "player.error": "Lejátszási hiba",
   "player.error_text": "A lejátszó nem tudta lejátszani ezt a streamet.",
+  "player.error_format": "Ez a videóformátum nem játszható le. Válassz másik kiadást.",
   "common.cancel": "Mégse",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

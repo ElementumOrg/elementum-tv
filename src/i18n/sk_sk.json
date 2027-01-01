@@ -167,6 +167,7 @@
   "player.progress_warn": "Server je nedostupný; relácia môže vypršať",
   "player.error": "Chyba prehrávania",
   "player.error_text": "Prehrávač nedokázal prehrať tento stream.",
+  "player.error_format": "Tento formát videa sa nedá prehrať. Vyberte iné vydanie.",
   "common.cancel": "Zrušiť",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

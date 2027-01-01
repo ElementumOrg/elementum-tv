@@ -167,6 +167,7 @@
   "player.progress_warn": "Serverul nu poate fi contactat; sesiunea poate expira",
   "player.error": "Eroare de redare",
   "player.error_text": "Playerul nu a putut reda această sursă.",
+  "player.error_format": "Acest format video nu poate fi redat. Alege altă versiune.",
   "common.cancel": "Anulează",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

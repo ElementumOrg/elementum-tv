@@ -167,6 +167,7 @@
   "player.progress_warn": "Palvelimeen ei saada yhteyttä; istunto voi vanhentua",
   "player.error": "Toistovirhe",
   "player.error_text": "Soitin ei voinut toistaa tätä streamia.",
+  "player.error_format": "Tätä videomuotoa ei voi toistaa. Valitse toinen julkaisu.",
   "common.cancel": "Peruuta",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

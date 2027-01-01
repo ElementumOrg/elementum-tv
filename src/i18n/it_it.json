@@ -167,6 +167,7 @@
   "player.progress_warn": "Impossibile raggiungere il server; la sessione potrebbe scadere",
   "player.error": "Errore di riproduzione",
   "player.error_text": "Il player non è riuscito a riprodurre questo stream.",
+  "player.error_format": "Questo formato video non può essere riprodotto. Scegli un’altra versione.",
   "common.cancel": "Annulla",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

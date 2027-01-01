@@ -77,13 +77,14 @@ export function startPoller(
 
 /** What the player gets from a ready session and the stream target (plain title; episode label, year and overview go in their own OSD lines). */
 export function playerSession(
-  s: { id: string; stream_url: string; resume_s: number | null },
+  s: { id: string; stream_url: string; resume_s: number | null; media?: PlayerSession['media'] },
   target: { title: string; poster?: string; backdrops?: string[]; year?: number | null; subtitle?: string; overview?: string },
 ): PlayerSession {
   return {
     id: s.id,
     stream_url: s.stream_url,
     resume_s: s.resume_s,
+    media: s.media,
     title: target.title,
     poster: target.poster,
     backdrop: target.backdrops && target.backdrops[0],

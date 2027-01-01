@@ -167,6 +167,7 @@
   "player.progress_warn": "Não foi possível acessar o servidor; a sessão pode expirar",
   "player.error": "Erro de reprodução",
   "player.error_text": "O player não conseguiu reproduzir este stream.",
+  "player.error_format": "Este formato de vídeo não pode ser reproduzido. Escolha outra versão.",
   "common.cancel": "Cancelar",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

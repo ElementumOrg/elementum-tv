@@ -32,6 +32,25 @@ function playHls(v: HTMLVideoElement, url: string, fail: (message: string) => vo
   };
 }
 
+/** A film that Elementum converts. It waits for the torrent, which can take longer than hls.js would. */
+export function film(v: HTMLVideoElement, url: string, start: number, fail: (message: string) => void): Live {
+  if (!Hls.isSupported()) {
+    v.addEventListener('loadedmetadata', () => (v.currentTime = start), { once: true });
+    return native(v, url);
+  }
+  const retry = { maxNumRetry: 4, retryDelayMs: 1000, maxRetryDelayMs: 8000 };
+  const hls = new Hls({
+    lowLatencyMode: false,
+    startPosition: start,
+    backBufferLength: 30,
+    fragLoadPolicy: { default: { maxTimeToFirstByteMs: 60000, maxLoadTimeMs: 180000, timeoutRetry: retry, errorRetry: retry } },
+  });
+  hls.on(Hls.Events.ERROR, (_, e) => e.fatal && fail(e.details));
+  hls.loadSource(url);
+  hls.attachMedia(v);
+  return { close: () => hls.destroy(), pause: noop, audio: () => [], setAudio: noop };
+}
+
 /** Plays an MPEG-TS stream that is already open. */
 function playTs(v: HTMLVideoElement, url: string, body: ReadableStream<Uint8Array>, stop: AbortController, fail: (message: string) => void): Live {
   class Opened extends mpegts.BaseLoader {

@@ -214,7 +214,7 @@ function Buffering({ first, body, target }: { first: Session; body: PlaybackBody
       // Keep polling (keeps the session alive); open the player once on top again and Elementum's question is answered.
       if (!stack.isTop(layer) || dispatcher.view().current) return false;
       left.current = true;
-      openPlayer(playerSession({ id: s.id, stream_url: s.stream_url, resume_s: s.resume_s }, target));
+      openPlayer(playerSession({ id: s.id, stream_url: s.stream_url, resume_s: s.resume_s, media: s.media }, target));
     } else if (s.state === 'stopped') {
       left.current = true;
       if (stack.isTop(layer)) stack.pop();

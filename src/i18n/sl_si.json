@@ -167,6 +167,7 @@
   "player.progress_warn": "Strežnik ni dosegljiv; seja lahko poteče",
   "player.error": "Napaka pri predvajanju",
   "player.error_text": "Predvajalnik tega pretoka ni mogel predvajati.",
+  "player.error_format": "Tega videoformata ni mogoče predvajati. Izberite drugo izdajo.",
   "common.cancel": "Prekliči",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

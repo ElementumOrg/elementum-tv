@@ -167,6 +167,7 @@
   "player.progress_warn": "Server niet bereikbaar; de sessie kan verlopen",
   "player.error": "Afspeelfout",
   "player.error_text": "De speler kon deze stream niet afspelen.",
+  "player.error_format": "Dit videoformaat kan niet worden afgespeeld. Kies een andere release.",
   "common.cancel": "Annuleren",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

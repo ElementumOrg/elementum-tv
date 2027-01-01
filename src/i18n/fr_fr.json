@@ -167,6 +167,7 @@
   "player.progress_warn": "Serveur injoignable ; la session risque d’expirer",
   "player.error": "Erreur de lecture",
   "player.error_text": "Le lecteur n’a pas pu lire ce flux.",
+  "player.error_format": "Ce format vidéo ne peut pas être lu. Choisissez une autre version.",
   "common.cancel": "Annuler",
   "unit.gb": "{n} Go",
   "unit.mb": "{n} Mo",

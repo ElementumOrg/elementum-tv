@@ -19,4 +19,19 @@ class CodecTest {
         )
         for ((mime, name) in names) assertEquals(mime, name, codecName(mime))
     }
+
+    @Test
+    fun codecsForElementum() {
+        val (video, audio) = codecNames(
+            listOf(
+                "video/avc" to setOf(1, 8), // Baseline, High
+                "video/hevc" to setOf(1, 2), // Main, Main 10
+                "video/dolby-vision" to setOf(256), // profile 8
+                "audio/mp4a-latm" to emptySet(),
+                "audio/opus" to emptySet(),
+            ),
+        )
+        assertEquals(listOf("h264", "hevc", "hevc_10"), video)
+        assertEquals(listOf("aac", "opus", "ac3", "eac3", "dts", "truehd", "pcm"), audio)
+    }
 }

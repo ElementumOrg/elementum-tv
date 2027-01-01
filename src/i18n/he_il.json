@@ -167,6 +167,7 @@
   "player.progress_warn": "אין חיבור לשרת; ייתכן שההפעלה תפוג",
   "player.error": "שגיאת הפעלה",
   "player.error_text": "הנגן לא הצליח להפעיל זרם זה.",
+  "player.error_format": "לא ניתן להפעיל את פורמט הווידאו הזה. בחרו גרסה אחרת.",
   "common.cancel": "ביטול",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",

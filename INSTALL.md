@@ -143,8 +143,8 @@ Requirements:
 
 - An LG TV with webOS 4.0 or newer (2018+ models).
 - The same Elementum server as for Samsung (see above), reachable from the TV.
-- Embedded audio and subtitle track switching depends on what the TV exposes and is unverified. DTS audio is
-  unsupported on many 2020-2022 LG models.
+- Elementum newer than 0.1.125 converts what the TV does not play, for example DTS sound, and switches the tracks inside of
+  the film. With an older one, track switching depends on what the TV exposes, and DTS has no sound on many models.
 
 Both options below install the same `Elementum-<version>.ipk` from
 [GitHub Releases](https://github.com/ElementumOrg/elementum-tv/releases/latest).

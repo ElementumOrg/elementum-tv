@@ -167,6 +167,7 @@
   "player.progress_warn": "Kan inte nå servern; sessionen kan gå ut",
   "player.error": "Uppspelningsfel",
   "player.error_text": "Spelaren kunde inte spela upp strömmen.",
+  "player.error_format": "Det här videoformatet kan inte spelas upp. Välj en annan version.",
   "common.cancel": "Avbryt",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",
