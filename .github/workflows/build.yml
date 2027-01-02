@@ -206,7 +206,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           app="Elementum-${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "$app.wgt" "$app.ipk" "$app.apk" --generate-notes
+          # Dates the changelog of the tag, where the changes are still under Unreleased
+          scripts/release-min-version.sh
+          node scripts/version.mjs "${GITHUB_REF_NAME#v}"
+          notes=$(awk -v version="${GITHUB_REF_NAME#v}" '/^## / { found = $2 == version; next } found' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" "$app.wgt" "$app.ipk" "$app.apk" --generate-notes --notes "$notes"
 
   # The Web UI in Elementum is built from main, so main gets the released version and the dated changelog too.
   # Only the version commit is added to main, whatever was pushed there since the tag. It starts no other build.

@@ -187,7 +187,8 @@ docs/          notes, install helpers, screenshots, translations
 
 `.github/workflows/build.yml` runs typecheck and tests, then packages `dist/` into `Elementum-<version>.wgt`
 with the Tizen Studio CLI. It also packages the `.ipk` and builds the Android APK. Every run uploads the `wgt` and
-`dist` artifacts. Pushing a tag also creates a GitHub Release with the `.wgt`, `.ipk` and signed `.apk` attached:
+`dist` artifacts. Pushing a tag also creates a GitHub Release with the `.wgt`, `.ipk` and signed `.apk` attached, and
+the changes of the version from `CHANGELOG.md` as its description:
 
 ```bash
 git tag v0.5.0 && git push origin v0.5.0
