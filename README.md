@@ -15,7 +15,7 @@ and Elementum searches the torrent sites itself (its built-in search), so Kodi i
 
 ## Requirements
 
-- **Elementum newer than 0.1.125.** The app warns about an older one, and can't connect to those before 0.1.120, which
+- **Elementum 0.1.126 or newer.** The app warns about an older one, and can't connect to those before 0.1.120, which
   have no `/api` JSON API. It must run on a machine reachable
   from the TV on the LAN (default port 65220), as the Kodi add-on, on a server or in
   [Docker](https://github.com/ElementumOrg/elementum-docker). Update the daemon and TV app together.
