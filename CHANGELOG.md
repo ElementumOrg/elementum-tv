@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 - 2027-01-02
 
 - Android app for phones and tablets (Android 8.0 or newer): Elementum's Web UI with a native video player, and the choice of audio and subtitles. AC3, E-AC3, DTS and TrueHD sound plays on every phone. It needs Elementum newer than 0.1.125.
 - In a browser without fullscreen, as on iPhone, the player no longer shows the fullscreen button.
@@ -8,6 +8,7 @@
 - Separate audio and subtitle files of a torrent are in the lists of audio and subtitles. In browsers and on LG TVs the audio tracks inside of the film can be chosen too.
 - A light theme, chosen in Settings → Theme, or Automatic: as in the system of the computer or phone (a TV stays dark then). Like the language, it is kept by Elementum and used by all apps connected to it. The player is always dark. It needs Elementum newer than 0.1.125.
 - The license is now GPL-3.0 instead of MIT.
+- Needs Elementum 0.1.126 or newer.
 
 ## 0.6.0 - 2026-12-31
 

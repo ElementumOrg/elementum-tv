@@ -1,6 +1,6 @@
 {
   "name": "elementum-tv",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Samsung Tizen and LG webOS TV front-end for Elementum",
   "license": "GPL-3.0-only",
