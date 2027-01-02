@@ -136,6 +136,22 @@ class MainActivity : ComponentActivity() {
         error.text = message
         web.visibility = View.INVISIBLE
         connect.visibility = View.VISIBLE
+        paintBars(false)
+    }
+
+    /** The page's theme, kept for the next start: the page says it only once it is loaded. */
+    fun theme(light: Boolean) {
+        prefs.edit().putBoolean("light", light).apply()
+        if (connect.visibility != View.VISIBLE) paintBars(light)
+    }
+
+    /** What is around the page, and under it until it is painted. The connect screen is always dark. */
+    private fun paintBars(light: Boolean) {
+        window.setBackgroundDrawableResource(if (light) R.color.background_light else R.color.background)
+        WindowCompat.getInsetsController(window, web).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
     }
 
     /** The page's player screen opened or closed. */
@@ -154,6 +170,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.getInsetsController(window, address).hide(Type.ime())
         connect.visibility = View.GONE
         web.visibility = View.VISIBLE
+        paintBars(prefs.getBoolean("light", false))
         web.requestFocus()
     }
 

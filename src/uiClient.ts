@@ -3,6 +3,7 @@
 import { ApiError, errorText, get, post } from './api/client';
 import type { components } from './api/schema';
 import { apiLang, applyServerLanguage, t } from './i18n';
+import { applyServerTheme, type Theme } from './theme';
 import { load, save, TAB_ID } from './settings';
 
 export type UIEvent = components['schemas']['UIEvent'];
@@ -276,8 +277,9 @@ const poller = createPoller({
       meta: true,
     });
     const p = req.then((r) => {
-      const m = r as unknown as { epoch: string; language: string; body?: Batch };
+      const m = r as unknown as { epoch: string; language: string; theme: Theme | ''; body?: Batch };
       applyServerLanguage(m.language); // it may have been changed in another app
+      applyServerTheme(m.theme);
       return { epoch: m.epoch, batch: m.body };
     }) as Promise<{ epoch: string; batch?: Batch }> & { abort(): void };
     p.abort = req.abort; // halt() must be able to cancel the open long-poll

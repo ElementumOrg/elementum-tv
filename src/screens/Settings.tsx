@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { errorText, tooOldText, get, put } from '../api/client';
 import { tooOld } from '../api/version';
 import { openSetup } from '../connection';
+import { setTheme, theme, themeChoice, THEMES, type Theme } from '../theme';
 import { setTracker } from '../tracker';
 import { isAndroid } from '../player';
 import { send } from '../player/android';
@@ -27,6 +28,7 @@ export function Settings() {
   const [version, setVersion] = useState<{ v?: string; error?: unknown; tracker?: { name: string; authorized: boolean } | null }>({ v: '…' });
   const [linkOpen, setLinkOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const [trackers, setTrackers] = useState<Setting | null>(null); // the choice, when open
 
@@ -41,6 +43,10 @@ export function Settings() {
   const pick = (id: string) => {
     setLangOpen(false);
     put('/system/language', { body: { language: serverLanguage(id) } }).then(() => setLanguage(id), (e) => showToast(errorText(e)));
+  };
+  const pickTheme = (id: Theme) => {
+    setThemeOpen(false);
+    put('/system/theme', { body: { theme: id } }).then(() => setTheme(id), (e) => showToast(errorText(e)));
   };
   const chooseTracker = () => void get('/settings', { query: { lang: apiLang() } }).then(({ categories }) => {
     for (const c of categories) for (const x of c.settings) if (x.id === 'tracker_provider') setTrackers(x);
@@ -65,6 +71,11 @@ export function Settings() {
         <span>{t('settings.language')}</span>
         <b>{LANGUAGES[language()] + (choice ? '' : ` (${t('settings.language_auto')})`)}</b>
         <Button icon="language" label={t('settings.change_language')} onPress={() => setLangOpen(true)} />
+      </div>
+      <div class="settings-row">
+        <span>{t('settings.theme')}</span>
+        <b>{t('theme.' + theme()) + (themeChoice() === 'auto' ? ` (${t('settings.language_auto')})` : '')}</b>
+        <Button icon="settings" label={t('settings.change_theme')} onPress={() => setThemeOpen(true)} />
       </div>
       {!version.error && version.v !== '…' && (
         <div class="settings-row">
@@ -107,6 +118,10 @@ export function Settings() {
       {trackers && (
         <Dialog title={t('tracker.generic')} cls="menu" onClose={() => setTrackers(null)}
           actions={(trackers.options || []).map((o, i) => ({ label: tick(o, String(i) === trackers.value), onPress: () => pickTracker(i) }))} />
+      )}
+      {themeOpen && (
+        <Dialog title={t('settings.theme')} onClose={() => setThemeOpen(false)}
+          actions={THEMES.map((id) => ({ label: tick(t(id === 'auto' ? 'settings.language_auto' : 'theme.' + id), id === themeChoice()), onPress: () => pickTheme(id) }))} />
       )}
       {langOpen && (
         <Dialog

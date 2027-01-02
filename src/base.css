@@ -1,3 +1,53 @@
+/* The dark theme. Every other one sets the same variables. What lies on a film or a picture is always dark. */
+:root,
+.player,
+.viewer {
+  --bg: #101014;
+  --bg-rgb: 16, 16, 20;
+  --float-rgb: 16, 16, 22;
+  --text: #f0f0f0;
+  --muted: #a0a0aa;
+  --hint: #c8c8d2;
+  --link: #7fb4ff;
+  --value: #9cc4ff;
+  --error: #ff8a80;
+  --ui-error: #ff7b7b;
+  --sidebar: #17171d;
+  --panel: #1e1e26;
+  --control: #2a2a33;
+  --track: #34343f;
+  --hover: #3a3a46;
+  --cell-hover: #45454f;
+  --switch: #4a4a56;
+  --selected: #2f4a75;
+  --seeds: #1f4d34;
+  --provider: #2a3f66;
+  color: var(--text);
+}
+
+[data-theme='light'] {
+  --bg: #ececf1;
+  --bg-rgb: 236, 236, 241;
+  --float-rgb: 255, 255, 255;
+  --text: #16161c;
+  --muted: #5c5c68;
+  --hint: #5c5c68;
+  --link: #1a5fd0;
+  --value: #1a5fd0;
+  --error: #b3261e;
+  --ui-error: #b3261e;
+  --sidebar: #e0e0e8;
+  --panel: #ffffff;
+  --control: #dadae3;
+  --track: #d2d2dc;
+  --hover: #c8c8d4;
+  --cell-hover: #bcbcca;
+  --switch: #9c9caa;
+  --selected: #bcd4fb;
+  --seeds: #bfe6cd;
+  --provider: #cfe0fb;
+}
+
 /* Fixed 1920x1080 TV canvas. */
 html,
 body {
@@ -5,8 +55,7 @@ body {
   width: 1920px;
   height: 1080px;
   overflow: hidden;
-  background: #101014;
-  color: #f0f0f0;
+  background: var(--bg);
   font-family: "Samsung One", "Tizen Sans", Roboto, Arial, sans-serif;
   font-size: 28px;
 }

@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import pkg from './package.json' with { type: 'json' };
@@ -23,7 +24,7 @@ const webPage: Plugin = {
       const out = html
         .replace('/src/main.tsx', '/src/web/main.ts')
         .replace('width=1920, height=1080', 'width=device-width, initial-scale=1')
-        .replace(/<script>[\s\S]*?<\/script>\s*/, '')
+        .replace(/<script>\s*\/\/ AVPlay[\s\S]*?<\/script>\s*/, '')
         .replace('</title>', '</title>\n    <link rel="icon" href="/web/favicon.ico" />');
       if (/WEBAPIS|1920/.test(out)) throw new Error('web-page: TV parts left in index.html');
       return out;
@@ -39,6 +40,7 @@ export default defineConfig(({ mode }) => {
     publicDir: web ? false : 'public',
     plugins: [preact(), web ? webPage : classicScript],
     resolve: web ? { alias: { '@noriginmedia/norigin-spatial-navigation': '/src/web/no-spatial.ts' } } : undefined,
+    test: { css: true }, // else test/css.test.ts gets empty files
     define: { __APP_VERSION__: JSON.stringify(pkg.version), __WEB__: JSON.stringify(web) },
     build: {
       target: web ? 'baseline-widely-available' : 'chrome53',

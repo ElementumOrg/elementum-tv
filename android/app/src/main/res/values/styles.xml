@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- The Web UI's background. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The Web UI's background, in both themes. -->
     <color name="background">#101014</color>
+    <color name="background_light">#ececf1</color>
+    <bool name="light_system">true</bool>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
+        <!-- Only tells the page what the system prefers (prefers-color-scheme). -->
+        <item name="android:isLightTheme" tools:targetApi="29">@bool/light_system</item>
     </style>
 </resources>

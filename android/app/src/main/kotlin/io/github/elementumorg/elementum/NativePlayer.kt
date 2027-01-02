@@ -134,6 +134,7 @@ class NativePlayer(private val activity: MainActivity, private val web: WebView,
                 "seek" -> seek(m.getDouble("s"))
                 "track" -> choose(m.getString("kind"), m.getInt("index"))
                 "server" -> activity.changeServer()
+                "theme" -> activity.theme(m.getBoolean("light"))
                 "codecs" -> {
                     val (video, audio) = codecNames(decoders())
                     @Suppress("RequiresFeature")

@@ -64,7 +64,8 @@ On Android, install `Elementum-<version>.apk` (see [INSTALL.md](INSTALL.md#andro
 - LG Magic Remote pointer: click presses, hover focuses buttons, the sidebar and fields; the player controls are
   clickable.
 - Elementum's own notifications, progress, questions and input prompts appear on the TV.
-- Settings for the server (address, port, login) and the language.
+- Settings for the server (address, port, login), the language, and a dark or light theme, which
+  can follow the system in a browser and on Android.
 - Built-in search settings: public and private providers (with the logins of private trackers), filters and other
   search options, and the cookie sync with GitHub sign-in by code and the choice of its Gist.
 - 22 languages, following the TV or chosen in Settings, for all apps of the same Elementum. All but English are machine-drafted

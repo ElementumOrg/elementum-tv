@@ -14,7 +14,7 @@
 }
 
 .web :focus-visible {
-  outline: 4px solid #7fb4ff;
+  outline: 4px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -76,11 +76,11 @@
 
 .web .sidebar-item:hover,
 .web .btn:hover:not(.active) {
-  background: #3a3a46;
+  background: var(--hover);
 }
 
 .web .sidebar-item.active {
-  background: #2a2a33;
+  background: var(--control);
 }
 
 /* Lists */
@@ -126,7 +126,7 @@
   aspect-ratio: 2 / 3;
   border-radius: 8px;
   overflow: hidden;
-  background: #2a2a33;
+  background: var(--control);
 }
 
 .web .row.wide .poster-image {
@@ -212,7 +212,7 @@
   font-size: 36px;
   line-height: 60px;
   text-align: center;
-  background: rgba(16, 16, 22, 0.85);
+  background: rgba(var(--float-rgb), 0.85);
 }
 
 .web .more:hover {
@@ -245,7 +245,7 @@
   margin-bottom: 12px;
   padding: 12px;
   border-radius: 8px;
-  background: #1e1e26;
+  background: var(--panel);
 }
 
 .web .view-list .poster-image {
@@ -305,7 +305,7 @@
   z-index: 5;
   margin-left: 0;
   padding: 12px 24px;
-  background: #101014;
+  background: var(--bg);
 }
 
 .web .field {
@@ -325,7 +325,7 @@
 }
 
 .web .field:focus-within {
-  box-shadow: 0 0 0 4px #7fb4ff;
+  box-shadow: 0 0 0 4px var(--link);
 }
 
 .web .field input:focus-visible {
@@ -374,7 +374,7 @@
   height: 60px;
   padding: 12px;
   border-radius: 50%;
-  background: rgba(16, 16, 22, 0.85);
+  background: rgba(var(--float-rgb), 0.85);
 }
 
 .web .close:hover {
@@ -767,7 +767,7 @@
 
 .web button.guide-channel:hover,
 .web .guide-cell:hover {
-  background: #45454f;
+  background: var(--cell-hover);
 }
 
 @media (max-width: 700px) {

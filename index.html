@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
     <title>Elementum</title>
+    <script>
+      // Before the first paint, so that a light page does not flash in the dark theme. Chosen as in src/theme.ts.
+      try {
+        var saved = localStorage.getItem('elementum.theme');
+        if (saved === 'light' || (saved === 'auto' && '%MODE%' === 'web' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.setAttribute('data-theme', 'light');
+      } catch (_) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

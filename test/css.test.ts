@@ -46,5 +46,20 @@ test('braceProblem catches a } dropped from a top-level rule', () => {
 
 test('every src css file is balanced', () => {
   expect(Object.keys(files).length).toBeGreaterThan(1);
-  for (const f in files) expect([f, braceProblem(files[f])]).toEqual([f, '']);
+  for (const f in files) expect([f, files[f].length > 0, braceProblem(files[f])]).toEqual([f, true, '']);
+});
+
+test('every theme sets the colors of the dark one, and no other color is used', () => {
+  const themes: Record<string, string[]> = {};
+  const used = new Set<string>();
+  for (const f in files) {
+    postcss.parse(files[f]).walkDecls((d) => {
+      if (d.prop.startsWith('--')) (themes[(d.parent as postcss.Rule).selector] ||= []).push(d.prop);
+      for (const v of d.value.match(/var\(--[\w-]+/g) || []) used.add(v.slice(4));
+    });
+  }
+  const [dark, ...others] = Object.values(themes).map((x) => x.sort());
+  expect(others.length).toBeGreaterThan(0);
+  for (const o of others) expect(o).toEqual(dark);
+  expect([...used].sort()).toEqual(dark);
 });

@@ -42,6 +42,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/theme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the theme of every app connected to this Elementum
+         * @description Kept by Elementum. Apps read it from `app_theme` of `/system/info` when they start, and from the
+         *     `X-UI-Theme` header of `/ui/events` while they run.
+         */
+        put: operations["setAppTheme"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/system/changelog": {
         parameters: {
             query?: never;
@@ -1406,6 +1427,14 @@ export interface components {
              */
             language: string;
         };
+        /**
+         * @description `auto`: every app follows its own device.
+         * @enum {string}
+         */
+        ThemeName: "auto" | "dark" | "light";
+        AppTheme: {
+            theme: components["schemas"]["ThemeName"];
+        };
         SystemInfo: {
             /** @example 0.1.120 */
             version: string;
@@ -1421,6 +1450,7 @@ export interface components {
              * @example de-DE
              */
             app_language?: string;
+            app_theme?: components["schemas"]["ThemeName"];
             /** @description Kodi answers. Without it provider search, dialogs and Kodi-launched playback are unavailable. */
             kodi_connected: boolean;
             /**
@@ -2466,10 +2496,10 @@ export interface components {
              */
             info_hash: string;
             /**
-             * @description - `downloading`: added, and files are chosen.
-             *     - `choose_files`: added, nothing is chosen: several files fit, or it is an archive.
+             * @description - `downloading`: files are chosen. A torrent that was in the list before goes on with them, when the request has an `item` or `all_files`.
+             *     - `choose_files`: nothing more is chosen: several files fit, or it is an archive.
              *     - `resolving`: no metadata of the magnet after 20 s; it goes on in the background until `magnet_resolve_timeout`.
-             *     - `exists`: it was in the list before, nothing was changed.
+             *     - `exists`: it was in the list before and nothing was changed: the request tells nothing to choose, or it has no metadata yet.
              * @enum {string}
              */
             status: "downloading" | "choose_files" | "resolving" | "exists";
@@ -2724,6 +2754,8 @@ export interface components {
     headers: {
         /** @description The language chosen for the apps, as `app_language` of `/system/info`; missing until one is chosen. */
         UILanguage: string;
+        /** @description The theme chosen for the apps, as `app_theme` of `/system/info`; missing until one is chosen. */
+        UITheme: components["schemas"]["ThemeName"];
         /** @description Random id of the Elementum process. When it changes Elementum restarted; drop `since` and start from 0. */
         UIEpoch: string;
     };
@@ -2763,6 +2795,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AppLanguage"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            default: components["responses"]["Error"];
+        };
+    };
+    setAppTheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppTheme"];
             };
         };
         responses: {
@@ -4792,6 +4849,7 @@ export interface operations {
                 headers: {
                     "X-UI-Epoch": components["headers"]["UIEpoch"];
                     "X-UI-Language": components["headers"]["UILanguage"];
+                    "X-UI-Theme": components["headers"]["UITheme"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4803,6 +4861,7 @@ export interface operations {
                 headers: {
                     "X-UI-Epoch": components["headers"]["UIEpoch"];
                     "X-UI-Language": components["headers"]["UILanguage"];
+                    "X-UI-Theme": components["headers"]["UITheme"];
                     [name: string]: unknown;
                 };
                 content?: never;

@@ -7,7 +7,7 @@
   width: 1920px;
   height: 1080px;
   overflow: hidden;
-  background: #101014;
+  background: var(--bg);
 }
 
 .root {
@@ -38,7 +38,7 @@
 .sidebar {
   width: 320px;
   padding: 80px 0 0 0;
-  background: #17171d;
+  background: var(--sidebar);
 }
 
 .sidebar-item {
@@ -63,8 +63,8 @@
 }
 
 .sidebar-item.focused {
-  background: #f0f0f0;
-  color: #101014;
+  background: var(--text);
+  color: var(--bg);
 }
 
 /* Row / Grid: absolutely placed cells inside a track moved with transform. */
@@ -103,13 +103,13 @@
   height: 360px;
   border-radius: 8px;
   overflow: hidden;
-  background: #2a2a33;
+  background: var(--control);
   transition: transform 0.12s ease-out;
 }
 
 .poster.focused {
   transform: scale(1.08);
-  box-shadow: 0 0 0 5px #f0f0f0;
+  box-shadow: 0 0 0 5px var(--text);
   z-index: 1;
 }
 
@@ -144,7 +144,7 @@
   margin: 0 24px 0 0;
   padding: 16px 40px;
   border-radius: 8px;
-  background: #2a2a33;
+  background: var(--control);
 }
 
 .btn .icon {
@@ -156,11 +156,12 @@
 
 .btn.active {
   background: #2563c9;
+  color: #f0f0f0;
 }
 
 .btn.focused {
-  background: #f0f0f0;
-  color: #101014;
+  background: var(--text);
+  color: var(--bg);
   transform: scale(1.05);
 }
 
@@ -169,7 +170,7 @@
   width: 80px;
   height: 80px;
   margin: 200px auto;
-  border: 8px solid #2a2a33;
+  border: 8px solid var(--control);
   border-top-color: #3d8bfd;
   border-radius: 50%;
   box-sizing: border-box;
@@ -215,7 +216,7 @@
   box-sizing: border-box;
   padding: 48px;
   border-radius: 12px;
-  background: #1e1e26;
+  background: var(--panel);
   text-align: center;
 }
 
@@ -239,11 +240,11 @@
   margin: 0 0 16px 24px;
   padding: 12px 24px;
   border-radius: 8px;
-  background: #1e1e26;
+  background: var(--panel);
 }
 
 .field.focused {
-  box-shadow: 0 0 0 5px #f0f0f0;
+  box-shadow: 0 0 0 5px var(--text);
 }
 
 .field span {
@@ -255,8 +256,8 @@
   padding: 12px 16px;
   border: 0;
   border-radius: 6px;
-  background: #2a2a33;
-  color: #f0f0f0;
+  background: var(--control);
+  color: var(--text);
   font: inherit;
 }
 
@@ -314,6 +315,7 @@
   z-index: 1;
   padding: 48px 12px 12px 12px;
   font-size: 22px;
+  color: #f0f0f0;
   background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.9));
 }
 
@@ -351,6 +353,19 @@
 .details-logo {
   max-width: 700px;
   max-height: 200px;
+}
+
+/* Most logos are white, made for a dark page. */
+[data-theme='light'] .details-logo,
+[data-theme='light'] .channel-icon img {
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: #34343f;
+}
+
+[data-theme='light'] .details-logo {
+  padding: 16px 28px;
 }
 
 .details-head h1 {
@@ -398,11 +413,11 @@
   margin: 0 48px 8px 48px;
   padding: 16px 24px;
   border-radius: 8px;
-  background: #1e1e26;
+  background: var(--panel);
 }
 
 .list-item.focused {
-  box-shadow: 0 0 0 5px #f0f0f0;
+  box-shadow: 0 0 0 5px var(--text);
 }
 
 /* Season screen */
@@ -415,7 +430,7 @@
   width: 356px;
   height: 200px;
   flex: none;
-  background: #2a2a33;
+  background: var(--control);
 }
 
 .episode .still img {
@@ -478,7 +493,7 @@
   margin: 0;
   padding: 40px 0 0 48px;
   box-sizing: border-box;
-  background: #101014;
+  background: var(--bg);
 }
 
 /* Search */
@@ -566,28 +581,28 @@
   margin: 0 8px 4px 0;
   padding: 2px 12px;
   border-radius: 6px;
-  background: #34343f;
+  background: var(--track);
   font-size: 22px;
 }
 
 .badge.seeds {
-  background: #1f4d34;
+  background: var(--seeds);
 }
 
 .badge.provider {
-  background: #2a3f66;
+  background: var(--provider);
 }
 
 .stream-error {
   margin: 0 0 16px 48px;
-  color: #ff8a80;
+  color: var(--error);
 }
 
 .progress {
   width: 900px;
   height: 24px;
   border-radius: 12px;
-  background: #2a2a33;
+  background: var(--control);
   overflow: hidden;
 }
 
@@ -671,7 +686,7 @@
   height: 12px;
   margin: 8px 0;
   border-radius: 6px;
-  background: #3a3a44;
+  background: var(--hover);
 }
 
 .player-bar-fill {
@@ -683,7 +698,7 @@
 .player-hints {
   margin-top: 8px;
   font-size: 22px;
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .player-warn {
@@ -709,8 +724,8 @@
 }
 
 .backdrop-shade {
-  background: linear-gradient(to right, rgba(16, 16, 20, 0.95) 25%, rgba(16, 16, 20, 0.4)),
-    linear-gradient(rgba(16, 16, 20, 0), #101014 85%);
+  background: linear-gradient(to right, rgba(var(--bg-rgb), 0.95) 25%, rgba(var(--bg-rgb), 0.4)),
+    linear-gradient(rgba(var(--bg-rgb), 0), var(--bg) 85%);
 }
 
 .backdrop ~ .screen,
@@ -832,7 +847,7 @@
   box-sizing: border-box;
   padding: 60px 40px;
   display: flex;
-  background: rgba(16, 16, 22, 0.94);
+  background: rgba(var(--float-rgb), 0.94);
 }
 
 .tp-col {
@@ -845,7 +860,7 @@
 .tp-col h3 {
   margin: 0 0 24px 0;
   font-size: 32px;
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .tp-list {
@@ -865,7 +880,7 @@
 }
 
 .tp-cur {
-  color: #7fb4ff;
+  color: var(--link);
 }
 
 .tp-sel {
@@ -878,7 +893,7 @@
   left: 0;
   right: auto;
   bottom: 0;
-  background: rgba(16, 16, 22, 0.7);
+  background: rgba(var(--float-rgb), 0.7);
 }
 
 .tp-channels .channel-number {
@@ -922,7 +937,7 @@
   padding: 16px 32px;
   border-radius: 12px;
   font-size: 32px;
-  background: rgba(16, 16, 22, 0.92);
+  background: rgba(var(--float-rgb), 0.92);
 }
 
 /* State badges (Badges.tsx): corner icons on posters, a resume bar at the bottom */
@@ -953,6 +968,7 @@
   padding: 2px 10px;
   border-radius: 14px;
   font-size: 22px;
+  color: #f0f0f0;
   background: rgba(16, 16, 22, 0.85);
 }
 
@@ -992,7 +1008,7 @@
   padding: 16px 32px;
   border-radius: 12px;
   font-size: 32px;
-  background: rgba(16, 16, 22, 0.95);
+  background: rgba(var(--float-rgb), 0.95);
   box-shadow: 0 0 0 2px #3d8bfd;
 }
 
@@ -1126,7 +1142,7 @@
 .player-hints {
   margin-top: 12px;
   font-size: 26px;
-  color: #c8c8d2;
+  color: var(--hint);
   text-align: center;
 }
 
@@ -1182,7 +1198,7 @@
   margin-right: 24px;
   border-radius: 6px;
   object-fit: cover;
-  background: #2a2a33;
+  background: var(--control);
 }
 
 .torrent-item {
@@ -1241,7 +1257,7 @@
   height: 10px;
   margin-top: 10px;
   border-radius: 5px;
-  background: #34343f;
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -1268,7 +1284,7 @@
   height: 360px;
   margin-right: 40px;
   object-fit: cover;
-  background: #2a2a33;
+  background: var(--control);
 }
 
 .person-info h1 {
@@ -1318,7 +1334,7 @@
 
 .ui-error {
   margin: 0 0 24px 0;
-  color: #ff7b7b;
+  color: var(--ui-error);
 }
 
 .ui-countdown {
@@ -1339,7 +1355,7 @@
   padding: 16px 24px;
   border-radius: 12px;
   font-size: 28px;
-  background: rgba(16, 16, 22, 0.95);
+  background: rgba(var(--float-rgb), 0.95);
   box-shadow: 0 0 0 2px #3d8bfd;
 }
 
@@ -1355,7 +1371,7 @@
   height: 10px;
   margin-bottom: 6px;
   border-radius: 5px;
-  background: #3a3a46;
+  background: var(--hover);
   overflow: hidden;
 }
 
@@ -1465,7 +1481,7 @@
   display: block;
   margin-top: 4px;
   font-size: 24px;
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .setting-section {
@@ -1477,7 +1493,7 @@
   padding-left: 16px;
   border-left: 6px solid #3d8bfd;
   font-size: 34px;
-  color: #7fb4ff;
+  color: var(--link);
 }
 
 .setting-rows .list-item {
@@ -1490,11 +1506,11 @@
 }
 
 .setting-rows .list-item.focused {
-  background: #33333f;
+  background: var(--track);
 }
 
 .setting-rows .setting-value {
-  color: #9cc4ff;
+  color: var(--value);
   opacity: 1;
 }
 
@@ -1503,7 +1519,7 @@
   height: 32px;
   margin-left: 24px;
   flex: none;
-  color: #9cc4ff;
+  color: var(--value);
 }
 
 .switch {
@@ -1513,7 +1529,7 @@
   margin-left: 24px;
   flex: none;
   border-radius: 18px;
-  background: #4a4a56;
+  background: var(--switch);
 }
 
 .switch::after {
@@ -1592,7 +1608,7 @@
 }
 
 .list-item.channel.last {
-  background: #2f4a75;
+  background: var(--selected);
 }
 
 .channels-bar {
@@ -1602,7 +1618,7 @@
   bottom: 8px;
   width: 16px;
   border-radius: 8px;
-  background: #1e1e26;
+  background: var(--panel);
 }
 
 .channels-bar i {
@@ -1614,17 +1630,17 @@
 }
 
 .channels-bar.focused {
-  box-shadow: 0 0 0 5px #f0f0f0;
+  box-shadow: 0 0 0 5px var(--text);
 }
 
 .channels-bar.focused i {
-  background: #f0f0f0;
+  background: var(--text);
 }
 
 .channel-number {
   width: 90px;
   flex: none;
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .channel-icon {
@@ -1662,7 +1678,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 24px;
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .channel-now,
@@ -1675,7 +1691,7 @@
 }
 
 .channel-next {
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .channel-bar {
@@ -1683,7 +1699,7 @@
   max-width: 400px;
   height: 4px;
   margin: 4px 0;
-  background: #3a3a44;
+  background: var(--hover);
 }
 
 .channel-bar i {
@@ -1744,7 +1760,7 @@
 
 .guide-times .guide-line {
   height: 36px;
-  color: #a0a0aa;
+  color: var(--muted);
 }
 
 .guide-times .guide-line span {
@@ -1764,10 +1780,10 @@
   box-sizing: border-box;
   padding: 0 12px;
   border: 0;
-  border-left: 3px solid #101014;
+  border-left: 3px solid var(--bg);
   border-radius: 6px;
-  background: #2a2a34;
-  color: #f0f0f0;
+  background: var(--control);
+  color: var(--text);
   font-size: 26px;
   line-height: 64px;
   text-align: left;
@@ -1782,10 +1798,10 @@
 }
 
 .guide-cell.on {
-  background: #2f4a75;
+  background: var(--selected);
 }
 
 .list-item.focused .guide-cell.cur {
-  background: #f0f0f0;
-  color: #101014;
+  background: var(--text);
+  color: var(--bg);
 }
