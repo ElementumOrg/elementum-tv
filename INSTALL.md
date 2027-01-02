@@ -39,21 +39,31 @@ be deleted on the TV before installing it the other way (the certificates differ
 2. **Install Apps2Samsung** on that computer from its
    [latest release](https://github.com/Apps2Samsung/Apps2Samsung/releases/latest) (Windows: also
    `winget install Apps2Samsung.Apps2Samsung`).
-3. **Get Elementum**, either way:
-   - download `Elementum-<version>.wgt` from our
-     [latest release](https://github.com/ElementumOrg/elementum-tv/releases/latest), or
-   - in Apps2Samsung, add `ElementumOrg/elementum-tv` as **your own source** (the catalog's **⋯** →
-     **Add a source**, or Settings → Installing → Your sources). Elementum then shows up in the catalog and
-     Apps2Samsung offers updates when we publish a release.
-4. **Install:** open Apps2Samsung, pick the TV, then pick Elementum from the catalog (or your downloaded
-   `.wgt` file) and press **Install**. The first time, it asks you to sign in to your Samsung account to create
-   the signing certificate (needed on Tizen 7+); it reuses it afterwards. Keep the TV connected to the internet
-   during the install.
-5. Start **Elementum** from the TV's app list, enter your Elementum IP address (for example `192.168.1.10`)
+3. **Install:** open Apps2Samsung, pick the TV, then pick **Elementum** from the catalog and press **Install**.
+   The catalog gets a new release within a few hours; to have it sooner, download `Elementum-<version>.wgt` from our
+   [latest release](https://github.com/ElementumOrg/elementum-tv/releases/latest) and pick that file instead.
+   The first time, it asks you to sign in to your Samsung account to create the signing certificate (needed on
+   Tizen 7+); it reuses it afterwards. Keep the TV connected to the internet during the install.
+4. Start **Elementum** from the TV's app list, enter your Elementum IP address (for example `192.168.1.10`)
    and port (default `65220`) and, if set, the login.
 
-To update, install the newer release the same way. To uninstall, use Apps2Samsung's installed-apps list, or on
-the TV: Apps → Elementum → hold Enter → Delete.
+To update, install the newer release the same way, or let the TV do it (below). To uninstall, use Apps2Samsung's
+installed-apps list, or on the TV: Apps → Elementum → hold Enter → Delete.
+
+#### Automatic updates
+
+[TV-Store](https://github.com/Apps2Samsung/TV-Store), the Apps2Samsung catalog as an app on the TV, can update
+Elementum without a computer (not yet tried with Elementum on a real TV). Set it up once:
+
+1. Install **TV-Store** from the catalog in Apps2Samsung (3.0 or newer), like Elementum.
+2. In Apps2Samsung, pick the TV, open **TV-Store** and press **Arm TV-Store**. This copies your signing certificates
+   to the TV.
+3. On the TV, change Developer Mode's **Host PC IP** to `127.0.0.1` and restart the TV. Apps2Samsung 3.2 or newer can
+   still connect, through TV-Store: its setting **Connect from Apps2Samsung** turns itself on. Any device in your
+   network can then install apps on the TV; limit that under **Devices that may connect**, or turn the setting off.
+4. In TV-Store's Settings, turn on **Update apps automatically**. Updates are then installed while TV-Store is open.
+5. Optional: turn on **Update while TV-Store is closed (experiment)** to also update when the TV starts. Not every TV
+   model supports this; the line under the switch says whether yours does.
 
 ### Option B: Tizen CLI
 
