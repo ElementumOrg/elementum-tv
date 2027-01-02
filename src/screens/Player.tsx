@@ -180,8 +180,8 @@ function PlayerScreen({ session }: { session: PlayerSession }) {
       const f = api.current.focus;
       const arrow = a === 'left' || a === 'right' || a === 'up' || a === 'down' || a === 'enter';
       if (arrow && !api.current.menu) {
-        // Hidden OSD: any arrow or OK only shows it (OK must not pause).
-        if (!api.current.osd) {
+        // Hidden OSD on a TV: any arrow or OK only shows it (OK must not pause). A browser's arrows always seek.
+        if (!__WEB__ && !api.current.osd) {
           setFocus(PLAY);
           show();
           return true;

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- In a browser, the left and right arrow keys always seek in the player. Once the controls had been hidden, they moved between the buttons instead.
+
 ## 0.7.0 - 2027-01-02
 
 - Android app for phones and tablets (Android 8.0 or newer): Elementum's Web UI with a native video player, and the choice of audio and subtitles. AC3, E-AC3, DTS and TrueHD sound plays on every phone. It needs Elementum newer than 0.1.125.
